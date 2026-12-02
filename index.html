@@ -7,22 +7,22 @@
   <meta name="theme-color" content="#c62828">
 <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #f4f6f9; margin: 0; padding: 12px; color: #333; }
-    .container { max-width: 830px; margin: auto; }
-    .header { background: #c62828; color: white; padding: 16px; border-radius: 10px; margin-bottom: 14px; }
-    .header h1 { margin: 0 0 4px 0; font-size: 18px; }
-    .header p { margin: 0; font-size: 13px; }
-    .card { background: white; padding: 16px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); margin-bottom: 14px; }
-    .card h2 { margin-top: 0; color: #c62828; font-size: 16px; border-bottom: 1px solid #eee; padding-bottom: 8px; }
-    .db-box { background: #e8f5e9; border: 1.5px solid #2e7d32; padding: 12px; border-radius: 10px; margin-bottom: 14px; }
-    .db-box h3 { margin: 0 0 6px 0; font-size: 14px; color: #1b5e20; }
-    .db-status { font-size: 12px; font-weight: bold; color: #d32f2f; margin-bottom: 8px; }
+    body { background: #f0f2f5; margin: 0; padding: 14px; color: #222; }
+    .container { max-width: 1120px; margin: auto; }
+    .header { background: #c62828; color: white; padding: 16px 20px; border-radius: 12px; margin-bottom: 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .header h1 { margin: 0; font-size: 18px; }
+    .header p { margin: 0; font-size: 13px; background: rgba(0,0,0,0.2); padding: 6px 12px; border-radius: 20px; }
+    .db-box { background: #e8f5e9; border: 1.5px solid #2e7d32; padding: 14px 18px; border-radius: 12px; margin-bottom: 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .db-box h3 { margin: 0 0 4px 0; font-size: 14px; color: #1b5e20; }
+    .db-status { font-size: 12px; font-weight: bold; color: #d32f2f; }
     .db-status.connected { color: #1b5e20; }
-    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-    button { border: none; padding: 10px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 13px; }
+    .card { background: white; padding: 18px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 14px; }
+    .card h2 { margin-top: 0; color: #c62828; font-size: 16px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    button { border: none; padding: 10px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 13px; transition: 0.2s; }
+    button:hover { opacity: 0.9; }
     .btn-red { background: #d32f2f; color: white; }
     .btn-dark { background: #37474f; color: white; }
     .btn-green { background: #1b5e20; color: white; }
@@ -30,28 +30,47 @@
     .btn-orange { background: #ef6c00; color: white; }
     .btn-gray { background: #757575; color: white; }
     .btn-full { width: 100%; padding: 13px; font-size: 14px; }
-    .scan-box { border: 1.5px dashed #ef9a9a; background: #ffebee; padding: 12px; border-radius: 10px; text-align: center; margin-bottom: 14px; }
+
+    /* Tata Letak 2 Kolom di Desktop */
+    .desktop-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 820px) {
+      .desktop-grid { grid-template-columns: 360px 1fr; align-items: start; }
+      .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    }
+
+    .scan-box { border: 1.5px dashed #ef9a9a; background: #fff8f8; padding: 14px; border-radius: 10px; text-align: center; }
     .qr-area { margin-top: 12px; padding: 12px; background: white; border-radius: 8px; border: 1px solid #ddd; display: none; flex-direction: column; align-items: center; }
-    .form-group { margin-bottom: 12px; }
-    label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 13px; }
-    input, select, textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+    .form-group { margin-bottom: 12px; text-align: left; }
+    label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 13px; color: #333; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; background: #fff; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #1b5e20; }
     .rm-input { background: #e8f5e9; border: 1.5px solid #2e7d32; font-weight: bold; color: #1b5e20; }
+
+    .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .search-filter { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; min-width: 260px; }
+    .search-filter input { flex: 2; min-width: 180px; }
+    .search-filter select { flex: 1; min-width: 140px; }
+
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; }
-    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-    th { background: #f1f3f4; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid #e5e7eb; padding: 10px 8px; text-align: left; vertical-align: top; }
+    th { background: #f8fafc; font-weight: 700; color: #334155; }
+    tr:hover { background: #f9fafb; }
+    .pagination { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-top: 12px; font-size: 13px; gap: 8px; }
   </style>
 </head>
 <body>
   <div class="container" id="mainApp">
   <div class="header">
     <h1>🏥 Register Pasien IGD (Scan QR & No. RM Otomatis)</h1>
-    <p>Kunjungan Bulan Ini: <strong id="countBulan">0</strong> (Total Semua: <strong id="countTotal">0</strong>)</p>
+    <p>Kunjungan Bulan Ini: <strong id="countBulan">0</strong> &nbsp;|&nbsp; Total Semua: <strong id="countTotal">0</strong></p>
   </div>
 
   <div class="db-box">
-    <h3>💾 Penyimpanan File JSON Lokal (Drive D:)</h3>
-    <div id="dbStatus" class="db-status">⚠️ Belum terhubung ke file .json di Drive D:</div>
+    <div>
+      <h3>💾 Penyimpanan File JSON Lokal (Drive D:)</h3>
+      <div id="dbStatus" class="db-status">⚠️ Belum terhubung ke file .json di Drive D:</div>
+    </div>
     <div class="btn-group">
       <button type="button" class="btn-green" onclick="buatFileJsonBaru()">➕ Buat JSON di D:</button>
       <button type="button" class="btn-blue" onclick="bukaFileJson()">📂 Buka JSON dari D:</button>
@@ -60,78 +79,101 @@
 
   <div class="card">
     <h2>Input Data Pasien IGD</h2>
-    <div class="scan-box">
-      <div class="btn-group" style="justify-content: center; margin-bottom: 0;">
-        <button type="button" class="btn-red" onclick="bukaQrScanner()">📷 Scan KTP via HP Petugas</button>
-        <button type="button" class="btn-dark" onclick="document.getElementById('fotoKtp').click()">📁 File PC / Kamera HP</button>
-        <input type="file" id="fotoKtp" accept="image/*" style="display:none;" onchange="tampilPreviewKtp(event)">
-      </div>
-      <div id="scanStatus" style="color:#c62828; font-size:12px; font-weight:600; margin-top:8px;">Klik tombol merah untuk memunculkan Kode QR</div>
-            <div class="qr-area" id="qrContainer">
-        <div style="font-size:13px; font-weight:bold; margin-bottom:8px; color:#1b5e20;">Scan QR ini pakai kamera HP petugas</div>
-        <div id="qrImg" style="padding:8px; background:white; border:1px solid #eee;"></div>
-        <div id="qrStatusText" style="font-size:12px; color:#555; margin-top:8px;">Membuat kode QR...</div>
-        <button type="button" class="btn-gray" style="margin-top:8px;" onclick="tutupQr()">Tutup QR</button>
-      </div>
-
-      <img id="previewKtp" src="" style="display:none; max-width:100%; max-height:180px; margin:10px auto 0; border-radius:6px;">
-    </div>
-
     <form id="formIgd" onsubmit="simpanPasien(event)">
       <input type="hidden" id="editIndex" value="-1">
-      <div class="form-group">
-        <label>Dokter Jaga IGD *</label>
-        <select id="dokter" required>
-          <option value="dr. Alamul Huda">dr. Alamul Huda</option>
-          <option value="dr. Nico Ferfinan">dr. Nico Ferfinan</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>NIK (16 Digit KTP) *</label>
-        <input type="text" id="nik" maxlength="16" placeholder="Masukkan 16 digit NIK" required oninput="buatNomorRmOtomatis()">
-      </div>
-      <div class="form-group">
-        <label>Nama Pasien *</label>
-        <input type="text" id="nama" placeholder="Nama lengkap pasien" required oninput="buatNomorRmOtomatis()">
-      </div>
-      <div class="form-group">
-        <label>Nomor Rekam Medis (No. RM Otomatis) *</label>
-        <input type="text" id="noRm" class="rm-input" placeholder="Otomatis dari Nama & NIK" required>
-      </div>
-      <div class="form-group">
-        <label>Jenis Kelamin *</label>
-        <select id="kelamin" required>
-          <option value="">-- Otomatis dari NIK / Pilih --</option>
-          <option value="Laki-laki">Laki-laki</option>
-          <option value="Perempuan">Perempuan</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>Umur (Tahun) *</label>
-        <input type="number" id="umur" placeholder="Otomatis dari NIK / Ketik umur" required>
-      </div>
-      <div class="form-group">
-        <label>Alamat *</label>
-        <textarea id="alamat" rows="2" placeholder="Alamat lengkap sesuai KTP" required></textarea>
-      </div>
-      <div class="form-group">
-        <label>Diagnosa IGD *</label>
-        <textarea id="diagnosa" rows="2" placeholder="Contoh: Obs. Febris..." required></textarea>
-      </div>
-      <div class="btn-group">
-        <button type="submit" class="btn-green btn-full" id="btnSimpan">💾 Simpan Register IGD</button>
-        <button type="button" class="btn-gray btn-full" id="btnBatal" style="display:none;" onclick="batalEdit()">❌ Batal Edit</button>
+      <div class="desktop-grid">
+        
+        <!-- KOLOM KIRI: QR SCANNER, NIK, & NO RM -->
+        <div>
+          <div class="scan-box" style="margin-bottom: 12px;">
+            <div class="btn-group" style="justify-content: center;">
+              <button type="button" class="btn-red" onclick="bukaQrScanner()">📷 Scan KTP via HP</button>
+              <button type="button" class="btn-dark" onclick="document.getElementById('fotoKtp').click()">📁 File PC / Kamera</button>
+              <input type="file" id="fotoKtp" accept="image/*" style="display:none;" onchange="tampilPreviewKtp(event)">
+            </div>
+            <div id="scanStatus" style="color:#c62828; font-size:12px; font-weight:600; margin-top:8px;">Klik tombol merah untuk memunculkan Kode QR</div>
+            <div class="qr-area" id="qrContainer">
+              <div style="font-size:12px; font-weight:bold; margin-bottom:8px; color:#1b5e20;">Scan QR ini pakai kamera HP petugas</div>
+              <div id="qrImg" style="padding:8px; background:white; border:1px solid #eee;"></div>
+              <div id="qrStatusText" style="font-size:12px; color:#555; margin-top:8px;">Membuat kode QR...</div>
+              <button type="button" class="btn-gray" style="margin-top:8px; padding:6px 12px;" onclick="tutupQr()">Tutup QR</button>
+            </div>
+            <img id="previewKtp" src="" style="display:none; max-width:100%; max-height:190px; margin:10px auto 0; border-radius:6px; border:1px solid #ddd;">
+          </div>
+
+          <div class="form-group">
+            <label>NIK (16 Digit KTP) *</label>
+            <input type="text" id="nik" maxlength="16" placeholder="Masukkan 16 digit NIK" required oninput="buatNomorRmOtomatis()">
+          </div>
+          <div class="form-group">
+            <label>Nomor Rekam Medis (Otomatis) *</label>
+            <input type="text" id="noRm" class="rm-input" placeholder="Otomatis dari Nama & NIK" required>
+          </div>
+        </div>
+
+        <!-- KOLOM KANAN: BIODATA, KELAMIN, UMUR, ALAMAT, DIAGNOSA -->
+        <div>
+          <div class="form-group">
+            <label>Dokter Jaga IGD *</label>
+            <select id="dokter" required>
+              <option value="dr. Alamul Huda">dr. Alamul Huda</option>
+              <option value="dr. Nico Ferfinan">dr. Nico Ferfinan</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Nama Pasien *</label>
+            <input type="text" id="nama" placeholder="Nama lengkap pasien" required oninput="buatNomorRmOtomatis()">
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>Jenis Kelamin *</label>
+              <select id="kelamin" required>
+                <option value="">-- Otomatis / Pilih --</option>
+                <option value="Laki-laki">Laki-laki</option>
+                <option value="Perempuan">Perempuan</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Umur (Tahun) *</label>
+              <input type="number" id="umur" placeholder="Otomatis / Ketik" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Alamat *</label>
+            <textarea id="alamat" rows="2" placeholder="Alamat lengkap sesuai KTP" required></textarea>
+          </div>
+          <div class="form-group">
+            <label>Diagnosa IGD *</label>
+            <textarea id="diagnosa" rows="2" placeholder="Contoh: Obs. Febris..." required></textarea>
+          </div>
+          <div class="btn-group">
+            <button type="submit" class="btn-green btn-full" id="btnSimpan">💾 Simpan Register IGD</button>
+            <button type="button" class="btn-gray btn-full" id="btnBatal" style="display:none;" onclick="batalEdit()">❌ Batal Edit</button>
+          </div>
+        </div>
+
       </div>
     </form>
   </div>
-    <div class="card">
+
+  <!-- DAFTAR PASIEN DENGAN PENCARIAN, FILTER BULAN & PAGINATION -->
+  <div class="card">
     <h2>Daftar Pasien IGD Per Bulan</h2>
-    <div class="btn-group">
-      <button type="button" class="btn-green" onclick="unduhExcelCsv()">📊 Unduh Excel</button>
-      <button type="button" class="btn-orange" onclick="unduhBackupJson()">📤 Backup JSON</button>
-      <button type="button" class="btn-blue" onclick="document.getElementById('restoreInput').click()">📥 Restore JSON</button>
-      <input type="file" id="restoreInput" accept=".json" style="display:none;" onchange="restoreJsonManual(event)">
+    <div class="toolbar">
+      <div class="search-filter">
+        <input type="text" id="cariPasien" placeholder="🔍 Cari Nama / NIK / No. RM / Diagnosa..." oninput="resetHalamanDanRender()">
+        <select id="filterBulan" onchange="resetHalamanDanRender()">
+          <option value="SEMUA">📅 Semua Bulan</option>
+        </select>
+      </div>
+      <div class="btn-group">
+        <button type="button" class="btn-green" onclick="unduhExcelCsv()">📊 Unduh Excel</button>
+        <button type="button" class="btn-orange" onclick="unduhBackupJson()">📤 Backup JSON</button>
+        <button type="button" class="btn-blue" onclick="document.getElementById('restoreInput').click()">📥 Restore JSON</button>
+        <input type="file" id="restoreInput" accept=".json" style="display:none;" onchange="restoreJsonManual(event)">
+      </div>
     </div>
+
     <div class="table-wrap">
       <table>
         <thead>
@@ -150,20 +192,32 @@
         </tbody>
       </table>
     </div>
+
+    <div class="pagination" id="paginationBox">
+      <div class="btn-group">
+        <button type="button" class="btn-gray" style="padding:6px 12px;" onclick="gantiHalaman(-1)">⬅️ Sebelumnya</button>
+        <button type="button" class="btn-gray" style="padding:6px 12px;" onclick="gantiHalaman(1)">Berikutnya ➡️</button>
+      </div>
+      <div id="infoHalaman" style="color:#555; font-weight:600;">Halaman 1 dari 1</div>
+    </div>
   </div>
 </div>
 
+<!-- TAMPILAN KAMERA HP PETUGAS -->
 <div class="card" id="mobileScannerApp" style="display:none; max-width:480px; margin:auto; text-align:center;">
   <h2 style="color:#c62828;">📷 Kirim Foto KTP ke Komputer UGD</h2>
   <p style="font-size:13px;" id="hpConnStatus">Menyambungkan...</p>
   <button type="button" class="btn-red btn-full" onclick="document.getElementById('hpKameraInput').click()">📸 Ambil Foto KTP</button>
   <input type="file" id="hpKameraInput" accept="image/*" capture="environment" style="display:none;" onchange="kirimFotoKePc(event)">
   <div id="hpSendStatus" style="margin-top:12px; font-weight:bold; font-size:13px; color:#1b5e20;"></div>
-</div>
-<script>
+  </div>
+  <script>
   let dataPasien = JSON.parse(localStorage.getItem('register_igd_data')) || [];
   let fileHandle = null;
   let peer = null;
+  let halamanAktif = 1;
+  const barisPerHalaman = 20;
+  const namaBulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 
   const targetPeerId = new URLSearchParams(window.location.search).get('scan');
   if (targetPeerId) {
@@ -171,6 +225,7 @@
     document.getElementById('mobileScannerApp').style.display = 'block';
     mulaiModeHp(targetPeerId);
   } else {
+    perbaruiOpsiBulan();
     renderTabel();
   }
 
@@ -183,9 +238,8 @@
     const sesiId = 'igd-' + Math.random().toString(36).substring(2, 9);
     const scanUrl = window.location.origin + window.location.pathname + '?scan=' + sesiId;
     const qrBox = document.getElementById('qrImg');
-qrBox.innerHTML = '';
-new QRCode(qrBox, { text: scanUrl, width: 180, height: 180 });
-
+    qrBox.innerHTML = '';
+    new QRCode(qrBox, { text: scanUrl, width: 170, height: 170 });
 
     if (typeof Peer === 'undefined') {
       statusTxt.innerText = 'QR tampil! (Catatan: kirim otomatis butuh PeerJS)';
@@ -204,7 +258,7 @@ new QRCode(qrBox, { text: scanUrl, width: 180, height: 180 });
           const prev = document.getElementById('previewKtp');
           prev.src = data.image;
           prev.style.display = 'block';
-          statusTxt.innerText = '✅ Foto KTP diterima! Silakan ketik NIK & Nama dari foto di bawah.';
+          statusTxt.innerText = '✅ Foto KTP diterima! Silakan ketik NIK & Nama.';
         }
       });
     });
@@ -303,7 +357,8 @@ new QRCode(qrBox, { text: scanUrl, width: 180, height: 180 });
         : hurufDepan + tahunMasuk;
     }
   }
-    async function buatFileJsonBaru() {
+
+  async function buatFileJsonBaru() {
     if (!window.showSaveFilePicker) return alert('Gunakan Chrome/Edge di komputer untuk simpan ke Drive D:.');
     try {
       fileHandle = await window.showSaveFilePicker({
@@ -327,6 +382,7 @@ new QRCode(qrBox, { text: scanUrl, width: 180, height: 180 });
       if (teks.trim()) {
         dataPasien = JSON.parse(teks);
         localStorage.setItem('register_igd_data', JSON.stringify(dataPasien));
+        perbaruiOpsiBulan();
         renderTabel();
       }
       document.getElementById('dbStatus').className = 'db-status connected';
@@ -348,7 +404,7 @@ new QRCode(qrBox, { text: scanUrl, width: 180, height: 180 });
     const waktuStr = skrg.toLocaleDateString('id-ID') + ' ' + skrg.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
     const baru = {
       waktu: editIdx === -1 ? waktuStr : dataPasien[editIdx].waktu,
-      bulanTahun: skrg.getMonth() + '-' + skrg.getFullYear(),
+      bulanTahun: editIdx === -1 ? (skrg.getMonth() + '-' + skrg.getFullYear()) : dataPasien[editIdx].bulanTahun,
       dokter: document.getElementById('dokter').value,
       nik: document.getElementById('nik').value.trim(),
       nama: document.getElementById('nama').value.trim(),
@@ -362,9 +418,305 @@ new QRCode(qrBox, { text: scanUrl, width: 180, height: 180 });
     else dataPasien[editIdx] = baru;
     localStorage.setItem('register_igd_data', JSON.stringify(dataPasien));
     if (fileHandle) await tulisKeFileJson();
+    perbaruiOpsiBulan();
     renderTabel();
     batalEdit();
     alert('Data tersimpan!');
+  }
+
+  function perbaruiOpsiBulan() {
+    const sel = document.getElementById('filterBulan');
+    const pilihanLama = sel.value;
+    const unik = [...new Set(dataPasien.map(p => p.bulanTahun).filter(Boolean))];
+    sel.innerHTML = '<option value="SEMUA">📅 Semua Bulan</option>' +
+      unik.map(bt => {
+        const [m, y] = bt.split('-');
+        return `<option value="${bt}">${namaBulan[parseInt(m)] || m} ${y}</option>`;
+      }).join('');
+    if (unik.includes(pilihanLama)) sel.value = pilihanLama;
+  }
+
+  function dapatkanDataTersaring() {
+    const kata = document.getElementById('cariPasien').value.trim().toLowerCase();
+    const bln = document.getElementById('filterBulan').value;
+    return dataPasien
+      .map((p, idxAsli) => ({ ...p, idxAsli }))
+      .filter(p => {
+        const cocokBulan = (bln === 'SEMUA') || (p.bulanTahun === bln);
+        const cocokKata = !kata ||
+          (p.nama && p.nama.toLowerCase().includes(kata)) ||
+          (p.nik && p.nik.toLowerCase().includes(kata)) ||
+          (p.noRm && p.noRm.toLowerCase().includes(kata)) ||
+          (p.diagnosa && p.diagnosa.toLowerCase().includes(kata));
+        return cocokBulan && cocokKata;
+      });
+  }
+
+  function resetHalamanDanRender() {
+    halamanAktif = 1;
+    renderTabel();
+  }
+
+  function gantiHalaman(arah) {
+    const totalData = dapatkanDataTersaring().length;
+    const totalHal = Math.max(1, Math.ceil(totalData / barisPerHalaman));
+    halamanAktif = Math.min(totalHal, Math.max(1, halamanAktif + arah));
+    renderTabel();
+  }
+
+  function renderTabel() {
+    const tbody = document.getElementById('tabelPasien');
+    const skrg = new Date();
+  <script>
+  let dataPasien = JSON.parse(localStorage.getItem('register_igd_data')) || [];
+  let fileHandle = null;
+  let peer = null;
+  let halamanAktif = 1;
+  const barisPerHalaman = 20;
+  const namaBulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+
+  const targetPeerId = new URLSearchParams(window.location.search).get('scan');
+  if (targetPeerId) {
+    document.getElementById('mainApp').style.display = 'none';
+    document.getElementById('mobileScannerApp').style.display = 'block';
+    mulaiModeHp(targetPeerId);
+  } else {
+    perbaruiOpsiBulan();
+    renderTabel();
+  }
+
+  function bukaQrScanner() {
+    const box = document.getElementById('qrContainer');
+    const statusTxt = document.getElementById('qrStatusText');
+    box.style.display = 'flex';
+    statusTxt.innerText = 'Membuat kode QR...';
+
+    const sesiId = 'igd-' + Math.random().toString(36).substring(2, 9);
+    const scanUrl = window.location.origin + window.location.pathname + '?scan=' + sesiId;
+    const qrBox = document.getElementById('qrImg');
+    qrBox.innerHTML = '';
+    new QRCode(qrBox, { text: scanUrl, width: 170, height: 170 });
+
+    if (typeof Peer === 'undefined') {
+      statusTxt.innerText = 'QR tampil! (Catatan: kirim otomatis butuh PeerJS)';
+      return;
+    }
+
+    if (peer) peer.destroy();
+    peer = new Peer(sesiId);
+    peer.on('open', function() {
+      statusTxt.innerText = 'Siap! Scan QR di atas pakai kamera HP petugas.';
+    });
+    peer.on('connection', function(conn) {
+      statusTxt.innerText = '📱 HP Petugas terhubung! Menunggu foto KTP...';
+      conn.on('data', function(data) {
+        if (data.image) {
+          const prev = document.getElementById('previewKtp');
+          prev.src = data.image;
+          prev.style.display = 'block';
+          statusTxt.innerText = '✅ Foto KTP diterima! Silakan ketik NIK & Nama.';
+        }
+      });
+    });
+  }
+
+  function tutupQr() {
+    document.getElementById('qrContainer').style.display = 'none';
+    if (peer) peer.destroy();
+  }
+
+  function mulaiModeHp(pcId) {
+    const statusEl = document.getElementById('hpConnStatus');
+    if (typeof Peer === 'undefined') {
+      statusEl.innerText = 'Gagal memuat koneksi. Periksa internet HP.';
+      return;
+    }
+    const hpPeer = new Peer();
+    hpPeer.on('open', function() {
+      const conn = hpPeer.connect(pcId);
+      conn.on('open', function() {
+        statusEl.innerHTML = '✅ <b>Terhubung ke Komputer UGD!</b>';
+        window.activeConn = conn;
+      });
+    });
+  }
+
+  function kirimFotoKePc(event) {
+    const file = event.target.files[0];
+    if (!file || !window.activeConn) return;
+    document.getElementById('hpSendStatus').innerText = '⏳ Mengirim foto...';
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        const scale = Math.min(1, 800 / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        window.activeConn.send({ image: canvas.toDataURL('image/jpeg', 0.7) });
+        document.getElementById('hpSendStatus').innerText = '✅ Foto KTP terkirim ke layar komputer UGD!';
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function tampilPreviewKtp(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const prev = document.getElementById('previewKtp');
+      prev.src = e.target.result;
+      prev.style.display = 'block';
+      document.getElementById('scanStatus').innerText = 'Foto KTP ditampilkan di bawah untuk memudahkan pengisian.';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function buatNomorRmOtomatis() {
+    if (document.getElementById('editIndex').value !== '-1') return;
+    const nama = document.getElementById('nama').value.trim().toUpperCase();
+    const nik = document.getElementById('nik').value.trim();
+    const tahunMasuk = new Date().getFullYear();
+    let tahunLahir = '';
+
+    if (nik.length >= 12) {
+      const yy = parseInt(nik.substring(10, 12));
+      tahunLahir = (yy <= (tahunMasuk % 100) ? '20' : '19') + nik.substring(10, 12);
+
+      let tgl = parseInt(nik.substring(6, 8));
+      const bln = parseInt(nik.substring(8, 10));
+      if (!isNaN(tgl) && !isNaN(bln)) {
+        if (tgl > 40) {
+          document.getElementById('kelamin').value = 'Perempuan';
+          tgl -= 40;
+        } else {
+          document.getElementById('kelamin').value = 'Laki-laki';
+        }
+        const tglLahirObj = new Date(parseInt(tahunLahir), bln - 1, tgl);
+        const hariIni = new Date();
+        let umur = hariIni.getFullYear() - tglLahirObj.getFullYear();
+        const selisihBulan = hariIni.getMonth() - tglLahirObj.getMonth();
+        if (selisihBulan < 0 || (selisihBulan === 0 && hariIni.getDate() < tglLahirObj.getDate())) {
+          umur--;
+        }
+        document.getElementById('umur').value = umur >= 0 ? umur : 0;
+      }
+    }
+
+    if (nama.length > 0) {
+      const hurufDepan = nama.charAt(0).replace(/[^A-Z]/g, 'P');
+      document.getElementById('noRm').value = tahunLahir.length === 4
+        ? hurufDepan + tahunLahir.charAt(3) + tahunLahir + tahunMasuk
+        : hurufDepan + tahunMasuk;
+    }
+    }
+      async function buatFileJsonBaru() {
+    if (!window.showSaveFilePicker) return alert('Gunakan Chrome/Edge di komputer untuk simpan ke Drive D:.');
+    try {
+      fileHandle = await window.showSaveFilePicker({
+        suggestedName: 'database_register_igd.json',
+        types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }]
+      });
+      await tulisKeFileJson();
+      document.getElementById('dbStatus').className = 'db-status connected';
+      document.getElementById('dbStatus').innerHTML = '✅ TERHUBUNG: <u>' + fileHandle.name + '</u>';
+    } catch (e) {}
+  }
+
+  async function bukaFileJson() {
+    if (!window.showOpenFilePicker) return alert('Gunakan Chrome/Edge di komputer untuk buka dari Drive D:.');
+    try {
+      const [handle] = await window.showOpenFilePicker({
+        types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }]
+      });
+      fileHandle = handle;
+      const teks = await (await fileHandle.getFile()).text();
+      if (teks.trim()) {
+        dataPasien = JSON.parse(teks);
+        localStorage.setItem('register_igd_data', JSON.stringify(dataPasien));
+        perbaruiOpsiBulan();
+        renderTabel();
+      }
+      document.getElementById('dbStatus').className = 'db-status connected';
+      document.getElementById('dbStatus').innerHTML = '✅ TERHUBUNG: <u>' + fileHandle.name + '</u>';
+    } catch (e) {}
+  }
+
+  async function tulisKeFileJson() {
+    if (!fileHandle) return;
+    const w = await fileHandle.createWritable();
+    await w.write(JSON.stringify(dataPasien, null, 2));
+    await w.close();
+  }
+
+  async function simpanPasien(e) {
+    e.preventDefault();
+    const editIdx = parseInt(document.getElementById('editIndex').value);
+    const skrg = new Date();
+    const waktuStr = skrg.toLocaleDateString('id-ID') + ' ' + skrg.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    const baru = {
+      waktu: editIdx === -1 ? waktuStr : dataPasien[editIdx].waktu,
+      bulanTahun: editIdx === -1 ? (skrg.getMonth() + '-' + skrg.getFullYear()) : dataPasien[editIdx].bulanTahun,
+      dokter: document.getElementById('dokter').value,
+      nik: document.getElementById('nik').value.trim(),
+      nama: document.getElementById('nama').value.trim(),
+      noRm: document.getElementById('noRm').value.trim(),
+      kelamin: document.getElementById('kelamin').value,
+      umur: document.getElementById('umur').value.trim(),
+      alamat: document.getElementById('alamat').value.trim(),
+      diagnosa: document.getElementById('diagnosa').value.trim()
+    };
+    if (editIdx === -1) dataPasien.unshift(baru);
+    else dataPasien[editIdx] = baru;
+    localStorage.setItem('register_igd_data', JSON.stringify(dataPasien));
+    if (fileHandle) await tulisKeFileJson();
+    perbaruiOpsiBulan();
+    renderTabel();
+    batalEdit();
+    alert('Data tersimpan!');
+  }
+
+  function perbaruiOpsiBulan() {
+    const sel = document.getElementById('filterBulan');
+    const pilihanLama = sel.value;
+    const unik = [...new Set(dataPasien.map(p => p.bulanTahun).filter(Boolean))];
+    sel.innerHTML = '<option value="SEMUA">📅 Semua Bulan</option>' +
+      unik.map(bt => {
+        const [m, y] = bt.split('-');
+        return '<option value="' + bt + '">' + (namaBulan[parseInt(m)] || m) + ' ' + y + '</option>';
+      }).join('');
+    if (unik.includes(pilihanLama)) sel.value = pilihanLama;
+  }
+
+  function dapatkanDataTersaring() {
+    const kata = document.getElementById('cariPasien').value.trim().toLowerCase();
+    const bln = document.getElementById('filterBulan').value;
+    return dataPasien
+      .map((p, idxAsli) => ({ ...p, idxAsli }))
+      .filter(p => {
+        const cocokBulan = (bln === 'SEMUA') || (p.bulanTahun === bln);
+        const cocokKata = !kata ||
+          (p.nama && p.nama.toLowerCase().includes(kata)) ||
+          (p.nik && p.nik.toLowerCase().includes(kata)) ||
+          (p.noRm && p.noRm.toLowerCase().includes(kata)) ||
+          (p.diagnosa && p.diagnosa.toLowerCase().includes(kata));
+        return cocokBulan && cocokKata;
+      });
+  }
+
+  function resetHalamanDanRender() {
+    halamanAktif = 1;
+    renderTabel();
+  }
+
+  function gantiHalaman(arah) {
+    const totalData = dapatkanDataTersaring().length;
+    const totalHal = Math.max(1, Math.ceil(totalData / barisPerHalaman));
+    halamanAktif = Math.min(totalHal, Math.max(1, halamanAktif + arah));
+    renderTabel();
   }
 
   function renderTabel() {
@@ -373,24 +725,39 @@ new QRCode(qrBox, { text: scanUrl, width: 180, height: 180 });
     const blnIni = skrg.getMonth() + '-' + skrg.getFullYear();
     document.getElementById('countBulan').innerText = dataPasien.filter(p => p.bulanTahun === blnIni).length;
     document.getElementById('countTotal').innerText = dataPasien.length;
-    if (!dataPasien.length) {
-      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Belum ada data pasien.</td></tr>';
+
+    const tersaring = dapatkanDataTersaring();
+    const totalHal = Math.max(1, Math.ceil(tersaring.length / barisPerHalaman));
+    if (halamanAktif > totalHal) halamanAktif = totalHal;
+
+    const mulai = (halamanAktif - 1) * barisPerHalaman;
+    const tampil = tersaring.slice(mulai, mulai + barisPerHalaman);
+
+    document.getElementById('infoHalaman').innerText =
+      'Halaman ' + halamanAktif + ' dari ' + totalHal + ' (Menampilkan ' + tampil.length + ' dari ' + tersaring.length + ' pasien)';
+
+    if (!tampil.length) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Tidak ada data pasien yang cocok.</td></tr>';
       return;
     }
-    tbody.innerHTML = dataPasien.map((p, i) => `
-      <tr>
-        <td>${i + 1}</td>
-        <td><small>${p.waktu}</small><br><b>${p.dokter}</b></td>
-        <td><b style="color:#1b5e20;">${p.noRm}</b><br><b>${p.nama}</b><br><small>${p.nik}</small></td>
-        <td>${p.kelamin || '-'}<br><small>${p.umur ? p.umur + ' Thn' : '-'}</small></td>
-        <td>${p.alamat}</td>
-        <td>${p.diagnosa}</td>
-        <td>
-          <button type="button" class="btn-orange" style="padding:4px 7px; font-size:11px;" onclick="editPasien(${i})">Edit</button>
-          <button type="button" class="btn-red" style="padding:4px 7px; font-size:11px;" onclick="hapusPasien(${i})">Hapus</button>
-        </td>
-      </tr>
-    `).join('');
+
+    let html = '';
+    for (let i = 0; i < tampil.length; i++) {
+      const p = tampil[i];
+      html += '<tr>' +
+        '<td>' + (mulai + i + 1) + '</td>' +
+        '<td><small>' + p.waktu + '</small><br><b>' + p.dokter + '</b></td>' +
+        '<td><b style="color:#1b5e20;">' + p.noRm + '</b><br><b>' + p.nama + '</b><br><small>' + p.nik + '</small></td>' +
+        '<td>' + (p.kelamin || '-') + '<br><small>' + (p.umur ? p.umur + ' Thn' : '-') + '</small></td>' +
+        '<td>' + p.alamat + '</td>' +
+        '<td>' + p.diagnosa + '</td>' +
+        '<td>' +
+          '<button type="button" class="btn-orange" style="padding:4px 8px; font-size:11px; margin-bottom:4px;" onclick="editPasien(' + p.idxAsli + ')">Edit</button> ' +
+          '<button type="button" class="btn-red" style="padding:4px 8px; font-size:11px;" onclick="hapusPasien(' + p.idxAsli + ')">Hapus</button>' +
+        '</td>' +
+      '</tr>';
+    }
+    tbody.innerHTML = html;
   }
 
   function editPasien(i) {
@@ -421,14 +788,16 @@ new QRCode(qrBox, { text: scanUrl, width: 180, height: 180 });
       dataPasien.splice(i, 1);
       localStorage.setItem('register_igd_data', JSON.stringify(dataPasien));
       if (fileHandle) await tulisKeFileJson();
+      perbaruiOpsiBulan();
       renderTabel();
     }
   }
 
   function unduhExcelCsv() {
-    if (!dataPasien.length) return alert('Data kosong.');
+    const tersaring = dapatkanDataTersaring();
+    if (!tersaring.length) return alert('Data kosong.');
     let csv = 'No,Waktu,Dokter,No RM,NIK,Nama,Jenis Kelamin,Umur,Alamat,Diagnosa\n' +
-      dataPasien.map((p, i) => `${i+1},"${p.waktu}","${p.dokter}","${p.noRm}","${p.nik}","${p.nama}","${p.kelamin || ''}","${p.umur || ''}","${p.alamat}","${p.diagnosa}"`).join('\n');
+      tersaring.map((p, i) => (i+1) + ',"' + p.waktu + '","' + p.dokter + '","' + p.noRm + '","' + p.nik + '","' + p.nama + '","' + (p.kelamin || '') + '","' + (p.umur || '') + '","' + p.alamat + '","' + p.diagnosa + '"').join('\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
     a.download = 'Register_IGD.csv';
@@ -449,6 +818,7 @@ new QRCode(qrBox, { text: scanUrl, width: 180, height: 180 });
       dataPasien = JSON.parse(await f.text());
       localStorage.setItem('register_igd_data', JSON.stringify(dataPasien));
       if (fileHandle) await tulisKeFileJson();
+      perbaruiOpsiBulan();
       renderTabel();
       alert('Data dipulihkan!');
     } catch (err) { alert('File JSON salah.'); }
@@ -456,4 +826,3 @@ new QRCode(qrBox, { text: scanUrl, width: 180, height: 180 });
 </script>
 </body>
 </html>
-  
