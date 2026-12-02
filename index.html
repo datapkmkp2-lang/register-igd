@@ -773,5 +773,46 @@
     } catch (err) { alert('File JSON salah.'); }
   }
 </script>
+<script>
+  function bukaQrScanner() {
+    var box = document.getElementById('qrContainer');
+    var statusTxt = document.getElementById('qrStatusText');
+    var qrBox = document.getElementById('qrImg');
+    if (!box || !qrBox) return alert('Kotak QR tidak ditemukan!');
+    
+    box.style.display = 'flex';
+    var sesiId = 'igd-' + Math.random().toString(36).substring(2, 9);
+    var scanUrl = window.location.origin + window.location.pathname + '?scan=' + sesiId;
+    
+    qrBox.innerHTML = '';
+    if (typeof QRCode !== 'undefined') {
+      new QRCode(qrBox, { text: scanUrl, width: 170, height: 170 });
+    } else {
+      qrBox.innerHTML = '<img src="https://qrserver.com' + encodeURIComponent(scanUrl) + '" style="width:170px;height:170px;">';
+    }
+    statusTxt.innerText = 'Siap! Scan QR di atas pakai kamera HP petugas.';
+
+    if (typeof Peer !== 'undefined') {
+      if (window.peer) window.peer.destroy();
+      window.peer = new Peer(sesiId);
+      window.peer.on('connection', function(conn) {
+        statusTxt.innerText = '📱 HP Petugas terhubung! Menunggu foto KTP...';
+        conn.on('data', function(data) {
+          if (data.image) {
+            var prev = document.getElementById('previewKtp');
+            prev.src = data.image;
+            prev.style.display = 'block';
+            statusTxt.innerText = '✅ Foto KTP diterima! Silakan ketik NIK & Nama.';
+          }
+        });
+      });
+    }
+  }
+
+  function tutupQr() {
+    document.getElementById('qrContainer').style.display = 'none';
+    if (window.peer) window.peer.destroy();
+  }
+</script>
 </body>
 </html>
