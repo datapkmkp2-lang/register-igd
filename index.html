@@ -416,10 +416,6 @@
     halamanAktif = Math.min(totalHal, Math.max(1, halamanAktif + arah));
     renderTabel();
   }
-
-  function renderTabel() {
-    const tbody = document.getElementById('tabelPasien');
-    const skrg = new Date();
   <script>
   let dataPasien = JSON.parse(localStorage.getItem('register_igd_data')) || [];
   let fileHandle = null;
