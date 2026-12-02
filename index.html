@@ -5,8 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Register IGD - Scan KTP & No. RM Otomatis</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23dc2626'/%3E%3Crect x='40' y='18' width='20' height='64' rx='5' fill='%23ffffff'/%3E%3Crect x='18' y='40' width='64' height='20' rx='5' fill='%23ffffff'/%3E%3C/svg%3E">
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23dc2626'/%3E%3Crect x='40' y='18' width='20' height='64' rx='5' fill='%23ffffff'/%3E%3Crect x='18' y='40' width='64' height='20' rx='5' fill='%23ffffff'/%3E%3C/svg%3E">
   <meta name="theme-color" content="#dc2626">
+  <script src="https://cloudflare.com"></script>
+  <script src="https://unpkg.com"></script>
+  <script src="https://jsdelivr.net"></script>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     body { background-color: #f4f6f9; margin: 0; padding: 15px; color: #333; }
@@ -32,6 +34,8 @@
     .btn-full { width: 100%; justify-content: center; padding: 14px; font-size: 15px; }
     .scan-box { border: 1.5px dashed #ef9a9a; background: #fff8f8; padding: 15px; border-radius: 10px; text-align: center; margin-bottom: 18px; }
     .scan-hint { color: #c62828; font-size: 12px; font-weight: 600; margin-top: 8px; }
+    .qr-area { margin-top: 15px; padding: 15px; background: white; border-radius: 10px; border: 1px solid #ddd; display: none; flex-direction: column; align-items: center; }
+    #qrcode { padding: 10px; background: white; }
     .form-group { margin-bottom: 14px; }
     label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 13px; }
     label span { color: red; }
@@ -43,10 +47,11 @@
     th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
     th { background-color: #f1f3f4; color: #333; }
     tr:nth-child(even) { background-color: #fafafa; }
+    .scanner-mode { max-width: 500px; margin: auto; text-align: center; }
   </style>
 </head>
 <body>
-<div class="container">
+<div class="container" id="mainApp">
   <div class="header">
     <h1>🚑 Register Pasien IGD (Scan via HP & No. RM Otomatis)</h1>
     <p>Kunjungan Bulan Ini: <strong id="countBulan">0</strong> (Total Semua: <strong id="countTotal">0</strong>)</p>
@@ -66,11 +71,17 @@
     <h2>Input Data Pasien IGD</h2>
     <div class="scan-box">
       <div class="btn-group" style="justify-content: center; margin-bottom: 0;">
-        <button type="button" class="btn-red" onclick="alert('Fitur QR butuh server lokal. Gunakan tombol File PC / Kamera HP di sebelahnya jika dibuka offline.')">📱 Scan KTP via HP Petugas</button>
+        <button type="button" class="btn-red" onclick="bukaQrScanner()">📱 Scan KTP via HP Petugas</button>
         <button type="button" class="btn-dark" onclick="document.getElementById('fotoKtp').click()">📁 File PC / Kamera HP</button>
-        <input type="file" id="fotoKtp" accept="image/*" capture="environment" style="display:none;" onchange="prosesFotoKtp(event)">
+        <input type="file" id="fotoKtp" accept="image/*" style="display:none;" onchange="prosesFotoKtp(event)">
       </div>
-      <div class="scan-hint" id="scanStatus">Klik tombol di atas untuk memindai KTP atau isi data langsung di bawah</div>
+      <div class="scan-hint" id="scanStatus">Klik tombol merah untuk memunculkan QR Code agar HP petugas bisa scan KTP</div>
+      <div class="qr-area" id="qrContainer">
+        <div style="font-size:13px; font-weight:bold; margin-bottom:8px; color:#1b5e20;">Scan QR ini pakai kamera HP petugas:</div>
+        <div id="qrcode"></div>
+        <div id="qrStatusText" style="font-size:12px; color:#555; margin-top:8px;">Menghubungkan jalur penerima...</div>
+        <button type="button" class="btn-gray" style="margin-top:10px;" onclick="tutupQr()">Tutup QR</button>
+      </div>
     </div>
 
     <form id="formIgd" onsubmit="simpanPasien(event)">
@@ -120,33 +131,164 @@
     <div class="table-wrap">
       <table>
         <thead>
-          <tr>
-            <th>No</th>
-            <th>Waktu & Dokter</th>
-            <th>No. RM & Pasien</th>
-            <th>Alamat</th>
-            <th>Diagnosa</th>
-            <th>Aksi</th>
-          </tr>
+          <tr><th>No</th><th>Waktu & Dokter</th><th>No. RM & Pasien</th><th>Alamat</th><th>Diagnosa</th><th>Aksi</th></tr>
         </thead>
-        <tbody id="tabelPasien">
-          <tr><td colspan="6" style="text-align:center;">Belum ada data pasien.</td></tr>
-        </tbody>
+        <tbody id="tabelPasien"><tr><td colspan="6" style="text-align:center;">Belum ada data pasien.</td></tr></tbody>
       </table>
     </div>
   </div>
-            </div>
-            <script>
+</div>
+
+<div class="scanner-mode card" id="mobileScannerApp" style="display:none;">
+  <h2 style="color:#c62828;">📷 Pemindai KTP Petugas IGD</h2>
+  <p style="font-size:13px;" id="hpConnStatus">Menyambungkan ke komputer UGD...</p>
+  <button type="button" class="btn-red btn-full" onclick="document.getElementById('hpKameraInput').click()">📸 Ambil Foto KTP Sekarang</button>
+  <input type="file" id="hpKameraInput" accept="image/*" capture="environment" style="display:none;" onchange="kirimFotoKePc(event)">
+  <div id="hpSendStatus" style="margin-top:15px; font-weight:bold; font-size:13px; color:#1b5e20;"></div>
+      </div>
+  <script>
   let dataPasien = JSON.parse(localStorage.getItem('register_igd_data')) || [];
   let fileHandle = null;
+  let peer = null;
 
-  renderTabel();
+  const urlParams = new URLSearchParams(window.location.search);
+  const targetPeerId = urlParams.get('scan');
+
+  if (targetPeerId) {
+    document.getElementById('mainApp').style.display = 'none';
+    document.getElementById('mobileScannerApp').style.display = 'block';
+    mulaiModeHp(targetPeerId);
+  } else {
+    renderTabel();
+  }
+
+  function bukaQrScanner() {
+    const box = document.getElementById('qrContainer');
+    const qrDiv = document.getElementById('qrcode');
+    const statusTxt = document.getElementById('qrStatusText');
+    box.style.display = 'flex';
+    qrDiv.innerHTML = '';
+    statusTxt.innerText = 'Membuat kode QR & membuka koneksi...';
+
+    if (peer) peer.destroy();
+    peer = new Peer();
+
+    peer.on('open', function(id) {
+      const scanUrl = window.location.origin + window.location.pathname + '?scan=' + id;
+      new QRCode(qrDiv, { text: scanUrl, width: 200, height: 200 });
+      statusTxt.innerText = 'Siap! Arahkan kamera HP petugas ke QR Code di atas.';
+    });
+
+    peer.on('connection', function(conn) {
+      statusTxt.innerText = '✅ HP Petugas terhubung! Menunggu foto KTP...';
+      conn.on('data', function(data) {
+        if (data.image) {
+          statusTxt.innerText = '⏳ Foto diterima! Membaca teks KTP otomatis...';
+          bacaOcrKtp(data.image);
+        }
+      });
+    });
+
+    peer.on('error', function() {
+      statusTxt.innerText = '⚠️ Gagal terhubung ke jaringan. Pastikan internet aktif.';
+    });
+  }
+
+  function tutupQr() {
+    document.getElementById('qrContainer').style.display = 'none';
+    if (peer) peer.destroy();
+  }
+
+  function mulaiModeHp(pcId) {
+    const hpPeer = new Peer();
+    const statusEl = document.getElementById('hpConnStatus');
+    hpPeer.on('open', function() {
+      const conn = hpPeer.connect(pcId);
+      conn.on('open', function() {
+        statusEl.innerHTML = '✅ <b>Terhubung ke Komputer UGD!</b> Silakan potret KTP pasien.';
+        window.activeConn = conn;
+      });
+    });
+  }
+
+  function kirimFotoKePc(event) {
+    const file = event.target.files[0];
+    if (!file || !window.activeConn) return;
+    document.getElementById('hpSendStatus').innerText = '⏳ Mengirim foto KTP ke komputer UGD...';
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      window.activeConn.send({ image: e.target.result });
+      document.getElementById('hpSendStatus').innerText = '✅ Foto terkirim! Silakan cek layar komputer UGD (atau foto KTP berikutnya).';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function prosesFotoKtp(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    document.getElementById('scanStatus').innerText = '⏳ Sedang membaca tulisan pada foto KTP...';
+    const reader = new FileReader();
+    reader.onload = function(e) { bacaOcrKtp(e.target.result); };
+    reader.readAsDataURL(file);
+  }
+
+  async function bacaOcrKtp(imageSrc) {
+    const statusEl = document.getElementById('scanStatus');
+    statusEl.innerText = '⏳ Membaca NIK, Nama & Alamat dari KTP (tunggu sebentar)...';
+    try {
+      const res = await Tesseract.recognize(imageSrc, 'ind');
+      const teks = res.data.text;
+      const baris = teks.split('\n').map(b => b.trim()).filter(b => b.length > 2);
+
+      const nikMatch = teks.replace(/\s+/g, '').match(/\d{16}/);
+      if (nikMatch) document.getElementById('nik').value = nikMatch[0];
+
+      for (let i = 0; i < baris.length; i++) {
+        const up = baris[i].toUpperCase();
+        if (up.includes('NAMA')) {
+          let namaVal = baris[i].replace(/.*NAMA\s*[:;]?\s*/i, '').trim();
+          if (!namaVal && baris[i+1]) namaVal = baris[i+1];
+          if (namaVal) document.getElementById('nama').value = namaVal.replace(/[^a-zA-Z\s.,']/g, '').trim();
+        }
+        if (up.includes('ALAMAT')) {
+          let almtVal = baris[i].replace(/.*ALAMAT\s*[:;]?\s*/i, '').trim();
+          if (!almtVal && baris[i+1]) almtVal = baris[i+1];
+          if (almtVal) document.getElementById('alamat').value = almtVal;
+        }
+      }
+      buatNomorRmOtomatis();
+      statusEl.innerText = '✅ Pemindaian KTP selesai! Silakan periksa kembali hasil isian di bawah.';
+      document.getElementById('qrStatusText').innerText = '✅ Data KTP berhasil masuk ke formulir!';
+    } catch (e) {
+      statusEl.innerText = '⚠️ Gagal membaca teks otomatis. Silakan ketik manual.';
+    }
+  }
+
+  function buatNomorRmOtomatis() {
+    if (document.getElementById('editIndex').value !== '-1') return;
+    const nama = document.getElementById('nama').value.trim().toUpperCase();
+    const nik = document.getElementById('nik').value.trim();
+    const tahunMasuk = new Date().getFullYear();
+
+    if (nama.length > 0) {
+      const hurufDepan = nama.charAt(0).replace(/[^A-Z]/g, 'P');
+      let tahunLahir = '';
+      if (nik.length >= 12) {
+        const yy = parseInt(nik.substring(10, 12));
+        const thnSkrg2Digit = tahunMasuk % 100;
+        tahunLahir = (yy <= thnSkrg2Digit ? '20' : '19') + nik.substring(10, 12);
+      }
+      if (tahunLahir.length === 4) {
+        const digitAkhirLahir = tahunLahir.charAt(3);
+        document.getElementById('noRm').value = hurufDepan + digitAkhirLahir + tahunLahir + tahunMasuk;
+      } else {
+        document.getElementById('noRm').value = hurufDepan + tahunMasuk;
+      }
+    }
+  }
 
   async function buatFileJsonBaru() {
-    if (!window.showSaveFilePicker) {
-      alert('Browser Anda belum mendukung simpan langsung ke Drive D:. Gunakan Google Chrome atau Microsoft Edge di komputer/laptop.');
-      return;
-    }
+    if (!window.showSaveFilePicker) return alert('Gunakan Google Chrome atau Edge di komputer untuk simpan langsung ke Drive D:.');
     try {
       fileHandle = await window.showSaveFilePicker({
         suggestedName: 'database_register_igd.json',
@@ -154,17 +296,12 @@
       });
       await tulisKeFileJson();
       updateStatusDb(true, fileHandle.name);
-      alert('Berhasil! File "' + fileHandle.name + '" sudah dibuat. Setiap klik Simpan, data otomatis masuk ke file ini.');
-    } catch (err) {
-      console.log('Batal membuat file:', err);
-    }
+      alert('Berhasil terhubung ke "' + fileHandle.name + '" di Drive D:!');
+    } catch (err) {}
   }
 
   async function bukaFileJson() {
-    if (!window.showOpenFilePicker) {
-      alert('Browser Anda belum mendukung akses langsung ke Drive D:. Gunakan Google Chrome atau Microsoft Edge di komputer/laptop.');
-      return;
-    }
+    if (!window.showOpenFilePicker) return alert('Gunakan Google Chrome atau Edge di komputer untuk membuka dari Drive D:.');
     try {
       const [handle] = await window.showOpenFilePicker({
         types: [{ description: 'File Database JSON', accept: { 'application/json': ['.json'] } }]
@@ -178,10 +315,8 @@
         renderTabel();
       }
       updateStatusDb(true, fileHandle.name);
-      alert('Berhasil memuat ' + dataPasien.length + ' data pasien dari "' + fileHandle.name + '".');
-    } catch (err) {
-      alert('Gagal membaca file JSON atau dibatalkan.');
-    }
+      alert('Berhasil memuat ' + dataPasien.length + ' data pasien.');
+    } catch (err) {}
   }
 
   async function tulisKeFileJson() {
@@ -191,7 +326,7 @@
       await writable.write(JSON.stringify(dataPasien, null, 2));
       await writable.close();
     } catch (err) {
-      alert('Gagal menulis ke file JSON di Drive D:. Pastikan file tidak sedang dibuka di program lain.');
+      alert('Gagal menulis ke file JSON. Pastikan file tidak sedang dibuka aplikasi lain.');
     }
   }
 
@@ -199,20 +334,7 @@
     const el = document.getElementById('dbStatus');
     if (terhubung) {
       el.className = 'db-status connected';
-      el.innerHTML = '✅ TERHUBUNG KE FILE: <u>' + namaFile + '</u> (Semua perubahan otomatis tersimpan ke Drive D:)';
-    }
-  }
-
-  function buatNomorRmOtomatis() {
-    const editIdx = document.getElementById('editIndex').value;
-    if (editIdx !== '-1') return;
-    const nama = document.getElementById('nama').value.trim().toUpperCase();
-    const nik = document.getElementById('nik').value.trim();
-    const tahun = new Date().getFullYear();
-    if (nama.length > 0) {
-      const hurufDepan = nama.charAt(0).replace(/[^A-Z]/g, 'P');
-      const kodeNik = nik.length >= 6 ? nik.slice(-6) : String(Math.floor(100000 + Math.random() * 900000));
-      document.getElementById('noRm').value = hurufDepan + kodeNik + tahun;
+      el.innerHTML = '✅ TERHUBUNG KE FILE: <u>' + namaFile + '</u> (Otomatis tersimpan ke Drive D:)';
     }
   }
 
@@ -233,18 +355,15 @@
       diagnosa: document.getElementById('diagnosa').value.trim()
     };
 
-    if (editIdx === -1) {
-      dataPasien.unshift(pasienBaru);
-    } else {
-      dataPasien[editIdx] = pasienBaru;
-    }
+    if (editIdx === -1) dataPasien.unshift(pasienBaru);
+    else dataPasien[editIdx] = pasienBaru;
 
     localStorage.setItem('register_igd_data', JSON.stringify(dataPasien));
     if (fileHandle) await tulisKeFileJson();
 
     renderTabel();
     batalEdit();
-    alert(fileHandle ? 'Data tersimpan ke file JSON di Drive D:!' : 'Data tersimpan di browser! (Hubungkan file JSON agar tersimpan di Drive D:)');
+    alert(fileHandle ? 'Data tersimpan ke file JSON di Drive D:!' : 'Data tersimpan di browser!');
   }
 
   function renderTabel() {
@@ -274,13 +393,8 @@
           <td>
             <button type="button" class="btn-orange" style="padding:5px 8px;font-size:11px;" onclick="editPasien(${index})">Edit</button>
             <button type="button" class="btn-red" style="padding:5px 8px;font-size:11px;" onclick="hapusPasien(${index})">Hapus</button>
-          </td>
-        </tr>
-      `;
-    });
-  }
-
-  function editPasien(index) {
+  </td>
+      function editPasien(index) {
     const p = dataPasien[index];
     document.getElementById('editIndex').value = index;
     document.getElementById('dokter').value = p.dokter;
@@ -334,22 +448,13 @@
   async function restoreJsonManual(event) {
     const file = event.target.files[0];
     if (!file) return;
-    const teks = await file.text();
     try {
-      dataPasien = JSON.parse(teks);
+      dataPasien = JSON.parse(await file.text());
       localStorage.setItem('register_igd_data', JSON.stringify(dataPasien));
       if (fileHandle) await tulisKeFileJson();
       renderTabel();
-      alert('Data berhasil dipulihkan dari file JSON!');
-    } catch (err) {
-      alert('Format file JSON tidak valid.');
-    }
-  }
-
-  function prosesFotoKtp(event) {
-    if (event.target.files.length > 0) {
-      document.getElementById('scanStatus').innerText = 'Foto KTP dipilih: ' + event.target.files[0].name + ' (Silakan lengkapi/periksa NIK & Nama di bawah)';
-    }
+      alert('Data berhasil dipulihkan!');
+    } catch (err) { alert('Format file JSON tidak valid.'); }
   }
 </script>
 </body>
