@@ -409,54 +409,7 @@
       nik: document.getElementById('nik').value.trim(),
       nama: document.getElementById('nama').value.trim(),
       noRm: document.getElementById('noRm').value.trim(),
-      kelamin: document.getElementById('kelamin').value,
-      umur: document.getElementById('umur').value.trim(),
-      alamat: document.getElementById('alamat').value.trim(),
-      diagnosa: document.getElementById('diagnosa').value.trim()
-    };
-    if (editIdx === -1) dataPasien.unshift(baru);
-    else dataPasien[editIdx] = baru;
-    localStorage.setItem('register_igd_data', JSON.stringify(dataPasien));
-    if (fileHandle) await tulisKeFileJson();
-    perbaruiOpsiBulan();
-    renderTabel();
-    batalEdit();
-    alert('Data tersimpan!');
-  }
-
-  function perbaruiOpsiBulan() {
-    const sel = document.getElementById('filterBulan');
-    const pilihanLama = sel.value;
-    const unik = [...new Set(dataPasien.map(p => p.bulanTahun).filter(Boolean))];
-    sel.innerHTML = '<option value="SEMUA">📅 Semua Bulan</option>' +
-      unik.map(bt => {
-        const [m, y] = bt.split('-');
-        return `<option value="${bt}">${namaBulan[parseInt(m)] || m} ${y}</option>`;
-      }).join('');
-    if (unik.includes(pilihanLama)) sel.value = pilihanLama;
-  }
-
-  function dapatkanDataTersaring() {
-    const kata = document.getElementById('cariPasien').value.trim().toLowerCase();
-    const bln = document.getElementById('filterBulan').value;
-    return dataPasien
-      .map((p, idxAsli) => ({ ...p, idxAsli }))
-      .filter(p => {
-        const cocokBulan = (bln === 'SEMUA') || (p.bulanTahun === bln);
-        const cocokKata = !kata ||
-          (p.nama && p.nama.toLowerCase().includes(kata)) ||
-          (p.nik && p.nik.toLowerCase().includes(kata)) ||
-          (p.noRm && p.noRm.toLowerCase().includes(kata)) ||
-          (p.diagnosa && p.diagnosa.toLowerCase().includes(kata));
-        return cocokBulan && cocokKata;
-      });
-  }
-
-  function resetHalamanDanRender() {
-    halamanAktif = 1;
-    renderTabel();
-  }
-
+      
   function gantiHalaman(arah) {
     const totalData = dapatkanDataTersaring().length;
     const totalHal = Math.max(1, Math.ceil(totalData / barisPerHalaman));
