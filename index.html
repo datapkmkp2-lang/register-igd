@@ -5,9 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Register IGD - Scan QR & No. RM Otomatis</title>
   <meta name="theme-color" content="#dc2626">
-  <script>
-    document.write('<scr' + 'ipt src="https://unpkg.com' + 'peerjs@1.5.2/dist/peerjs.min.js"></scr' + 'ipt>');
-  </script>
+<script src="https://unpkg.com"></script>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { background: #f4f6f9; margin: 0; padding: 12px; color: #333; }
@@ -160,8 +158,8 @@
     statusTxt.innerText = 'Membuat kode QR...';
 
     const sesiId = 'igd-' + Math.random().toString(36).substring(2, 9);
-    const scanUrl = window.location.origin + window.location.pathname + '?scan=' + sesiId;
-        const qrUrl = 'https://quickchart.io' + 'qr?size=200&text=';
+      const scanUrl = window.location.origin + window.location.pathname + '?scan=' + sesiId;
+  const qrUrl = 'https://quickchart.io';
     img.src = qrUrl + encodeURIComponent(scanUrl);
 
     if (typeof Peer === 'undefined') {
