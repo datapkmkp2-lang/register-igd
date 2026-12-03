@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+i<!DOCTYPE html>
 <html lang="id">
 <head>
  <meta charset="UTF-8">
@@ -232,7 +232,7 @@
       if (typeof QRCode !== 'undefined') {
         new QRCode(qrBox, { text: scanUrl, width: 170, height: 170 });
       } else {
-      qrBox.innerHTML = '<img src="https://api.qrserver.com/v1/create-qr-code/?size=170x170&data=${encodeURIComponent(scanUrl)}
+      qrBox.innerHTML = '<img src="https://api.qrserver.com/v1/create-qr-code/?size=170x170&data=${encodeURIComponent(scanUrl)}">
 
       }
 
