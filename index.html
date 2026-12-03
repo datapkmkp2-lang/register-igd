@@ -3,82 +3,102 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Register Pasien IGD</title>
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.2/dist/peerjs.min.js" defer></script> 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <title>Register IGD - Scan QR & No. RM Otomatis</title>
+  <meta name="theme-color" content="#c62828">
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
-    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body { background: #f0f4f8; margin: 0; padding: 15px; color: #333; }
-    .container { max-width: 1100px; margin: auto; }
-    .card { background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; }
-    h1, h2 { margin-top: 0; color: #1b5e20; }
-    .header-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 2px solid #e8f5e9; padding-bottom: 15px; margin-bottom: 15px; }
-    .db-status { font-size: 13px; padding: 6px 12px; border-radius: 6px; background: #fff3e0; color: #e65100; font-weight: bold; }
-    .db-status.connected { background: #e8f5e9; color: #1b5e20; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1.3fr; gap: 20px; }
-    @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
-    .form-group { margin-bottom: 12px; }
-    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: #444; }
-    input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: #2e7d32; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #f0f2f5; margin: 0; padding: 14px; color: #222; }
+    .container { max-width: 1120px; margin: auto; }
+    .header { background: #c62828; color: white; padding: 16px 20px; border-radius: 12px; margin-bottom: 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .header h1 { margin: 0; font-size: 18px; }
+    .header p { margin: 0; font-size: 13px; background: rgba(0,0,0,0.2); padding: 6px 12px; border-radius: 20px; }
+    .db-box { background: #e8f5e9; border: 1.5px solid #2e7d32; padding: 14px 18px; border-radius: 12px; margin-bottom: 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .db-box h3 { margin: 0 0 4px 0; font-size: 14px; color: #1b5e20; }
+    .db-status { font-size: 12px; font-weight: bold; color: #d32f2f; }
+    .db-status.connected { color: #1b5e20; }
+    .card { background: white; padding: 18px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 14px; }
+    .card h2 { margin-top: 0; color: #c62828; font-size: 16px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
     .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
-    button { border: none; padding: 9px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    button { border: none; padding: 10px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 13px; transition: 0.2s; }
     button:hover { opacity: 0.9; }
-    .btn-green { background: #2e7d32; color: #fff; }
-    .btn-blue { background: #1565c0; color: #fff; }
-    .btn-orange { background: #ef6c00; color: #fff; }
-    .btn-red { background: #c62828; color: #fff; }
-    .btn-dark { background: #37474f; color: #fff; }
-    .btn-gray { background: #e0e0e0; color: #333; }
-    .btn-full { width: 100%; padding: 11px; font-size: 14px; }
-    .scan-box { background: #f9fbe7; border: 1px dashed #8bc34a; padding: 12px; border-radius: 8px; text-align: center; }
-    .qr-area { display: none; flex-direction: column; align-items: center; margin-top: 12px; padding: 10px; background: #fff; border-radius: 8px; border: 1px solid #ddd; }
-    .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: 15px; }
-    .search-filter { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; }
-    .search-filter input { max-width: 280px; }
-    .search-filter select { max-width: 180px; }
+    .btn-red { background: #d32f2f; color: white; }
+    .btn-dark { background: #37474f; color: white; }
+    .btn-green { background: #1b5e20; color: white; }
+    .btn-blue { background: #0277bd; color: white; }
+    .btn-orange { background: #ef6c00; color: white; }
+    .btn-gray { background: #757575; color: white; }
+    .btn-full { width: 100%; padding: 13px; font-size: 14px; }
+
+    /* Tata Letak 2 Kolom di Desktop */
+    .desktop-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 820px) {
+      .desktop-grid { grid-template-columns: 360px 1fr; align-items: start; }
+      .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    }
+
+    .scan-box { border: 1.5px dashed #ef9a9a; background: #fff8f8; padding: 14px; border-radius: 10px; text-align: center; }
+    .qr-area { margin-top: 12px; padding: 12px; background: white; border-radius: 8px; border: 1px solid #ddd; display: none; flex-direction: column; align-items: center; }
+    .form-group { margin-bottom: 12px; text-align: left; }
+    label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 13px; color: #333; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; background: #fff; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #1b5e20; }
+    .rm-input { background: #e8f5e9; border: 1.5px solid #2e7d32; font-weight: bold; color: #1b5e20; }
+
+    .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .search-filter { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; min-width: 260px; }
+    .search-filter input { flex: 2; min-width: 180px; }
+    .search-filter select { flex: 1; min-width: 140px; }
+
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { border: 1px solid #e0e0e0; padding: 9px 8px; text-align: left; vertical-align: top; }
-    th { background: #1b5e20; color: #fff; }
-    tr:nth-child(even) { background: #f9f9f9; }
-    .pagination { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; flex-wrap: wrap; gap: 10px; }
-    .stats { font-size: 13px; color: #555; margin-bottom: 10px; }
+    th, td { border-bottom: 1px solid #e5e7eb; padding: 10px 8px; text-align: left; vertical-align: top; }
+    th { background: #f8fafc; font-weight: 700; color: #334155; }
+    tr:hover { background: #f9fafb; }
+    .pagination { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-top: 12px; font-size: 13px; gap: 8px; }
   </style>
 </head>
 <body>
   <div class="container" id="mainApp">
-  <div class="card">
-    <div class="header-bar">
-      <div>
-        <h1 style="margin-bottom:4px;">🏥 Register Pasien IGD</h1>
-        <div id="dbStatus" class="db-status">⚠️ Mode Browser Lokal (Belum terhubung ke file JSON)</div>
-      </div>
-      <div class="btn-group">
-        <button type="button" class="btn-blue" onclick="buatFileJsonBaru()">📄 Buat File JSON Baru</button>
-        <button type="button" class="btn-dark" onclick="bukaFileJson()">📂 Buka File JSON</button>
-      </div>
-    </div>
+  <div class="header">
+    <h1>🏥 Register Pasien IGD (Scan QR & No. RM Otomatis)</h1>
+    <p>Kunjungan Bulan Ini: <strong id="countBulan">0</strong> &nbsp;|&nbsp; Total Semua: <strong id="countTotal">0</strong></p>
+  </div>
 
+  <div class="db-box">
+    <div>
+      <h3>💾 Penyimpanan File JSON Lokal (Drive D:)</h3>
+      <div id="dbStatus" class="db-status">⚠️ Belum terhubung ke file .json di Drive D:</div>
+    </div>
+    <div class="btn-group">
+      <button type="button" class="btn-green" onclick="buatFileJsonBaru()">➕ Buat JSON di D:</button>
+      <button type="button" class="btn-blue" onclick="bukaFileJson()">📂 Buka JSON dari D:</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Input Data Pasien IGD</h2>
     <form id="formIgd" onsubmit="simpanPasien(event)">
       <input type="hidden" id="editIndex" value="-1">
-      <div class="grid-2">
+      <div class="desktop-grid">
+        
+        <!-- KOLOM KIRI: QR SCANNER, NIK, & NO RM -->
         <div>
           <div class="scan-box" style="margin-bottom: 12px;">
             <div class="btn-group" style="justify-content: center;">
               <button type="button" class="btn-red" onclick="bukaQrScanner()">📷 Scan KTP via HP</button>
-              <button type="button" class="btn-dark" onclick="document.getElementById('fotoKtp').click()">📁 File PC / Galeri</button>
+              <button type="button" class="btn-dark" onclick="document.getElementById('fotoKtp').click()">📁 File PC / Kamera</button>
               <input type="file" id="fotoKtp" accept="image/*" style="display:none;" onchange="tampilPreviewKtp(event)">
             </div>
-            <div id="scanStatus" style="color:#c62828; font-size:12px; font-weight:600; margin-top:8px;">Klik tombol di atas untuk foto/scan KTP</div>
+            <div id="scanStatus" style="color:#c62828; font-size:12px; font-weight:600; margin-top:8px;">Klik tombol merah untuk memunculkan Kode QR</div>
             <div class="qr-area" id="qrContainer">
-              <div style="font-size:12px; font-weight:bold; margin-bottom:8px; color:#1b5e20;">Scan QR ini pakai kamera HP petugas:</div>
-              <div id="qring" style="padding:5px; background:white; border:1px solid #eee;"></div>
+              <div style="font-size:12px; font-weight:bold; margin-bottom:8px; color:#1b5e20;">Scan QR ini pakai kamera HP petugas</div>
+              <div id="qrImg" style="padding:8px; background:white; border:1px solid #eee;"></div>
               <div id="qrStatusText" style="font-size:12px; color:#555; margin-top:8px;">Membuat kode QR...</div>
               <button type="button" class="btn-gray" style="margin-top:8px; padding:6px 12px;" onclick="tutupQr()">Tutup QR</button>
             </div>
-            <img id="previewKtp" src="" style="display:none; max-width:100%; max-height:190px; margin:10px auto 0; border-radius:6px; border:1px solid #ccc;">
+            <img id="previewKtp" src="" style="display:none; max-width:100%; max-height:190px; margin:10px auto 0; border-radius:6px; border:1px solid #ddd;">
           </div>
 
           <div class="form-group">
@@ -91,6 +111,7 @@
           </div>
         </div>
 
+        <!-- KOLOM KANAN: BIODATA, KELAMIN, UMUR, ALAMAT, DIAGNOSA -->
         <div>
           <div class="form-group">
             <label>Dokter Jaga IGD *</label>
@@ -130,14 +151,14 @@
             <button type="button" class="btn-gray btn-full" id="btnBatal" style="display:none;" onclick="batalEdit()">❌ Batal Edit</button>
           </div>
         </div>
+
       </div>
     </form>
-              </div>
-                <div class="card">
+  </div>
+
+  <!-- DAFTAR PASIEN DENGAN PENCARIAN, FILTER BULAN & PAGINATION -->
+  <div class="card">
     <h2>Daftar Pasien IGD Per Bulan</h2>
-    <div class="stats">
-      Bulan ini: <strong id="countBulan">0</strong> pasien | Total seluruh data: <strong id="countTotal">0</strong> pasien
-    </div>
     <div class="toolbar">
       <div class="search-filter">
         <input type="text" id="cariPasien" placeholder="🔍 Cari Nama / NIK / No. RM / Diagnosa..." oninput="resetHalamanDanRender()">
@@ -147,8 +168,8 @@
       </div>
       <div class="btn-group">
         <button type="button" class="btn-green" onclick="unduhExcelCsv()">📊 Unduh Excel</button>
-        <button type="button" class="btn-orange" onclick="unduhBackupJson()">⬇️ Backup JSON</button>
-        <button type="button" class="btn-blue" onclick="document.getElementById('restoreInput').click()">⬆️ Restore JSON</button>
+        <button type="button" class="btn-orange" onclick="unduhBackupJson()">📤 Backup JSON</button>
+        <button type="button" class="btn-blue" onclick="document.getElementById('restoreInput').click()">📥 Restore JSON</button>
         <input type="file" id="restoreInput" accept=".json" style="display:none;" onchange="restoreJsonManual(event)">
       </div>
     </div>
@@ -182,14 +203,15 @@
   </div>
 </div>
 
+<!-- TAMPILAN KAMERA HP PETUGAS -->
 <div class="card" id="mobileScannerApp" style="display:none; max-width:480px; margin:auto; text-align:center;">
-  <h2 style="color:#c62828;">📷 Kirim Foto KTP ke Komputer IGD</h2>
+  <h2 style="color:#c62828;">📷 Kirim Foto KTP ke Komputer UGD</h2>
   <p style="font-size:13px;" id="hpConnStatus">Menyambungkan...</p>
   <button type="button" class="btn-red btn-full" onclick="document.getElementById('hpKameraInput').click()">📸 Ambil Foto KTP</button>
   <input type="file" id="hpKameraInput" accept="image/*" capture="environment" style="display:none;" onchange="kirimFotoKePc(event)">
   <div id="hpSendStatus" style="margin-top:12px; font-weight:bold; font-size:13px; color:#1b5e20;"></div>
-</div>
-<script>
+  </div>
+  <script>
   let dataPasien = JSON.parse(localStorage.getItem('register_igd_data')) || [];
   let fileHandle = null;
   let peer = null;
@@ -201,121 +223,87 @@
   if (targetPeerId) {
     document.getElementById('mainApp').style.display = 'none';
     document.getElementById('mobileScannerApp').style.display = 'block';
-    mulaiModemHp(targetPeerId);
+    mulaiModeHp(targetPeerId);
   } else {
     perbaruiOpsiBulan();
     renderTabel();
   }
 
-  // Konfigurasi server STUN Google agar koneksi 4G ke Wi-Fi langsung tembus dalam 1 detik
-const peerConfig = {
-  config: {
-    iceServers: [
-      { urls: 'stun:://google.com' },
-      { urls: 'stun:://google.com' }
-    ]
-  }
-};
+  function bukaQrScanner() {
+    const box = document.getElementById('qrContainer');
+    const statusTxt = document.getElementById('qrStatusText');
+    box.style.display = 'flex';
+    statusTxt.innerText = 'Membuat kode QR...';
 
-function bukaQrScanner() {
-  const box = document.getElementById('qrContainer');
-  const statusTxt = document.getElementById('qrStatusText');
-  box.style.display = 'flex';
-  statusTxt.innerText = 'Membuat kode QR...';
-
-  const sesiId = 'igd-' + Math.random().toString(36).substring(2, 9);
-  const scanUrl = window.location.origin + window.location.pathname + '?scan=' + sesiId;
-  const qrBox = document.getElementById('qrImg');
-  qrBox.innerHTML = '';
-
-  if (typeof QRCode !== 'undefined') {
+    const sesiId = 'igd-' + Math.random().toString(36).substring(2, 9);
+    const scanUrl = window.location.origin + window.location.pathname + '?scan=' + sesiId;
+    const qrBox = document.getElementById('qrImg');
+    qrBox.innerHTML = '';
     new QRCode(qrBox, { text: scanUrl, width: 170, height: 170 });
-  } else {
-    qrBox.innerHTML = `<img src="https://qrserver.com{encodeURIComponent(scanUrl)}">`;
-  }
 
-  if (typeof Peer === 'undefined') {
-    statusTxt.innerText = 'QR tampil (Butuh internet untuk kirim otomatis)';
-    return;
-  }
+    if (typeof Peer === 'undefined') {
+      statusTxt.innerText = 'QR tampil! (Catatan: kirim otomatis butuh PeerJS)';
+      return;
+    }
 
-  if (peer) peer.destroy();
-  peer = new Peer(sesiId, peerConfig);
-  peer.on('open', function() {
-    statusTxt.innerText = 'Siap! Scan QR di atas pakai kamera HP petugas.';
-  });
-  peer.on('connection', function(conn) {
-    statusTxt.innerText = 'HP Petugas terhubung! Menunggu foto KTP...';
-    conn.on('data', function(data) {
-      if (data.image) {
-        const prev = document.getElementById('previewKtp');
-        prev.src = data.image;
-        prev.style.display = 'block';
-        statusTxt.innerText = 'Foto KTP diterima! Silakan ketik NIK & Nama.';
-      }
+    if (peer) peer.destroy();
+    peer = new Peer(sesiId);
+    peer.on('open', function() {
+      statusTxt.innerText = 'Siap! Scan QR di atas pakai kamera HP petugas.';
     });
-  });
-}
-
-function tutupQr() {
-  document.getElementById('qrContainer').style.display = 'none';
-  if (peer) peer.destroy();
-}
-
-function mulaiModeHp(pcId) {
-  const statusEl = document.getElementById('hpConnStatus');
-  if (typeof Peer === 'undefined') {
-    statusEl.innerText = 'Gagal memuat koneksi. Periksa internet HP.';
-    return;
+    peer.on('connection', function(conn) {
+      statusTxt.innerText = '📱 HP Petugas terhubung! Menunggu foto KTP...';
+      conn.on('data', function(data) {
+        if (data.image) {
+          const prev = document.getElementById('previewKtp');
+          prev.src = data.image;
+          prev.style.display = 'block';
+          statusTxt.innerText = '✅ Foto KTP diterima! Silakan ketik NIK & Nama.';
+        }
+      });
+    });
   }
 
-  const hpPeer = new Peer(peerConfig);
-  hpPeer.on('open', function() {
-    const conn = hpPeer.connect(pcId, { reliable: true });
-    conn.on('open', function() {
-      statusEl.innerHTML = '<b style="color:green">Terhubung ke Komputer IGD!</b>';
-      window.activeConn = conn;
-    });
-    conn.on('error', function() {
-      statusEl.innerText = 'Koneksi terputus. Muat ulang halaman ini.';
-    });
-  });
-}
-
-function kirimFotoKePc(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  if (!window.activeConn) {
-    alert('Belum terhubung ke komputer! Tunggu tulisan hijau muncul.');
-    return;
+  function tutupQr() {
+    document.getElementById('qrContainer').style.display = 'none';
+    if (peer) peer.destroy();
   }
 
-  const statusKirim = document.getElementById('hpSendStatus');
-  statusKirim.innerText = 'Memproses & mengirim...';
+  function mulaiModeHp(pcId) {
+    const statusEl = document.getElementById('hpConnStatus');
+    if (typeof Peer === 'undefined') {
+      statusEl.innerText = 'Gagal memuat koneksi. Periksa internet HP.';
+      return;
+    }
+    const hpPeer = new Peer();
+    hpPeer.on('open', function() {
+      const conn = hpPeer.connect(pcId);
+      conn.on('open', function() {
+        statusEl.innerHTML = '✅ <b>Terhubung ke Komputer UGD!</b>';
+        window.activeConn = conn;
+      });
+    });
+  }
 
-  // Gunakan createObjectURL (jauh lebih cepat & hemat RAM daripada FileReader)
-  const objectUrl = URL.createObjectURL(file);
-  const img = new Image();
-  
-  img.onload = function() {
-    const canvas = document.createElement('canvas');
-    // Ukuran 650px & kualitas 0.55 menghasilkan file ~60KB (terkirim < 1 detik, tulisan KTP tetap terbaca jelas)
-    const maxW = 650;
-    const scale = Math.min(1, maxW / img.width);
-    canvas.width = img.width * scale;
-    canvas.height = img.height * scale;
-    
-    const ctx = canvas.getContext('2d');
-    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    
-    const fotoRingan = canvas.toDataURL('image/jpeg', 0.55);
-    window.activeConn.send({ image: fotoRingan });
-    
-    URL.revokeObjectURL(objectUrl); // Bersihkan memori HP
-    statusKirim.innerText = 'Foto KTP terkirim ke layar komputer IGD!';
-  };
-  
-  img.src = objectUrl;
+  function kirimFotoKePc(event) {
+    const file = event.target.files[0];
+    if (!file || !window.activeConn) return;
+    document.getElementById('hpSendStatus').innerText = '⏳ Mengirim foto...';
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        const scale = Math.min(1, 800 / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        window.activeConn.send({ image: canvas.toDataURL('image/jpeg', 0.7) });
+        document.getElementById('hpSendStatus').innerText = '✅ Foto KTP terkirim ke layar komputer UGD!';
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
   }
 
   function tampilPreviewKtp(event) {
@@ -330,7 +318,8 @@ function kirimFotoKePc(event) {
     };
     reader.readAsDataURL(file);
   }
-    function buatNomorRmOtomatis() {
+
+  function buatNomorRmOtomatis() {
     if (document.getElementById('editIndex').value !== '-1') return;
     const nama = document.getElementById('nama').value.trim().toUpperCase();
     const nik = document.getElementById('nik').value.trim();
@@ -370,9 +359,7 @@ function kirimFotoKePc(event) {
   }
 
   async function buatFileJsonBaru() {
-    if (!window.showSaveFilePicker) {
-      return alert('Browser ini tidak mendukung simpan langsung ke folder. Gunakan Google Chrome atau Microsoft Edge di Laptop/PC, atau gunakan tombol "Backup JSON" di bawah.');
-    }
+    if (!window.showSaveFilePicker) return alert('Gunakan Chrome/Edge di komputer untuk simpan ke Drive D:.');
     try {
       fileHandle = await window.showSaveFilePicker({
         suggestedName: 'database_register_igd.json',
@@ -381,15 +368,11 @@ function kirimFotoKePc(event) {
       await tulisKeFileJson();
       document.getElementById('dbStatus').className = 'db-status connected';
       document.getElementById('dbStatus').innerHTML = '✅ TERHUBUNG: <u>' + fileHandle.name + '</u>';
-    } catch (e) {
-      console.log('Dibatalkan atau gagal membuat file:', e);
-    }
+    } catch (e) {}
   }
 
   async function bukaFileJson() {
-    if (!window.showOpenFilePicker) {
-      return alert('Browser ini tidak mendukung buka langsung dari folder. Gunakan Google Chrome atau Microsoft Edge di Laptop/PC, atau gunakan tombol "Restore JSON" di bawah.');
-    }
+    if (!window.showOpenFilePicker) return alert('Gunakan Chrome/Edge di komputer untuk buka dari Drive D:.');
     try {
       const [handle] = await window.showOpenFilePicker({
         types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }]
@@ -404,9 +387,211 @@ function kirimFotoKePc(event) {
       }
       document.getElementById('dbStatus').className = 'db-status connected';
       document.getElementById('dbStatus').innerHTML = '✅ TERHUBUNG: <u>' + fileHandle.name + '</u>';
-    } catch (e) {
-      console.log('Dibatalkan atau gagal membuka file:', e);
+    } catch (e) {}
+  }
+
+  async function tulisKeFileJson() {
+    if (!fileHandle) return;
+    const w = await fileHandle.createWritable();
+    await w.write(JSON.stringify(dataPasien, null, 2));
+    await w.close();
+  }
+
+  async function simpanPasien(e) {
+    e.preventDefault();
+    const editIdx = parseInt(document.getElementById('editIndex').value);
+    const skrg = new Date();
+    const waktuStr = skrg.toLocaleDateString('id-ID') + ' ' + skrg.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    const baru = {
+      waktu: editIdx === -1 ? waktuStr : dataPasien[editIdx].waktu,
+      bulanTahun: editIdx === -1 ? (skrg.getMonth() + '-' + skrg.getFullYear()) : dataPasien[editIdx].bulanTahun,
+      dokter: document.getElementById('dokter').value,
+      nik: document.getElementById('nik').value.trim(),
+      nama: document.getElementById('nama').value.trim(),
+      noRm: document.getElementById('noRm').value.trim(),
+      
+  function gantiHalaman(arah) {
+    const totalData = dapatkanDataTersaring().length;
+    const totalHal = Math.max(1, Math.ceil(totalData / barisPerHalaman));
+    halamanAktif = Math.min(totalHal, Math.max(1, halamanAktif + arah));
+    renderTabel();
+  }
+  <script>
+  let dataPasien = JSON.parse(localStorage.getItem('register_igd_data')) || [];
+  let fileHandle = null;
+  let peer = null;
+  let halamanAktif = 1;
+  const barisPerHalaman = 20;
+  const namaBulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+
+  const targetPeerId = new URLSearchParams(window.location.search).get('scan');
+  if (targetPeerId) {
+    document.getElementById('mainApp').style.display = 'none';
+    document.getElementById('mobileScannerApp').style.display = 'block';
+    mulaiModeHp(targetPeerId);
+  } else {
+    perbaruiOpsiBulan();
+    renderTabel();
+  }
+
+  function bukaQrScanner() {
+    const box = document.getElementById('qrContainer');
+    const statusTxt = document.getElementById('qrStatusText');
+    box.style.display = 'flex';
+    statusTxt.innerText = 'Membuat kode QR...';
+
+    const sesiId = 'igd-' + Math.random().toString(36).substring(2, 9);
+    const scanUrl = window.location.origin + window.location.pathname + '?scan=' + sesiId;
+    const qrBox = document.getElementById('qrImg');
+    qrBox.innerHTML = '';
+    new QRCode(qrBox, { text: scanUrl, width: 170, height: 170 });
+
+    if (typeof Peer === 'undefined') {
+      statusTxt.innerText = 'QR tampil! (Catatan: kirim otomatis butuh PeerJS)';
+      return;
     }
+
+    if (peer) peer.destroy();
+    peer = new Peer(sesiId);
+    peer.on('open', function() {
+      statusTxt.innerText = 'Siap! Scan QR di atas pakai kamera HP petugas.';
+    });
+    peer.on('connection', function(conn) {
+      statusTxt.innerText = '📱 HP Petugas terhubung! Menunggu foto KTP...';
+      conn.on('data', function(data) {
+        if (data.image) {
+          const prev = document.getElementById('previewKtp');
+          prev.src = data.image;
+          prev.style.display = 'block';
+          statusTxt.innerText = '✅ Foto KTP diterima! Silakan ketik NIK & Nama.';
+        }
+      });
+    });
+  }
+
+  function tutupQr() {
+    document.getElementById('qrContainer').style.display = 'none';
+    if (peer) peer.destroy();
+  }
+
+  function mulaiModeHp(pcId) {
+    const statusEl = document.getElementById('hpConnStatus');
+    if (typeof Peer === 'undefined') {
+      statusEl.innerText = 'Gagal memuat koneksi. Periksa internet HP.';
+      return;
+    }
+    const hpPeer = new Peer();
+    hpPeer.on('open', function() {
+      const conn = hpPeer.connect(pcId);
+      conn.on('open', function() {
+        statusEl.innerHTML = '✅ <b>Terhubung ke Komputer UGD!</b>';
+        window.activeConn = conn;
+      });
+    });
+  }
+
+  function kirimFotoKePc(event) {
+    const file = event.target.files[0];
+    if (!file || !window.activeConn) return;
+    document.getElementById('hpSendStatus').innerText = '⏳ Mengirim foto...';
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        const scale = Math.min(1, 800 / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        window.activeConn.send({ image: canvas.toDataURL('image/jpeg', 0.7) });
+        document.getElementById('hpSendStatus').innerText = '✅ Foto KTP terkirim ke layar komputer UGD!';
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function tampilPreviewKtp(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const prev = document.getElementById('previewKtp');
+      prev.src = e.target.result;
+      prev.style.display = 'block';
+      document.getElementById('scanStatus').innerText = 'Foto KTP ditampilkan di bawah untuk memudahkan pengisian.';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function buatNomorRmOtomatis() {
+    if (document.getElementById('editIndex').value !== '-1') return;
+    const nama = document.getElementById('nama').value.trim().toUpperCase();
+    const nik = document.getElementById('nik').value.trim();
+    const tahunMasuk = new Date().getFullYear();
+    let tahunLahir = '';
+
+    if (nik.length >= 12) {
+      const yy = parseInt(nik.substring(10, 12));
+      tahunLahir = (yy <= (tahunMasuk % 100) ? '20' : '19') + nik.substring(10, 12);
+
+      let tgl = parseInt(nik.substring(6, 8));
+      const bln = parseInt(nik.substring(8, 10));
+      if (!isNaN(tgl) && !isNaN(bln)) {
+        if (tgl > 40) {
+          document.getElementById('kelamin').value = 'Perempuan';
+          tgl -= 40;
+        } else {
+          document.getElementById('kelamin').value = 'Laki-laki';
+        }
+        const tglLahirObj = new Date(parseInt(tahunLahir), bln - 1, tgl);
+        const hariIni = new Date();
+        let umur = hariIni.getFullYear() - tglLahirObj.getFullYear();
+        const selisihBulan = hariIni.getMonth() - tglLahirObj.getMonth();
+        if (selisihBulan < 0 || (selisihBulan === 0 && hariIni.getDate() < tglLahirObj.getDate())) {
+          umur--;
+        }
+        document.getElementById('umur').value = umur >= 0 ? umur : 0;
+      }
+    }
+
+    if (nama.length > 0) {
+      const hurufDepan = nama.charAt(0).replace(/[^A-Z]/g, 'P');
+      document.getElementById('noRm').value = tahunLahir.length === 4
+        ? hurufDepan + tahunLahir.charAt(3) + tahunLahir + tahunMasuk
+        : hurufDepan + tahunMasuk;
+    }
+    }
+      async function buatFileJsonBaru() {
+    if (!window.showSaveFilePicker) return alert('Gunakan Chrome/Edge di komputer untuk simpan ke Drive D:.');
+    try {
+      fileHandle = await window.showSaveFilePicker({
+        suggestedName: 'database_register_igd.json',
+        types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }]
+      });
+      await tulisKeFileJson();
+      document.getElementById('dbStatus').className = 'db-status connected';
+      document.getElementById('dbStatus').innerHTML = '✅ TERHUBUNG: <u>' + fileHandle.name + '</u>';
+    } catch (e) {}
+  }
+
+  async function bukaFileJson() {
+    if (!window.showOpenFilePicker) return alert('Gunakan Chrome/Edge di komputer untuk buka dari Drive D:.');
+    try {
+      const [handle] = await window.showOpenFilePicker({
+        types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }]
+      });
+      fileHandle = handle;
+      const teks = await (await fileHandle.getFile()).text();
+      if (teks.trim()) {
+        dataPasien = JSON.parse(teks);
+        localStorage.setItem('register_igd_data', JSON.stringify(dataPasien));
+        perbaruiOpsiBulan();
+        renderTabel();
+      }
+      document.getElementById('dbStatus').className = 'db-status connected';
+      document.getElementById('dbStatus').innerHTML = '✅ TERHUBUNG: <u>' + fileHandle.name + '</u>';
+    } catch (e) {}
   }
 
   async function tulisKeFileJson() {
@@ -442,7 +627,8 @@ function kirimFotoKePc(event) {
     batalEdit();
     alert('Data tersimpan!');
   }
-    function perbaruiOpsiBulan() {
+
+  function perbaruiOpsiBulan() {
     const sel = document.getElementById('filterBulan');
     const pilihanLama = sel.value;
     const unik = [...new Set(dataPasien.map(p => p.bulanTahun).filter(Boolean))];
@@ -497,7 +683,7 @@ function kirimFotoKePc(event) {
     const tampil = tersaring.slice(mulai, mulai + barisPerHalaman);
 
     document.getElementById('infoHalaman').innerText =
-      'Halaman ' + halamanAktif + ' dari ' + totalHal + ' (Menampilkan ' + tampil.length + ' dari ' + tersaring.length + ' data)';
+      'Halaman ' + halamanAktif + ' dari ' + totalHal + ' (Menampilkan ' + tampil.length + ' dari ' + tersaring.length + ' pasien)';
 
     if (!tampil.length) {
       tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Tidak ada data pasien yang cocok.</td></tr>';
@@ -559,8 +745,8 @@ function kirimFotoKePc(event) {
   function unduhExcelCsv() {
     const tersaring = dapatkanDataTersaring();
     if (!tersaring.length) return alert('Data kosong.');
-    let csv = 'No,Waktu,Dokter,No RM,NIK,Nama,Jenis Kelamin,Umur,Alamat,Diagnosa\n';
-    tersaring.map((p, i) => (i + 1) + ',"' + p.waktu + '","' + p.dokter + '","' + p.noRm + '","' + p.nik + '","' + p.nama + '","' + p.kelamin + '","' + p.umur + '","' + p.alamat.replace(/\n/g, ' ') + '","' + p.diagnosa.replace(/\n/g, ' ') + '"').forEach(row => csv += row + '\n');
+    let csv = 'No,Waktu,Dokter,No RM,NIK,Nama,Jenis Kelamin,Umur,Alamat,Diagnosa\n' +
+      tersaring.map((p, i) => (i+1) + ',"' + p.waktu + '","' + p.dokter + '","' + p.noRm + '","' + p.nik + '","' + p.nama + '","' + (p.kelamin || '') + '","' + (p.umur || '') + '","' + p.alamat + '","' + p.diagnosa + '"').join('\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
     a.download = 'Register_IGD.csv';
@@ -584,9 +770,48 @@ function kirimFotoKePc(event) {
       perbaruiOpsiBulan();
       renderTabel();
       alert('Data dipulihkan!');
-    } catch (err) {
-      alert('File JSON salah.');
+    } catch (err) { alert('File JSON salah.'); }
+  }
+</script>
+<script>
+  function bukaQrScanner() {
+    var box = document.getElementById('qrContainer');
+    var statusTxt = document.getElementById('qrStatusText');
+    var qrBox = document.getElementById('qrImg');
+    if (!box || !qrBox) return alert('Kotak QR tidak ditemukan!');
+    
+    box.style.display = 'flex';
+    var sesiId = 'igd-' + Math.random().toString(36).substring(2, 9);
+    var scanUrl = window.location.origin + window.location.pathname + '?scan=' + sesiId;
+    
+    qrBox.innerHTML = '';
+    if (typeof QRCode !== 'undefined') {
+      new QRCode(qrBox, { text: scanUrl, width: 170, height: 170 });
+    } else {
+      qrBox.innerHTML = '<img src="https://qrserver.com' + encodeURIComponent(scanUrl) + '" style="width:170px;height:170px;">';
     }
+    statusTxt.innerText = 'Siap! Scan QR di atas pakai kamera HP petugas.';
+
+    if (typeof Peer !== 'undefined') {
+      if (window.peer) window.peer.destroy();
+      window.peer = new Peer(sesiId);
+      window.peer.on('connection', function(conn) {
+        statusTxt.innerText = '📱 HP Petugas terhubung! Menunggu foto KTP...';
+        conn.on('data', function(data) {
+          if (data.image) {
+            var prev = document.getElementById('previewKtp');
+            prev.src = data.image;
+            prev.style.display = 'block';
+            statusTxt.innerText = '✅ Foto KTP diterima! Silakan ketik NIK & Nama.';
+          }
+        });
+      });
+    }
+  }
+
+  function tutupQr() {
+    document.getElementById('qrContainer').style.display = 'none';
+    if (window.peer) window.peer.destroy();
   }
 </script>
 </body>
