@@ -407,7 +407,7 @@ qrBox.innerHTML = '<img src="https://api.qrserver.com/v1/create-qr-code/?size=17
       const tahunMasuk = new Date().getFullYear();
       let tahunLahir = '';
 
-      if (nik.length >= 12) {
+      if (nik.length >= 16) {
         const yy = parseInt(nik.substring(10, 12));
         tahunLahir = (yy <= (tahunMasuk % 100) ? '20' : '19') + nik.substring(10, 12);
 
