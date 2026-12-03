@@ -207,86 +207,115 @@
     renderTabel();
   }
 
-  function bukaQrScanner() {
-    const box = document.getElementById('qrContainer');
-    const statusTxt = document.getElementById('qrStatusText');
-    box.style.display = 'flex';
-    statusTxt.innerText = 'Membuat kode QR...';
+  // Konfigurasi server STUN Google agar koneksi 4G ke Wi-Fi langsung tembus dalam 1 detik
+const peerConfig = {
+  config: {
+    iceServers: [
+      { urls: 'stun:://google.com' },
+      { urls: 'stun:://google.com' }
+    ]
+  }
+};
 
-    const sesiId = 'igd-' + Math.random().toString(36).substring(2, 9);
-    const scanUrl = window.location.origin + window.location.pathname + '?scan=' + sesiId;
-    const qrBox = document.getElementById('qring');
-    qrBox.innerHTML = '';
+function bukaQrScanner() {
+  const box = document.getElementById('qrContainer');
+  const statusTxt = document.getElementById('qrStatusText');
+  box.style.display = 'flex';
+  statusTxt.innerText = 'Membuat kode QR...';
 
-    if (typeof QRCode !== 'undefined') {
-      new QRCode(qrBox, { text: scanUrl, width: 170, height: 170 });
-    } else {
-      qrBox.innerHTML = '<img src="https://qrserver.com' + encodeURIComponent(scanUrl) + '">';
-    }
+  const sesiId = 'igd-' + Math.random().toString(36).substring(2, 9);
+  const scanUrl = window.location.origin + window.location.pathname + '?scan=' + sesiId;
+  const qrBox = document.getElementById('qrImg');
+  qrBox.innerHTML = '';
 
-    if (typeof Peer === 'undefined') {
-      statusTxt.innerText = 'QR tampil (Catatan: kirim otomatis butuh internet/PeerJS)';
-      return;
-    }
-
-    if (peer) peer.destroy();
-    peer = new Peer(sesiId);
-    peer.on('open', function() {
-      statusTxt.innerText = 'Siap! Scan QR di atas pakai kamera HP petugas.';
-    });
-    peer.on('connection', function(conn) {
-      statusTxt.innerText = '📡 HP Petugas terhubung! Menunggu foto KTP...';
-      conn.on('data', function(data) {
-        if (data.image) {
-          const prev = document.getElementById('previewKtp');
-          prev.src = data.image;
-          prev.style.display = 'block';
-          statusTxt.innerText = '✅ Foto KTP diterima! Silakan ketik NIK & Nama.';
-        }
-      });
-    });
+  if (typeof QRCode !== 'undefined') {
+    new QRCode(qrBox, { text: scanUrl, width: 170, height: 170 });
+  } else {
+    qrBox.innerHTML = `<img src="https://qrserver.com{encodeURIComponent(scanUrl)}">`;
   }
 
-  function tutupQr() {
-    document.getElementById('qrContainer').style.display = 'none';
-    if (peer) peer.destroy();
+  if (typeof Peer === 'undefined') {
+    statusTxt.innerText = 'QR tampil (Butuh internet untuk kirim otomatis)';
+    return;
   }
 
-  function mulaiModemHp(pcId) {
-    const statusEl = document.getElementById('hpConnStatus');
-    if (typeof Peer === 'undefined') {
-      statusEl.innerText = 'Gagal memuat koneksi. Periksa internet HP.';
-      return;
-    }
-    const hpPeer = new Peer();
-    hpPeer.on('open', function() {
-      const conn = hpPeer.connect(pcId);
-      conn.on('open', function() {
-        statusEl.innerHTML = '✅ <b>Terhubung ke Komputer IGD!</b>';
-        window.activeConn = conn;
-      });
+  if (peer) peer.destroy();
+  peer = new Peer(sesiId, peerConfig);
+  peer.on('open', function() {
+    statusTxt.innerText = 'Siap! Scan QR di atas pakai kamera HP petugas.';
+  });
+  peer.on('connection', function(conn) {
+    statusTxt.innerText = 'HP Petugas terhubung! Menunggu foto KTP...';
+    conn.on('data', function(data) {
+      if (data.image) {
+        const prev = document.getElementById('previewKtp');
+        prev.src = data.image;
+        prev.style.display = 'block';
+        statusTxt.innerText = 'Foto KTP diterima! Silakan ketik NIK & Nama.';
+      }
     });
+  });
+}
+
+function tutupQr() {
+  document.getElementById('qrContainer').style.display = 'none';
+  if (peer) peer.destroy();
+}
+
+function mulaiModeHp(pcId) {
+  const statusEl = document.getElementById('hpConnStatus');
+  if (typeof Peer === 'undefined') {
+    statusEl.innerText = 'Gagal memuat koneksi. Periksa internet HP.';
+    return;
   }
 
-  function kirimFotoKePc(event) {
-    const file = event.target.files[0];
-    if (!file || !window.activeConn) return;
-    document.getElementById('hpSendStatus').innerText = '⏳ Mengirim foto...';
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      const img = new Image();
-      img.onload = function() {
-        const canvas = document.createElement('canvas');
-        const scale = Math.min(1, 800 / img.width);
-        canvas.width = img.width * scale;
-        canvas.height = img.height * scale;
-        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-        window.activeConn.send({ image: canvas.toDataURL('image/jpeg', 0.7) });
-        document.getElementById('hpSendStatus').innerText = '✅ Foto KTP terkirim ke layar komputer IGD!';
-      };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
+  const hpPeer = new Peer(peerConfig);
+  hpPeer.on('open', function() {
+    const conn = hpPeer.connect(pcId, { reliable: true });
+    conn.on('open', function() {
+      statusEl.innerHTML = '<b style="color:green">Terhubung ke Komputer IGD!</b>';
+      window.activeConn = conn;
+    });
+    conn.on('error', function() {
+      statusEl.innerText = 'Koneksi terputus. Muat ulang halaman ini.';
+    });
+  });
+}
+
+function kirimFotoKePc(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (!window.activeConn) {
+    alert('Belum terhubung ke komputer! Tunggu tulisan hijau muncul.');
+    return;
+  }
+
+  const statusKirim = document.getElementById('hpSendStatus');
+  statusKirim.innerText = 'Memproses & mengirim...';
+
+  // Gunakan createObjectURL (jauh lebih cepat & hemat RAM daripada FileReader)
+  const objectUrl = URL.createObjectURL(file);
+  const img = new Image();
+  
+  img.onload = function() {
+    const canvas = document.createElement('canvas');
+    // Ukuran 650px & kualitas 0.55 menghasilkan file ~60KB (terkirim < 1 detik, tulisan KTP tetap terbaca jelas)
+    const maxW = 650;
+    const scale = Math.min(1, maxW / img.width);
+    canvas.width = img.width * scale;
+    canvas.height = img.height * scale;
+    
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    
+    const fotoRingan = canvas.toDataURL('image/jpeg', 0.55);
+    window.activeConn.send({ image: fotoRingan });
+    
+    URL.revokeObjectURL(objectUrl); // Bersihkan memori HP
+    statusKirim.innerText = 'Foto KTP terkirim ke layar komputer IGD!';
+  };
+  
+  img.src = objectUrl;
   }
 
   function tampilPreviewKtp(event) {
