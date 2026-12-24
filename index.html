@@ -810,10 +810,18 @@
         if (/PEREMPUAN/i.test(b)) kelaminTeks = 'Perempuan';
         else if (/LAKI/i.test(b)) kelaminTeks = 'Laki-laki';
       }
-         if (!tglLahirTeks) {
-        const mTgl = b.match(/(\d{2})[-\/.](\d{2})[-\/.](19\d{2}|20\d{2})/);
-        if (mTgl) tglLahirTeks = `${mTgl[1]}-${mTgl[2]}-${mTgl[3]}`;
+        if (!tglLahirTeks) {
+        const bAngka = perbaikiAngkaNik(b);
+        const mTgl = bAngka.match(/(\d{2})[\s\-\/.]?(\d{2})[\s\-\/.]?(19\d{2}|20\d{2})/);
+        if (mTgl) {
+          const dVal = parseInt(mTgl[1], 10);
+          const mVal = parseInt(mTgl[2], 10);
+          if (dVal >= 1 && dVal <= 31 && mVal >= 1 && mVal <= 12) {
+            tglLahirTeks = `${mTgl[1]}-${mTgl[2]}-${mTgl[3]}`;
+          }
+        }
       }
+
 
 
  if (/(Alamat|Alarnat|Alamal|Almat|4lamat|JL\.|JLN|DESA|KEL\.|RT\s*0)/i.test(b)) {
@@ -1073,15 +1081,33 @@
         nikAtas = '6207' + nikAtas.slice(nikAtas.startsWith('63107') ? 5 : 4);
       }
 
+            const petaKecamatanSeruyan = {
+        'TANJUNG RANGAS': '620701', 'KUALA PEMBUANG': '620701',
+        'RANTAU PULUT': '620702', 'SUKOREJO': '620702', 'AYAWAN': '620702',
+        'BATU AGUNG': '620702', 'BUKIT BULUH': '620702', 'BUMI JAYA': '620702',
+        'DURIAN TUNGGAL': '620702', 'GANTUNG PENGAYUH': '620702', 'MUGI PANYUHU': '620702',
+        'PANGKE': '620702', 'RINGIN AGUNG': '620702', 'SUKA JAYA': '620702',
+        'SUKA MAJU': '620702', 'SUKA MAKMUR': '620702', 'SUKA MANDANG': '620702',
+        'TANGGA BATU': '620702', 'TELUK BAYUR': '620702', 'TEWAI HARA': '620702',
+        'BANGUN HARJA': '620706', 'PEMATANG PANJANG': '620706'
+      };
+
+      const desaTerdeteksi = Object.keys(petaKecamatanSeruyan).find(d => teksUpper.includes(d));
       let kodeWilayah = nikAtas.length >= 6 ? nikAtas.slice(0, 6) : '';
       const isProvinsiSah = kodeWilayah.length === 6 && kodeProvinsiValid.has(kodeWilayah.slice(0, 2));
 
-      if (isDesaLokal || /^6207[0689]/.test(kodeWilayah) || !isProvinsiSah) {
-        const digitKe6 = (kodeWilayah.length >= 6 && /\d/.test(kodeWilayah[5])) ? kodeWilayah[5] : '1';
-        kodeWilayah = '62070' + digitKe6;
+      if (desaTerdeteksi) {
+        if (!/^6207(0[1-9]|10)$/.test(kodeWilayah)) {
+          kodeWilayah = petaKecamatanSeruyan[desaTerdeteksi];
+        }
+      } else if (/^6207[0689]/.test(kodeWilayah) || !isProvinsiSah) {
+        const kecCode = (kodeWilayah.length >= 6 && /^(0[1-9]|10)$/.test(kodeWilayah.slice(4, 6)))
+          ? kodeWilayah.slice(4, 6)
+          : '02';
+        kodeWilayah = '6207' + kecCode;
       }
 
-      let kodeTglBawah = '';
+            let kodeTglBawah = '';
       if (hasil.tglLahirTeks) {
         const [ddStr, mmStr, yyyyStr] = hasil.tglLahirTeks.split('-');
         let dd = parseInt(ddStr, 10);
@@ -1090,14 +1116,27 @@
         kodeTglBawah = String(dd).padStart(2, '0') + mmStr + yyyyStr.slice(-2);
       }
 
+      let bagianTengah = kodeTglBawah.length === 6 ? kodeTglBawah : '';
+      if (!bagianTengah && nikAtas.length >= 12) {
+        const candTengah = nikAtas.slice(6, 12);
+        let tglNik = parseInt(candTengah.slice(0, 2), 10);
+        if (tglNik > 40) tglNik -= 40;
+        const blnNik = parseInt(candTengah.slice(2, 4), 10);
+        if (tglNik >= 1 && tglNik <= 31 && blnNik >= 1 && blnNik <= 12) {
+          bagianTengah = candTengah;
+        }
+      }
+
       let noUrut = nikAtas.length >= 16 ? nikAtas.slice(12, 16) : '0001';
       if (!/^\d{4}$/.test(noUrut) || noUrut === '0000') noUrut = '0001';
 
-      const bagianTengah = kodeTglBawah.length === 6 ? kodeTglBawah : (nikAtas.length >= 12 ? nikAtas.slice(6, 12) : '');
-      if (bagianTengah.length === 6) {
+      if (kodeWilayah.length === 6 && bagianTengah.length === 6) {
         hasil.nikDitemukan = kodeWilayah + bagianTengah + noUrut;
         document.getElementById('nik').value = hasil.nikDitemukan;
+      } else if (kodeWilayah.length === 6) {
+        document.getElementById('nik').value = kodeWilayah;
       }
+
 
 
       if (hasil.namaDitemukan) document.getElementById('nama').value = hasil.namaDitemukan;
