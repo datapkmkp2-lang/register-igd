@@ -849,13 +849,16 @@
 
     if (!namaDitemukan) {
       const idxNik = barisTeks.findIndex(b => /N[I1l|]K/i.test(b) || (nikDitemukan && perbaikiAngkaNik(b).includes(nikDitemukan.slice(0, 8))));
-      const idxTtl = barisTeks.findIndex(b => /(Tempat|Tgl|Lahir)/i.test(b));
+      const idxTtl = barisTeks.findIndex(b => /(Tempat|Tempar|Tgl|Gilahi|Lahir)/i.test(b));
       if (idxNik >= 0 && idxTtl > idxNik + 1) {
         const bAntara = barisTeks[idxNik + 1];
         const pos = koreksiEjaanOcr(bAntara.includes(':') ? bAntara.split(':').slice(1).join(':') : bAntara, 'nama');
-        if (pos.length >= 3) namaDitemukan = pos;
+        if (pos.length >= 3 && !/(TEMPAT|TEMPAR|GILAHI|LAHIR|JENIS|KELAMIN)/i.test(pos)) {
+          namaDitemukan = pos;
+        }
       }
     }
+
 
     if (alamatBaris.length === 0) {
       const idxKel = barisTeks.findIndex(b => /(Jenis|Kelamin|LAKI|PEREMPUAN|Gol)/i.test(b));
@@ -1099,7 +1102,7 @@
       let kodeWilayah = nikAtas.length >= 6 ? nikAtas.slice(0, 6) : '';
       const isProvinsiSah = kodeWilayah.length === 6 && kodeProvinsiValid.has(kodeWilayah.slice(0, 2));
 
-      const mWilayahAsli = nikAtas.match(/6207(0[1-9]|10)/);
+            const mWilayahAsli = (nikAtas + ' ' + perbaikiAngkaNik(teks)).match(/6207(0[1-9]|10)/);
       if (mWilayahAsli) {
         kodeWilayah = mWilayahAsli[0];
       } else if (desaTerdeteksi) {
@@ -1132,8 +1135,10 @@
         }
       }
 
-      let noUrut = nikAtas.length >= 16 ? nikAtas.slice(12, 16) : '0001';
-      if (!/^\d{4}$/.test(noUrut) || noUrut === '0000') noUrut = '0001';
+            let noUrut = nikAtas.length >= 16 ? nikAtas.slice(12, 16) : '0001';
+      if (!/^\d{4}$/.test(noUrut) || noUrut === '0000' || parseInt(noUrut, 10) > 100) {
+        noUrut = '0001';
+      }
 
       if (kodeWilayah.length === 6 && bagianTengah.length === 6) {
         hasil.nikDitemukan = kodeWilayah + bagianTengah + noUrut;
