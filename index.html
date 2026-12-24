@@ -144,16 +144,34 @@
             </div>
           </div>
 
-                 <div class="form-group">
-            <label>Alamat *</label>
-            <select id="alamat" required>
+                       <div class="form-group">
+            <label>Alamat (Desa / Kelurahan) *</label>
+            <select id="alamat" required onchange="aturKotakAlamat()">
+              <option value="">-- Pilih Desa --</option>
+              <option value="RANTAU PULUT">RANTAU PULUT (Kelurahan)</option>
               <option value="SUKOREJO">SUKOREJO</option>
               <option value="BANGUN HARJA">BANGUN HARJA</option>
-              <option value="RANTAU PULUT">RANTAU PULUT</option>
-              <option value="LAINNYA">LAINNYA</option>
+              <option value="AYAWAN">AYAWAN</option>
+              <option value="BATU AGUNG">BATU AGUNG</option>
+              <option value="BUKIT BULUH">BUKIT BULUH</option>
+              <option value="BUMI JAYA">BUMI JAYA</option>
+              <option value="DURIAN TUNGGAL">DURIAN TUNGGAL</option>
+              <option value="GANTUNG PENGAYUH">GANTUNG PENGAYUH</option>
+              <option value="MUGI PANYUHU">MUGI PANYUHU</option>
+              <option value="PANGKE">PANGKE</option>
+              <option value="RINGIN AGUNG">RINGIN AGUNG</option>
+              <option value="SUKA JAYA">SUKA JAYA</option>
+              <option value="SUKA MAJU">SUKA MAJU</option>
+              <option value="SUKA MAKMUR">SUKA MAKMUR</option>
+              <option value="SUKA MANDANG">SUKA MANDANG</option>
+              <option value="TANGGA BATU">TANGGA BATU</option>
+              <option value="TANJUNG RANGAS">TANJUNG RANGAS</option>
+              <option value="TELUK BAYUR">TELUK BAYUR</option>
+              <option value="TEWAI HARA">TEWAI HARA</option>
+              <option value="LAINNYA">LAINNYA / LUAR WILAYAH</option>
             </select>
+            <input type="text" id="alamatManual" placeholder="Ketik desa / kota luar wilayah..." style="display:none; margin-top:6px;">
           </div>
-
 
           <div class="form-group">
             <label>Diagnosa IGD *</label>
@@ -570,7 +588,7 @@
     img.onload = function() {
       const sw = Math.round(img.width * 0.76);
       const sh = img.height;
-      const targetW = 1200;
+      const targetW = 1800;
       const scale = targetW / sw;
       const canvas = document.createElement('canvas');
       canvas.width = targetW;
@@ -866,8 +884,11 @@
             await ocrWorker.setParameters({ tessedit_char_whitelist: '0123456789' });
             const r = await ocrWorker.recognize(canvas.toDataURL('image/png'));
             await ocrWorker.setParameters({ tessedit_char_whitelist: '' });
-            const m = r.data.text.replace(/\D/g, '').match(/\d{16}/);
-            resolve(m ? m[0] : '');
+                        let rawNik = r.data.text.replace(/\D/g, '');
+            const m = rawNik.match(/\d{16}/);
+            let nikHasil = m ? m[0] : '';
+            if (nikHasil.startsWith('2207') || nikHasil.startsWith('8207')) nikHasil = '6' + nikHasil.slice(1);
+            resolve(nikHasil);
           } else { resolve(''); }
         } catch (e) { resolve(''); }
       };
@@ -910,6 +931,18 @@
       if (hasil.nikDitemukan) document.getElementById('nik').value = hasil.nikDitemukan;
       if (hasil.namaDitemukan) document.getElementById('nama').value = hasil.namaDitemukan;
       if (hasil.kelaminTeks) document.getElementById('kelamin').value = hasil.kelaminTeks;
+            const daftarDesa = ['BANGUN HARJA','SUKOREJO','RANTAU PULUT','AYAWAN','BATU AGUNG','BUKIT BULUH','BUMI JAYA','DURIAN TUNGGAL','GANTUNG PENGAYUH','MUGI PANYUHU','PANGKE','RINGIN AGUNG','SUKA JAYA','SUKA MAJU','SUKA MAKMUR','SUKA MANDANG','TANGGA BATU','TANJUNG RANGAS','TELUK BAYUR','TEWAI HARA'];
+      const teksUpper = teks.toUpperCase().replace(/BANGUN\s*HAR[JI]A/g, 'BANGUN HARJA').replace(/SUK[OA]REJ[OA]/g, 'SUKOREJO');
+      const desaCocok = daftarDesa.find(d => teksUpper.includes(d));
+      if (desaCocok) {
+        document.getElementById('alamat').value = desaCocok;
+        aturKotakAlamat();
+      } else if (hasil.alamatDitemukan && hasil.alamatDitemukan.length >= 4) {
+        document.getElementById('alamat').value = 'LAINNYA';
+        aturKotakAlamat();
+        document.getElementById('alamatManual').value = hasil.alamatDitemukan;
+      }
+
       buatNomorRmOtomatis();
 
       if (hasil.nikDitemukan || hasil.namaDitemukan) {
@@ -970,7 +1003,13 @@
       }
     }
   }
-
+  function aturKotakAlamat() {
+    const sel = document.getElementById('alamat');
+    const inp = document.getElementById('alamatManual');
+    inp.style.display = sel.value === 'LAINNYA' ? 'block' : 'none';
+    if (sel.value !== 'LAINNYA') inp.value = '';
+  }
+  
   async function simpanPasien(event) {
     event.preventDefault();
     const editIdx = parseInt(document.getElementById('editIndex').value);
@@ -987,7 +1026,7 @@
       nama: document.getElementById('nama').value.trim().toUpperCase(),
       kelamin: document.getElementById('kelamin').value,
       umur: document.getElementById('umur').value,
-      alamat: document.getElementById('alamat').value.trim().toUpperCase(),
+            alamat: document.getElementById('alamat').value === 'LAINNYA' ? (document.getElementById('alamatManual').value.trim().toUpperCase() || 'LAINNYA') : document.getElementById('alamat').value,
       diagnosa: document.getElementById('diagnosa').value.trim()
     };
 
@@ -1017,7 +1056,16 @@
     document.getElementById('nama').value = p.nama;
     document.getElementById('kelamin').value = p.kelamin;
     document.getElementById('umur').value = p.umur;
-    document.getElementById('alamat').value = p.alamat;
+        const selAlamat = document.getElementById('alamat');
+    if ([...selAlamat.options].some(o => o.value === p.alamat)) {
+      selAlamat.value = p.alamat;
+      aturKotakAlamat();
+    } else {
+      selAlamat.value = 'LAINNYA';
+      aturKotakAlamat();
+      document.getElementById('alamatManual').value = p.alamat;
+    }
+
     document.getElementById('diagnosa').value = p.diagnosa;
 
     document.getElementById('btnSimpan').innerText = "💾 Update Data Pasien";
