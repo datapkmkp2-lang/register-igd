@@ -91,6 +91,9 @@
             </div>
 
             <img id="previewKtp" src="" style="display:none; max-width:100%; max-height:190px; margin:10px auto 0; border-radius:6px; border:1px solid #ccc;">
+            <div id="rotateToolbar" style="display:none; margin-top:8px; justify-content:center; gap:6px;">
+              <button type="button" class="btn-dark btn-sm" onclick="putarFotoManual()">🔄 Putar 90° & Scan Ulang</button>
+            </div>
           </div>
 
           <div class="form-group">
@@ -99,13 +102,8 @@
           </div>
 
           <div class="form-group">
-            <label>Nomor Rekam Medis (Otomatis) *</label>
-            <input type="text" id="noRm" class="rm-input" placeholder="Contoh: M0 1990 2026" required>
-          </div>
-
-          <div class="form-group">
-            <label>Tahun Masuk (Otomatis) *</label>
-            <input type="number" id="tahunMasuk" class="rm-input" required oninput="buatNomorRmOtomatis()">
+            <label>Nomor Rekam Medis & Tahun Masuk (Otomatis) *</label>
+            <input type="text" id="noRm" class="rm-input" placeholder="Otomatis: M0 1990 2026" required>
           </div>
         </div>
 
@@ -224,6 +222,7 @@
   let ocrWorker = null;
   let halamanAktif = 1;
   let chunkBuffer = {};
+  let lastRawImage = null;
   const barisPerHalaman = 20;
   const namaBulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 
@@ -237,13 +236,6 @@
     }
   };
 
-  function isiTahunMasukOtomatis() {
-    const elTahun = document.getElementById('tahunMasuk');
-    if (elTahun && !elTahun.value) {
-      elTahun.value = new Date().getFullYear();
-    }
-  }
-
   const targetPeerId = new URLSearchParams(window.location.search).get('scan');
 
   if (targetPeerId) {
@@ -251,7 +243,6 @@
     document.getElementById('mobileScannerApp').style.display = 'block';
     mulaiModeHp(targetPeerId);
   } else {
-    isiTahunMasukOtomatis();
     perbaruiOpsiBulan();
     renderTabel();
     window.addEventListener('load', function() {
@@ -332,17 +323,11 @@
             const fullImage = chunkBuffer[data.id].join('');
             delete chunkBuffer[data.id];
             document.getElementById('qrContainer').style.display = 'none';
-            const prev = document.getElementById('previewKtp');
-            prev.src = fullImage;
-            prev.style.display = 'block';
-            bacaKtpOtomatis(fullImage, 'scanStatus');
+            tampilkanDanBacaGambar(fullImage);
           }
         } else if (data.image) {
           document.getElementById('qrContainer').style.display = 'none';
-          const prev = document.getElementById('previewKtp');
-          prev.src = data.image;
-          prev.style.display = 'block';
-          bacaKtpOtomatis(data.image, 'scanStatus');
+          tampilkanDanBacaGambar(data.image);
         }
       });
     });
@@ -419,7 +404,7 @@
 
     statusEl.innerText = "⚡ Menajamkan & mengirim foto KTP...";
     try {
-      const compressedImage = await optimasiGambarKtp(file, 950, 0.80);
+      const compressedImage = await siapkanGambarKtp(file, 950, 0.82);
       const chunkSize = 10000;
       const totalChunks = Math.ceil(compressedImage.length / chunkSize);
       const transferId = Date.now().toString(36);
@@ -457,33 +442,17 @@
     }
   }
 
-  function optimasiGambarKtp(fileOrDataUrl, maxWidth = 950, quality = 0.80) {
+  function siapkanGambarKtp(fileOrDataUrl, maxWidth = 950, quality = 0.82) {
     return new Promise((resolve, reject) => {
       const img = new Image();
       img.onload = function() {
-        let w = img.width;
-        let h = img.height;
-        const rotatePortrait = h > w;
-
+        const scale = Math.min(1, maxWidth / Math.max(img.width, img.height));
         const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
         const ctx = canvas.getContext('2d');
-
-        if (rotatePortrait) {
-          const scale = Math.min(1, maxWidth / h);
-          canvas.width = Math.round(h * scale);
-          canvas.height = Math.round(w * scale);
-          ctx.filter = 'grayscale(100%) contrast(155%) brightness(108%)';
-          ctx.translate(canvas.width / 2, canvas.height / 2);
-          ctx.rotate(-90 * Math.PI / 180);
-          ctx.drawImage(img, -canvas.height / 2, -canvas.width / 2, canvas.height, canvas.width);
-        } else {
-          const scale = Math.min(1, maxWidth / w);
-          canvas.width = Math.round(w * scale);
-          canvas.height = Math.round(h * scale);
-          ctx.filter = 'grayscale(100%) contrast(155%) brightness(108%)';
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        }
-
+        ctx.filter = 'grayscale(100%) contrast(155%) brightness(108%)';
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         resolve(canvas.toDataURL('image/jpeg', quality));
       };
       img.onerror = reject;
@@ -497,6 +466,45 @@
         reader.readAsDataURL(fileOrDataUrl);
       }
     });
+  }
+
+  function putarCanvas90(dataUrl, derajat = 90) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        if (derajat === 90 || derajat === 270) {
+          canvas.width = img.height;
+          canvas.height = img.width;
+        } else {
+          canvas.width = img.width;
+          canvas.height = img.height;
+        }
+        ctx.translate(canvas.width / 2, canvas.height / 2);
+        ctx.rotate(derajat * Math.PI / 180);
+        ctx.drawImage(img, -img.width / 2, -img.height / 2);
+        resolve(canvas.toDataURL('image/jpeg', 0.85));
+      };
+      img.src = dataUrl;
+    });
+  }
+
+  function tampilkanDanBacaGambar(dataUrl) {
+    lastRawImage = dataUrl;
+    const prev = document.getElementById('previewKtp');
+    prev.src = dataUrl;
+    prev.style.display = 'block';
+    document.getElementById('rotateToolbar').style.display = 'flex';
+    bacaKtpOtomatis(dataUrl, 'scanStatus', true);
+  }
+
+  async function putarFotoManual() {
+    if (!lastRawImage) return;
+    const rotated = await putarCanvas90(lastRawImage, 90);
+    lastRawImage = rotated;
+    document.getElementById('previewKtp').src = rotated;
+    bacaKtpOtomatis(rotated, 'scanStatus', false);
   }
 
   function perbaikiAngkaNik(teks) {
@@ -525,7 +533,74 @@
     return true;
   }
 
-  async function bacaKtpOtomatis(imageSrc, statusElementId) {
+  function ekstrakDataDariTeks(hasilText) {
+    const barisTeks = hasilText.split('\n').map(b => b.trim()).filter(b => b.length > 0);
+    let nikDitemukan = "";
+    let kandidatNikCadangan = "";
+
+    for (let i = 0; i < barisTeks.length; i++) {
+      let baris = barisTeks[i];
+      let adaLabelNik = /N[I1l|]K/i.test(baris);
+      let bersih = baris.replace(/.*N[I1l|]K\s*[:;.-]?\s*/i, '').replace(/[^0-9A-Za-z|!?$]/g, '');
+      let koreksiAngka = perbaikiAngkaNik(bersih);
+
+      const semua16Digit = koreksiAngka.match(/\d{16}/g);
+      if (semua16Digit) {
+        for (let k of semua16Digit) {
+          if (validasiStrukturNik(k)) {
+            nikDitemukan = k;
+            break;
+          } else if (!kandidatNikCadangan) {
+            kandidatNikCadangan = k;
+          }
+        }
+      }
+      if (nikDitemukan) break;
+
+      if (adaLabelNik && barisTeks[i + 1]) {
+        let gabung = koreksiAngka + perbaikiAngkaNik(barisTeks[i + 1].replace(/[^0-9A-Za-z|!?$]/g, ''));
+        const matchGabung = gabung.match(/\d{16}/);
+        if (matchGabung && validasiStrukturNik(matchGabung[0])) {
+          nikDitemukan = matchGabung[0];
+          break;
+        }
+      }
+    }
+
+    if (!nikDitemukan && kandidatNikCadangan) {
+      nikDitemukan = kandidatNikCadangan;
+    }
+
+    let namaDitemukan = "";
+    let alamatDitemukan = "";
+
+    for (let i = 0; i < barisTeks.length; i++) {
+      if (!namaDitemukan && /Nama/i.test(barisTeks[i])) {
+        let kandidat = barisTeks[i].replace(/.*Nama\s*[:;.-]?\s*/i, '').trim();
+        if (kandidat.length < 3 && barisTeks[i + 1]) kandidat = barisTeks[i + 1].trim();
+        namaDitemukan = kandidat.replace(/[^a-zA-Z\s'.]/g, '').trim().toUpperCase();
+      }
+      if (!alamatDitemukan && /Alamat/i.test(barisTeks[i])) {
+        let kandidatAlamat = barisTeks[i].replace(/.*Alamat\s*[:;.-]?\s*/i, '').trim();
+        if (kandidatAlamat.length < 3 && barisTeks[i + 1]) kandidatAlamat = barisTeks[i + 1].trim();
+        alamatDitemukan = kandidatAlamat.replace(/[^a-zA-Z0-9\s.,/-]/g, '').trim().toUpperCase();
+      }
+    }
+
+    return { nikDitemukan, namaDitemukan, alamatDitemukan };
+  }
+
+  async function jalankanOcr(src) {
+    if (ocrWorker) {
+      const ret = await ocrWorker.recognize(src);
+      return ret.data.text;
+    } else {
+      const ret = await Tesseract.recognize(src, 'ind');
+      return ret.data.text;
+    }
+  }
+
+  async function bacaKtpOtomatis(imageSrc, statusElementId, autoCobaRotasi = true) {
     const statusEl = document.getElementById(statusElementId);
     if (typeof Tesseract === 'undefined') {
       statusEl.innerText = "⚠️ Foto tampil, tapi library OCR gagal dimuat.";
@@ -534,81 +609,42 @@
 
     statusEl.innerText = "⚡ Membaca NIK, Nama & Alamat KTP...";
     try {
-      let hasilText = "";
+      let teks = await jalankanOcr(imageSrc);
+      let hasil = ekstrakDataDariTeks(teks);
 
-      if (ocrWorker) {
-        const ret = await ocrWorker.recognize(imageSrc);
-        hasilText = ret.data.text;
-      } else {
-        const ret = await Tesseract.recognize(imageSrc, 'ind');
-        hasilText = ret.data.text;
-      }
-
-      const barisTeks = hasilText.split('\n').map(b => b.trim()).filter(b => b.length > 0);
-      let nikDitemukan = "";
-      let kandidatNikCadangan = "";
-
-      for (let i = 0; i < barisTeks.length; i++) {
-        let baris = barisTeks[i];
-        let adaLabelNik = /N[I1l|]K/i.test(baris);
-        let bersih = baris.replace(/.*N[I1l|]K\s*[:;.-]?\s*/i, '').replace(/[^0-9A-Za-z|!?$]/g, '');
-        let koreksiAngka = perbaikiAngkaNik(bersih);
-
-        const semua16Digit = koreksiAngka.match(/\d{16}/g);
-        if (semua16Digit) {
-          for (let k of semua16Digit) {
-            if (validasiStrukturNik(k)) {
-              nikDitemukan = k;
-              break;
-            } else if (!kandidatNikCadangan) {
-              kandidatNikCadangan = k;
-            }
-          }
-        }
-        if (nikDitemukan) break;
-
-        if (adaLabelNik && barisTeks[i + 1]) {
-          let gabung = koreksiAngka + perbaikiAngkaNik(barisTeks[i + 1].replace(/[^0-9A-Za-z|!?$]/g, ''));
-          const matchGabung = gabung.match(/\d{16}/);
-          if (matchGabung && validasiStrukturNik(matchGabung[0])) {
-            nikDitemukan = matchGabung[0];
-            break;
+      if (autoCobaRotasi && !hasil.nikDitemukan && !hasil.namaDitemukan) {
+        statusEl.innerText = "🔄 Mencoba putar posisi KTP otomatis...";
+        const rot90 = await putarCanvas90(imageSrc, 90);
+        const teks90 = await jalankanOcr(rot90);
+        const hasil90 = ekstrakDataDariTeks(teks90);
+        if (hasil90.nikDitemukan || hasil90.namaDitemukan) {
+          hasil = hasil90;
+          lastRawImage = rot90;
+          document.getElementById('previewKtp').src = rot90;
+        } else {
+          const rot270 = await putarCanvas90(imageSrc, 270);
+          const teks270 = await jalankanOcr(rot270);
+          const hasil270 = ekstrakDataDariTeks(teks270);
+          if (hasil270.nikDitemukan || hasil270.namaDitemukan) {
+            hasil = hasil270;
+            lastRawImage = rot270;
+            document.getElementById('previewKtp').src = rot270;
           }
         }
       }
 
-      if (!nikDitemukan && kandidatNikCadangan) {
-        nikDitemukan = kandidatNikCadangan;
-      }
-
-      let namaDitemukan = "";
-      let alamatDitemukan = "";
-
-      for (let i = 0; i < barisTeks.length; i++) {
-        if (!namaDitemukan && /Nama/i.test(barisTeks[i])) {
-          let kandidat = barisTeks[i].replace(/.*Nama\s*[:;.-]?\s*/i, '').trim();
-          if (kandidat.length < 3 && barisTeks[i + 1]) kandidat = barisTeks[i + 1].trim();
-          namaDitemukan = kandidat.replace(/[^a-zA-Z\s'.]/g, '').trim().toUpperCase();
-        }
-        if (!alamatDitemukan && /Alamat/i.test(barisTeks[i])) {
-          let kandidatAlamat = barisTeks[i].replace(/.*Alamat\s*[:;.-]?\s*/i, '').trim();
-          if (kandidatAlamat.length < 3 && barisTeks[i + 1]) kandidatAlamat = barisTeks[i + 1].trim();
-          alamatDitemukan = kandidatAlamat.replace(/[^a-zA-Z0-9\s.,/-]/g, '').trim().toUpperCase();
-        }
-      }
-
-      if (nikDitemukan) document.getElementById('nik').value = nikDitemukan;
-      if (namaDitemukan) document.getElementById('nama').value = namaDitemukan;
-      if (alamatDitemukan && !document.getElementById('alamat').value) {
-        document.getElementById('alamat').value = alamatDitemukan;
+      if (hasil.nikDitemukan) document.getElementById('nik').value = hasil.nikDitemukan;
+      if (hasil.namaDitemukan) document.getElementById('nama').value = hasil.namaDitemukan;
+      if (hasil.alamatDitemukan && !document.getElementById('alamat').value) {
+        document.getElementById('alamat').value = hasil.alamatDitemukan;
       }
 
       buatNomorRmOtomatis();
 
-      if (nikDitemukan || namaDitemukan) {
+      if (hasil.nikDitemukan || hasil.namaDitemukan) {
         statusEl.innerText = "✅ KTP terbaca! Silakan cek kembali angka NIK & hasil isian.";
       } else {
-        statusEl.innerText = "⚠️ Foto tampil, tapi tulisan kurang jelas. Silakan ketik manual.";
+        statusEl.innerText = "⚠️ Foto belum terbaca jelas. Klik 'Putar 90°' atau ketik manual.";
       }
     } catch (err) {
       console.error("OCR Error:", err);
@@ -619,11 +655,8 @@
   function tampilPreviewKtp(event) {
     const file = event.target.files[0];
     if (!file) return;
-    optimasiGambarKtp(file, 950, 0.80).then(gambarTajam => {
-      const prev = document.getElementById('previewKtp');
-      prev.src = gambarTajam;
-      prev.style.display = 'block';
-      bacaKtpOtomatis(gambarTajam, 'scanStatus');
+    siapkanGambarKtp(file, 950, 0.82).then(gambarTajam => {
+      tampilkanDanBacaGambar(gambarTajam);
     });
   }
 
@@ -632,18 +665,13 @@
 
     const nama = document.getElementById('nama').value.trim().toUpperCase();
     const nik = document.getElementById('nik').value.trim();
-    const elTahunMasuk = document.getElementById('tahunMasuk');
-    if (elTahunMasuk && !elTahunMasuk.value) {
-      elTahunMasuk.value = new Date().getFullYear();
-    }
-    const tahunMasuk = (elTahunMasuk && elTahunMasuk.value) ? elTahunMasuk.value.trim() : String(new Date().getFullYear());
-    const tahunMasukInt = parseInt(tahunMasuk) || new Date().getFullYear();
+    const tahunSaatIni = new Date().getFullYear();
     let tahunLahir = '0000';
 
     if (nik.length >= 12) {
       const yy = parseInt(nik.substring(10, 12));
       if (!isNaN(yy)) {
-        tahunLahir = (yy <= (tahunMasukInt % 100) ? '20' : '19') + nik.substring(10, 12);
+        tahunLahir = (yy <= (tahunSaatIni % 100) ? '20' : '19') + nik.substring(10, 12);
       }
     }
 
@@ -673,7 +701,7 @@
     if (nama || nik) {
       const hurufPertama = nama.replace(/[^A-Z]/g, '').charAt(0) || 'P';
       const angkaTerakhirTahunLahir = tahunLahir.slice(-1);
-      document.getElementById('noRm').value = hurufPertama + angkaTerakhirTahunLahir + ' ' + tahunLahir + ' ' + tahunMasuk;
+      document.getElementById('noRm').value = hurufPertama + angkaTerakhirTahunLahir + ' ' + tahunLahir + ' ' + tahunSaatIni;
     }
   }
 
@@ -700,7 +728,6 @@
     const pasienBaru = {
       waktu: editIdx >= 0 ? dataPasien[editIdx].waktu : waktuStr,
       kodeBulan: editIdx >= 0 ? dataPasien[editIdx].kodeBulan : kodeBulan,
-      tahunMasuk: document.getElementById('tahunMasuk').value.trim(),
       nik: document.getElementById('nik').value.trim(),
       noRm: document.getElementById('noRm').value.trim().toUpperCase(),
       dokter: document.getElementById('dokter').value,
@@ -717,8 +744,8 @@
     } else {
       dataPasien.unshift(pasienBaru);
       document.getElementById('formIgd').reset();
-      document.getElementById('tahunMasuk').value = new Date().getFullYear();
       document.getElementById('previewKtp').style.display = 'none';
+      document.getElementById('rotateToolbar').style.display = 'none';
       document.getElementById('scanStatus').innerText = "Klik tombol di atas untuk foto/scan KTP";
     }
 
@@ -730,7 +757,6 @@
   function editPasien(indexAsli) {
     const p = dataPasien[indexAsli];
     document.getElementById('editIndex').value = indexAsli;
-    document.getElementById('tahunMasuk').value = p.tahunMasuk || new Date().getFullYear();
     document.getElementById('nik').value = p.nik;
     document.getElementById('noRm').value = p.noRm;
     document.getElementById('dokter').value = p.dokter;
@@ -748,10 +774,10 @@
   function batalEdit() {
     document.getElementById('editIndex').value = "-1";
     document.getElementById('formIgd').reset();
-    document.getElementById('tahunMasuk').value = new Date().getFullYear();
     document.getElementById('btnSimpan').innerText = "💾 Simpan Register IGD";
     document.getElementById('btnBatal').style.display = "none";
     document.getElementById('previewKtp').style.display = 'none';
+    document.getElementById('rotateToolbar').style.display = 'none';
   }
 
   async function hapusPasien(indexAsli) {
