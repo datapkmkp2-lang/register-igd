@@ -858,7 +858,7 @@
       return ret.data.text;
     }
   }
-  async function bacaNikKhususAngka(dataUrl) {
+    async function bacaNikKhususAngka(dataUrl) {
     return new Promise((resolve) => {
       const img = new Image();
       img.onload = async function() {
@@ -866,35 +866,44 @@
         const sy = Math.round(img.height * 0.14);
         const sw = Math.round(img.width * 0.56);
         const sh = Math.round(img.height * 0.18);
-        const canvas = document.createElement('canvas');
-        canvas.width = 1400;
-        canvas.height = Math.round(sh * (1400 / sw));
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
-        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        const d = imgData.data;
-        for (let i = 0; i < d.length; i += 4) {
-          const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-                 const k = Math.round(g);
-          d[i] = d[i + 1] = d[i + 2] = k;
+
+        async function cobaLevelKontras(level) {
+          const canvas = document.createElement('canvas');
+          canvas.width = 1400;
+          canvas.height = Math.round(sh * (1400 / sw));
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+          const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const d = imgData.data;
+          for (let i = 0; i < d.length; i += 4) {
+            const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            const k = Math.min(255, Math.max(0, (g - 128) * level + 128));
+            d[i] = d[i + 1] = d[i + 2] = k;
+          }
+          ctx.putImageData(imgData, 0, 0);
+          const r = await ocrWorker.recognize(canvas.toDataURL('image/png'));
+          const m = r.data.text.replace(/\D/g, '').match(/\d{16}/);
+          let nik = m ? m[0] : '';
+          if (nik.startsWith('2207') || nik.startsWith('8207')) nik = '6' + nik.slice(1);
+          return nik;
         }
-        ctx.putImageData(imgData, 0, 0);
+
         try {
-          if (ocrWorker) {
-            await ocrWorker.setParameters({ tessedit_char_whitelist: '0123456789' });
-            const r = await ocrWorker.recognize(canvas.toDataURL('image/png'));
-            await ocrWorker.setParameters({ tessedit_char_whitelist: '' });
-                        let rawNik = r.data.text.replace(/\D/g, '');
-            const m = rawNik.match(/\d{16}/);
-            let nikHasil = m ? m[0] : '';
-            if (nikHasil.startsWith('2207') || nikHasil.startsWith('8207')) nikHasil = '6' + nikHasil.slice(1);
-            resolve(nikHasil);
-          } else { resolve(''); }
+          if (!ocrWorker) return resolve('');
+          await ocrWorker.setParameters({ tessedit_char_whitelist: '0123456789' });
+          let hasil = await cobaLevelKontras(1.45);
+          if (!validasiNikKtp(hasil)) {
+            const hasilTajam = await cobaLevelKontras(1.85);
+            if (validasiNikKtp(hasilTajam) || hasilTajam) hasil = hasilTajam;
+          }
+          await ocrWorker.setParameters({ tessedit_char_whitelist: '' });
+          resolve(hasil);
         } catch (e) { resolve(''); }
       };
       img.src = dataUrl;
     });
   }
+
   async function bacaNamaKhusus(dataUrl) {
     return new Promise((resolve) => {
       const img = new Image();
