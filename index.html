@@ -895,6 +895,40 @@
       img.src = dataUrl;
     });
   }
+  async function bacaNamaKhusus(dataUrl) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = async function() {
+        const sx = Math.round(img.width * 0.24);
+        const sy = Math.round(img.height * 0.26);
+        const sw = Math.round(img.width * 0.52);
+        const sh = Math.round(img.height * 0.13);
+        const canvas = document.createElement('canvas');
+        canvas.width = 1400;
+        canvas.height = Math.round(sh * (1400 / sw));
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const d = imgData.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          const k = Math.min(255, Math.max(0, (g - 128) * 1.7 + 128));
+          d[i] = d[i + 1] = d[i + 2] = k;
+        }
+        ctx.putImageData(imgData, 0, 0);
+        try {
+          if (ocrWorker) {
+            await ocrWorker.setParameters({ tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ .-' });
+            const r = await ocrWorker.recognize(canvas.toDataURL('image/png'));
+            await ocrWorker.setParameters({ tessedit_char_whitelist: '' });
+            let bersih = r.data.text.replace(/NAMA/gi, '').replace(/[^A-Z\s.-]/g, '').replace(/\s+/g, ' ').trim();
+            resolve(bersih.length >= 3 ? bersih : '');
+          } else { resolve(''); }
+        } catch (e) { resolve(''); }
+      };
+      img.src = dataUrl;
+    });
+  }
 
   async function bacaKtpOtomatis(imageSrc, statusElementId, autoCobaRotasi = true) {
     const statusEl = document.getElementById(statusElementId);
@@ -912,6 +946,11 @@
       if (nikKhusus && validasiNikKtp(nikKhusus)) {
         hasil.nikDitemukan = nikKhusus;
       }
+            if (!hasil.namaDitemukan) {
+        const namaKhusus = await bacaNamaKhusus(imageSrc);
+        if (namaKhusus) hasil.namaDitemukan = namaKhusus;
+      }
+      
       if (autoCobaRotasi && !hasil.nikDitemukan && !hasil.namaDitemukan) {
         statusEl.innerText = "🔄 Meluruskan posisi foto KTP...";
         const rot90 = await putarCanvas90(imageSrc, 90);
