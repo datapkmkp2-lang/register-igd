@@ -1064,27 +1064,45 @@
         '81','82','91','92','93','94','95','96'
       ]);
 
-      if (hasil.nikDitemukan) {
-        if (/^(63107|2207|8207|6807)/.test(hasil.nikDitemukan)) {
-          hasil.nikDitemukan = '6207' + hasil.nikDitemukan.slice(hasil.nikDitemukan.startsWith('63107') ? 5 : 4);
-        }
-        if (hasil.nikDitemukan.length === 16 && hasil.tglLahirTeks) {
-          const [ddStr, mmStr, yyyyStr] = hasil.tglLahirTeks.split('-');
-          let dd = parseInt(ddStr, 10);
-          if (hasil.kelaminTeks === 'Perempuan' && dd <= 31) dd += 40;
-          const kodeTglNik = String(dd).padStart(2, '0') + mmStr + yyyyStr.slice(-2);
-          hasil.nikDitemukan = hasil.nikDitemukan.slice(0, 6) + kodeTglNik + hasil.nikDitemukan.slice(12);
-        }
-        if (kodeProvinsiValid.has(hasil.nikDitemukan.slice(0, 2))) {
-          document.getElementById('nik').value = hasil.nikDitemukan;
-        }
+            const daftarDesaLokal = ['BANGUN HARJA','SUKOREJO','RANTAU PULUT','AYAWAN','BATU AGUNG','BUKIT BULUH','BUMI JAYA','DURIAN TUNGGAL','GANTUNG PENGAYUH','MUGI PANYUHU','PANGKE','RINGIN AGUNG','SUKA JAYA','SUKA MAJU','SUKA MAKMUR','SUKA MANDANG','TANGGA BATU','TANJUNG RANGAS','TELUK BAYUR','TEWAI HARA'];
+      const teksUpper = teks.toUpperCase().replace(/BANGUN\s*HAR[JI]A/g, 'BANGUN HARJA').replace(/SUK[OA]REJ[OA]/g, 'SUKOREJO');
+      const isDesaLokal = daftarDesaLokal.some(d => teksUpper.includes(d));
+
+      let nikAtas = (hasil.nikDitemukan || '').replace(/\D/g, '');
+      if (/^(63107|2207|8207|6807)/.test(nikAtas)) {
+        nikAtas = '6207' + nikAtas.slice(nikAtas.startsWith('63107') ? 5 : 4);
       }
+
+      let kodeWilayah = nikAtas.length >= 6 ? nikAtas.slice(0, 6) : '';
+      const isProvinsiSah = kodeWilayah.length === 6 && kodeProvinsiValid.has(kodeWilayah.slice(0, 2));
+
+      if (isDesaLokal || /^6207[0689]/.test(kodeWilayah) || !isProvinsiSah) {
+        const digitKe6 = (kodeWilayah.length >= 6 && /\d/.test(kodeWilayah[5])) ? kodeWilayah[5] : '1';
+        kodeWilayah = '62070' + digitKe6;
+      }
+
+      let kodeTglBawah = '';
+      if (hasil.tglLahirTeks) {
+        const [ddStr, mmStr, yyyyStr] = hasil.tglLahirTeks.split('-');
+        let dd = parseInt(ddStr, 10);
+        const isPerempuan = hasil.kelaminTeks === 'Perempuan' || (nikAtas.length >= 8 && parseInt(nikAtas.slice(6, 8), 10) > 40);
+        if (isPerempuan && dd <= 31) dd += 40;
+        kodeTglBawah = String(dd).padStart(2, '0') + mmStr + yyyyStr.slice(-2);
+      }
+
+      let noUrut = nikAtas.length >= 16 ? nikAtas.slice(12, 16) : '0001';
+      if (!/^\d{4}$/.test(noUrut) || noUrut === '0000') noUrut = '0001';
+
+      const bagianTengah = kodeTglBawah.length === 6 ? kodeTglBawah : (nikAtas.length >= 12 ? nikAtas.slice(6, 12) : '');
+      if (bagianTengah.length === 6) {
+        hasil.nikDitemukan = kodeWilayah + bagianTengah + noUrut;
+        document.getElementById('nik').value = hasil.nikDitemukan;
+      }
+
 
       if (hasil.namaDitemukan) document.getElementById('nama').value = hasil.namaDitemukan;
       if (hasil.kelaminTeks) document.getElementById('kelamin').value = hasil.kelaminTeks;
-            const daftarDesa = ['BANGUN HARJA','SUKOREJO','RANTAU PULUT','AYAWAN','BATU AGUNG','BUKIT BULUH','BUMI JAYA','DURIAN TUNGGAL','GANTUNG PENGAYUH','MUGI PANYUHU','PANGKE','RINGIN AGUNG','SUKA JAYA','SUKA MAJU','SUKA MAKMUR','SUKA MANDANG','TANGGA BATU','TANJUNG RANGAS','TELUK BAYUR','TEWAI HARA'];
-      const teksUpper = teks.toUpperCase().replace(/BANGUN\s*HAR[JI]A/g, 'BANGUN HARJA').replace(/SUK[OA]REJ[OA]/g, 'SUKOREJO');
-      const desaCocok = daftarDesa.find(d => teksUpper.includes(d));
+      const desaCocok = daftarDesaLokal.find(d => teksUpper.includes(d));
       if (desaCocok) {
         document.getElementById('alamat').value = desaCocok;
         aturKotakAlamat();
