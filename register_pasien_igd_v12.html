@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register Pasien IGD v12 - Fast & Akurat</title>
+  <style>
+    :root {
+      --primary: #1e40af;
+      --primary-hover: #1d4ed8;
+      --success: #15803d;
+      --warning: #b45309;
+      --danger: #b91c1c;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    body { margin: 0; padding: 20px; background: var(--bg); color: var(--text); }
+    .container { max-width: 1200px; margin: 0 auto; }
+    .header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      background: var(--card); padding: 16px 24px; border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 20px; gap: 12px;
+    }
+    .header h1 { margin: 0; font-size: 1.4rem; color: var(--primary); }
+    .status-badge {
+      display: inline-block; margin-top: 4px; font-size: 0.85rem;
+      color: var(--warning); font-weight: 600;
+    }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    button, .btn {
+      cursor: pointer; border: none; border-radius: 8px; padding: 9px 14px;
+      font-size: 0.9rem; font-weight: 600; transition: 0.2s;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-warning { background: #d97706; color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-secondary { background: #334155; color: #fff; }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: #f8fafc; }
+
+    .grid-main {
+      display: grid; grid-template-columns: 1fr 1.2fr; gap: 20px;
+    }
+    @media (max-width: 860px) { .grid-main { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card); border-radius: 12px; padding: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .preview-box {
+      width: 100%; min-height: 220px; border: 2px dashed var(--border);
+      border-radius: 10px; display: flex; align-items: center; justify-content: center;
+      background: #f8fafc; overflow: hidden; margin: 14px 0; position: relative;
+    }
+    .preview-box img { max-width: 100%; max-height: 280px; object-fit: contain; }
+    .raw-ocr {
+      background: #0f172a; color: #38bdf8; font-family: Consolas, monospace;
+      font-size: 0.82rem; padding: 12px; border-radius: 8px; min-height: 110px;
+      max-height: 180px; overflow-y: auto; white-space: pre-wrap; margin-top: 10px;
+    }
+    .form-group { margin-bottom: 14px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; color: #334155; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 0.95rem; background: #fff;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(30,64,175,0.15);
+    }
+    .alert-info {
+      background: #eff6ff; border-left: 4px solid var(--primary);
+      padding: 10px 12px; font-size: 0.85rem; border-radius: 6px; margin-bottom: 12px;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 0.9rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px 8px; text-align: left; }
+    th { background: #f8fafc; font-weight: 700; }
+    .progress-bar {
+      width: 100%; height: 8px; background: #e2e8f0; border-radius: 99px;
+      overflow: hidden; margin-top: 8px; display: none;
+    }
+    .progress-fill { height: 100%; width: 0%; background: var(--primary); transition: width 0.2s; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div>
+      <h1>🏥 Register Pasien IGD v12 Fast & Akurat</h1>
+      <div class="status-badge" id="storageStatus">⚠ Mode Browser Lokal (Data tersimpan otomatis di browser)</div>
+    </div>
+    <div class="btn-group">
+      <button class="btn-primary" onclick="buatFileJson()">📄 Buat File JSON Baru</button>
+      <button class="btn-secondary" onclick="bukaFileJson()">📂 Buka File JSON</button>
+    </div>
+  </div>
+
+  <div class="grid-main">
+    <!-- KOLOM KIRI: SCANNER & OCR -->
+    <div class="card">
+      <div class="btn-group">
+        <label class="btn btn-danger" style="margin:0;">
+          📷 Kamera / Scan KTP
+          <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden onchange="handleImageUpload(event)">
+        </label>
+        <label class="btn btn-secondary" style="margin:0;">
+          🖼 File PC / Galeri
+          <input type="file" id="fileInput" accept="image/*" hidden onchange="handleImageUpload(event)">
+        </label>
+      </div>
+
+      <div class="progress-bar" id="ocrProgressWrap">
+        <div class="progress-fill" id="ocrProgressFill"></div>
+      </div>
+      <div id="ocrStatusText" style="font-size:0.85rem; color:var(--muted); margin-top:6px;">
+        Siap memindai KTP. Pastikan foto tajam dan tidak silau.
+      </div>
+
+      <div class="preview-box" id="previewBox">
+        <span style="color:var(--muted);">Pratinjau foto KTP akan muncul di sini</span>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn-outline" onclick="rotateImage()">🔄 Putar 90°</button>
+        <button class="btn-primary" onclick="runOCR()">🔍 Scan Ulang</button>
+        <button class="btn-outline" onclick="toggleRawText()">📄 Teks Mentah</button>
+      </div>
+
+      <div class="raw-ocr" id="rawOcrBox">Hasil teks mentah OCR akan tampil di sini...</div>
+
+      <div class="form-group" style="margin-top:14px;">
+        <label>NIK (16 Digit KTP) *</label>
+        <input type="text" id="nikInput" maxlength="16" placeholder="Otomatis / ketik 16 digit NIK" oninput="onNikManualChange()">
+      </div>
+
+      <div class="form-group">
+        <label>Nomor Rekam Medis & Tahun Masuk (Otomatis) *</label>
+        <input type="text" id="noRmInput" placeholder="Contoh: M9 1979 2026">
+      </div>
+    </div>
+
+    <!-- KOLOM KANAN: FORM PASIEN -->
+    <div class="card">
+      <div class="alert-info">
+        <strong>Perbaikan Akurasi v12:</strong> Alamat otomatis digabung (Jalan/Dusun + RT/RW + Desa/Kel + Kecamatan) dan umur dihitung langsung dari <em>Tempat/Tgl Lahir</em> KTP.
+      </div>
+
+      <div class="form-group">
+        <label>Dokter Jaga IGD *</label>
+        <select id="dokterInput">
+          <option value="dr. Alamul Huda">dr. Alamul Huda</option>
+          <option value="dr. Nico Ferdinan">dr. Nico Ferdinan</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Nama Pasien *</label>
+        <input type="text" id="namaInput" placeholder="Nama lengkap sesuai KTP">
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Jenis Kelamin *</label>
+          <select id="jkInput">
+            <option value="">-- Otomatis / Pilih --</option>
+            <option value="Laki-laki">Laki-laki</option>
+            <option value="Perempuan">Perempuan</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Umur (Tahun) *</label>
+          <input type="number" id="umurInput" placeholder="Otomatis dari Tgl Lahir">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Alamat Lengkap *</label>
+        <textarea id="alamatInput" rows="3" placeholder="Alamat lengkap sesuai KTP (Otomatis terisi saat scan)"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Diagnosa IGD *</label>
+        <input type="text" id="diagnosaInput" placeholder="Contoh: Obs. Febris">
+      </div>
+
+      <div class="btn-group">
+        <button class="btn-success" onclick="simpanPasien()">💾 Simpan Register IGD</button>
+        <button class="btn-outline" onclick="resetForm()">❌ Reset Form</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABEL DATA PASIEN -->
+  <div class="card" style="margin-top:20px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <h2 style="margin:0; font-size:1.15rem;">📋 Daftar Pasien IGD (<span id="totalPasien">0</span> pasien)</h2>
+      <div class="btn-group">
+        <button class="btn-success" onclick="exportCSV()">📊 Unduh Excel (CSV)</button>
+        <button class="btn-primary" onclick="backupJSON()">📥 Backup JSON</button>
+      </div>
+    </div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Waktu & Dokter</th>
+            <th>No. RM & NIK</th>
+            <th>Nama Pasien</th>
+            <th>L/P & Umur</th>
+            <th>Alamat</th>
+            <th>Diagnosa</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tabelPasienBody">
+          <tr><td colspan="8" style="text-align:center; color:var(--muted);">Belum ada data pasien.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<canvas id="processCanvas" hidden></canvas>
+
+<script>
+  // Memuat Tesseract.js secara dinamis jika internet tersedia
+  (function loadTesseract() {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+    s.onerror = () => {
+      document.getElementById('ocrStatusText').innerText =
+        '⚠ Offline: Pustaka OCR online tidak terjangkau, silakan input manual atau sambungkan internet.';
+    };
+    document.head.appendChild(s);
+  })();
+
+  let currentImage = null;
+  let currentRotation = 0;
+  let dataPasien = JSON.parse(localStorage.getItem('igd_pasien_v12') || '[]');
+  let fileHandle = null;
+
+  renderTable();
+
+  function handleImageUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const img = new Image();
+      img.onload = function() {
+        currentImage = img;
+        currentRotation = 0;
+        drawPreviewAndRunOCR();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function rotateImage() {
+    if (!currentImage) return alert('Pilih foto KTP terlebih dahulu.');
+    currentRotation = (currentRotation + 90) % 360;
+    drawPreviewAndRunOCR();
+  }
+
+  // Pra-pemrosesan gambar (Grayscale + Kontras) agar huruf & angka KTP tajam dibaca OCR
+  function preprocessImageToDataURL() {
+    const canvas = document.getElementById('processCanvas');
+    const ctx = canvas.getContext('2d');
+    const isRotated = currentRotation === 90 || currentRotation === 270;
+
+    // Upscale jika resolusi kecil agar OCR lebih akurat
+    const scale = Math.max(1, 1400 / Math.max(currentImage.width, currentImage.height));
+    const w = Math.round(currentImage.width * scale);
+    const h = Math.round(currentImage.height * scale);
+
+    canvas.width = isRotated ? h : w;
+    canvas.height = isRotated ? w : h;
+
+    ctx.save();
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.rotate((currentRotation * Math.PI) / 180);
+    ctx.drawImage(currentImage, -w / 2, -h / 2, w, h);
+    ctx.restore();
+
+    // Tingkatkan kontras & konversi ke grayscale untuk mengurangi pola gelombang biru KTP
+    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const d = imgData.data;
+    const contrast = 1.45;
+    const intercept = 128 * (1 - contrast);
+
+    for (let i = 0; i < d.length; i += 4) {
+      // Gunakan kanal merah lebih dominan karena latar belakang KTP berwarna biru/cyan
+      let gray = 0.55 * d[i] + 0.35 * d[i + 1] + 0.10 * d[i + 2];
+      gray = Math.min(255, Math.max(0, contrast * gray + intercept));
+      d[i] = d[i + 1] = d[i + 2] = gray;
+    }
+    ctx.putImageData(imgData, 0, 0);
+    return canvas.toDataURL('image/png');
+  }
+
+  function drawPreviewAndRunOCR() {
+    const processedUrl = preprocessImageToDataURL();
+    const box = document.getElementById('previewBox');
+    box.innerHTML = `<img src="${processedUrl}" alt="Preview KTP">`;
+    runOCR(processedUrl);
+  }
+
+  async function runOCR(dataUrlOverride) {
+    if (!currentImage) return alert('Silakan unggah atau foto KTP terlebih dahulu.');
+    if (typeof Tesseract === 'undefined') {
+      return alert('Pustaka OCR sedang dimuat atau tidak ada koneksi internet.');
+    }
+
+    const imageUrl = dataUrlOverride || preprocessImageToDataURL();
+    const statusText = document.getElementById('ocrStatusText');
+    const progWrap = document.getElementById('ocrProgressWrap');
+    const progFill = document.getElementById('ocrProgressFill');
+
+    progWrap.style.display = 'block';
+    progFill.style.width = '15%';
+    statusText.innerText = '⏳ Membaca teks KTP...';
+
+    try {
+      const result = await Tesseract.recognize(imageUrl, 'ind', {
+        logger: m => {
+          if (m.status === 'recognizing text') {
+            const pct = Math.round(m.progress * 100);
+            progFill.style.width = pct + '%';
+            statusText.innerText = `⏳ Memindai KTP: ${pct}%`;
+          }
+        }
+      });
+
+      const rawText = result.data.text;
+      document.getElementById('rawOcrBox').innerText = rawText;
+      statusText.innerText = '✅ KTP terbaca! Silakan periksa kembali hasil isian.';
+      parseKTPText(rawText);
+    } catch (err) {
+      console.error(err);
+      statusText.innerText = '❌ Gagal membaca KTP: ' + err.message;
+    }
+  }
+
+  // LOGIKA UTAMA PARSING KTP YANG SUDAH DIPERBAIKI
+  function parseKTPText(rawText) {
+    const lines = rawText
+      .split(/?
+/)
+      .map(l => l.trim())
+      .filter(l => l.length > 0);
+
+    let extractedNik = '';
+    let extractedNama = '';
+    let extractedTglLahir = null;
+    let extractedJk = '';
+    let alamatParts = [];
+
+    // 1. EKSTRAKSI NIK (Koreksi huruf yang mirip angka pada posisi NIK)
+    for (let line of lines) {
+      let cleanCandidate = line
+        .replace(/^.*NIK\s*[:\-]?\s*/i, '')
+        .replace(/[OoQqD]/g, '0')
+        .replace(/[Il|!]/g, '1')
+        .replace(/[Zz]/g, '2')
+        .replace(/[Ss]/g, '5')
+        .replace(/[Gg]/g, '6')
+        .replace(/[Bb]/g, '8')
+        .replace(/\D/g, '');
+
+      if (cleanCandidate.length >= 16) {
+        extractedNik = cleanCandidate.substring(0, 16);
+        break;
+      }
+    }
+
+    // 2. EKSTRAKSI NAMA
+    for (let i = 0; i < lines.length; i++) {
+      if (/^nam[ae]/i.test(lines[i])) {
+        let val = lines[i].replace(/^nam[ae]\s*[:\-]?\s*/i, '').replace(/[^A-Z\s.,']/gi, '').trim();
+        if (!val && lines[i + 1]) {
+          val = lines[i + 1].replace(/[^A-Z\s.,']/gi, '').trim();
+        }
+        extractedNama = val.toUpperCase();
+        break;
+      }
+    }
+
+    // 3. EKSTRAKSI TANGGAL LAHIR DARI TEKS (PRIORITAS UTAMA UNTUK UMUR)
+    const dateRegex = /(\d{2})[\-\/\.\s](\d{2})[\-\/\.\s](19\d{2}|20\d{2})/;
+    for (let line of lines) {
+      const m = line.match(dateRegex);
+      if (m) {
+        const day = parseInt(m[1], 10);
+        const month = parseInt(m[2], 10);
+        const year = parseInt(m[3], 10);
+        if (day >= 1 && day <= 31 && month >= 1 && month <= 12) {
+          extractedTglLahir = new Date(year, month - 1, day);
+          break;
+        }
+      }
+    }
+
+    // 4. EKSTRAKSI JENIS KELAMIN
+    const fullUpper = rawText.toUpperCase();
+    if (fullUpper.includes('LAKI')) {
+      extractedJk = 'Laki-laki';
+    } else if (fullUpper.includes('PEREMPUAN') || fullUpper.includes('WANITA')) {
+      extractedJk = 'Perempuan';
+    }
+
+    // 5. EKSTRAKSI ALAMAT LENGKAP (Toleran terhadap kata terpotong seperti "Alama:" / "KelDesa")
+    let capturingAlamat = false;
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+
+      // Deteksi baris awal alamat (cocok untuk "Alamat", "Alama", "Alam", dll)
+      if (/^alam[a-z]*\s*[:\-]?/i.test(line)) {
+        capturingAlamat = true;
+        const val = line.replace(/^alam[a-z]*\s*[:\-]?\s*/i, '').trim();
+        if (val) alamatParts.push(val);
+        continue;
+      }
+
+      if (capturingAlamat) {
+        // Berhenti jika sudah masuk ke bagian Agama / Status Perkawinan / Pekerjaan
+        if (/^(agama|status|pekerjaan|kewarganegaraan|berlaku)/i.test(line)) {
+          capturingAlamat = false;
+          break;
+        }
+
+        // Rapikan label RT/RW, Kel/Desa, Kecamatan
+        let cleanedSub = line
+          .replace(/^rt\s*\/?\s*rw\s*[:\-]?\s*/i, 'RT/RW ')
+          .replace(/^kel\s*\/?\s*desa\s*[:\-]?\s*/i, 'Kel/Desa ')
+          .replace(/^kecamatan\s*[:\-]?\s*/i, 'Kec. ')
+          .trim();
+
+        if (cleanedSub.length > 1) {
+          alamatParts.push(cleanedSub);
+        }
+      }
+    }
+
+    // Fallback jika baris "Alamat" terlewat tetapi "Kel/Desa" atau "Kecamatan" terbaca
+    if (alamatParts.length === 0) {
+      for (let line of lines) {
+        if (/^(rt|kel|desa|kec)/i.test(line)) {
+          alamatParts.push(line);
+        }
+      }
+    }
+
+    // ISI KE FORM
+    if (extractedNik) document.getElementById('nikInput').value = extractedNik;
+    if (extractedNama) document.getElementById('namaInput').value = extractedNama;
+    if (alamatParts.length > 0) {
+      document.getElementById('alamatInput').value = alamatParts.join(', ').toUpperCase();
+    }
+
+    // Hitung Umur: Prioritas dari Tgl Lahir KTP, cadangan dari NIK
+    if (extractedTglLahir) {
+      document.getElementById('umurInput').value = hitungUmur(extractedTglLahir);
+    } else if (extractedNik.length === 16) {
+      const infoNik = parseInfoDariNIK(extractedNik);
+      if (infoNik) {
+        document.getElementById('umurInput').value = infoNik.umur;
+        if (!extractedJk) extractedJk = infoNik.jk;
+      }
+    }
+
+    if (extractedJk) document.getElementById('jkInput').value = extractedJk;
+  }
+
+  function hitungUmur(tglLahir) {
+    const today = new Date();
+    let age = today.getFullYear() - tglLahir.getFullYear();
+    const m = today.getMonth() - tglLahir.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < tglLahir.getDate())) {
+      age--;
+    }
+    return age >= 0 && age < 130 ? age : '';
+  }
+
+  function parseInfoDariNIK(nik) {
+    if (!/^\d{16}$/.test(nik)) return null;
+    let tgl = parseInt(nik.substring(6, 8), 10);
+    const bln = parseInt(nik.substring(8, 10), 10);
+    const thn2 = parseInt(nik.substring(10, 12), 10);
+    const jk = tgl > 40 ? 'Perempuan' : 'Laki-laki';
+    if (tgl > 40) tgl -= 40;
+
+    const currentYear2 = new Date().getFullYear() % 100;
+    const fullYear = thn2 <= currentYear2 ? 2000 + thn2 : 1900 + thn2;
+    const dob = new Date(fullYear, bln - 1, tgl);
+    return { umur: hitungUmur(dob), jk };
+  }
+
+  function onNikManualChange() {
+    const nik = document.getElementById('nikInput').value.trim();
+    if (nik.length === 16 && !document.getElementById('umurInput').value) {
+      const info = parseInfoDariNIK(nik);
+      if (info) {
+        document.getElementById('umurInput').value = info.umur;
+        if (!document.getElementById('jkInput').value) {
+          document.getElementById('jkInput').value = info.jk;
+        }
+      }
+    }
+  }
+
+  function toggleRawText() {
+    const box = document.getElementById('rawOcrBox');
+    box.style.display = box.style.display === 'none' ? 'block' : 'none';
+  }
+
+  function simpanPasien() {
+    const nik = document.getElementById('nikInput').value.trim();
+    const noRm = document.getElementById('noRmInput').value.trim();
+    const dokter = document.getElementById('dokterInput').value;
+    const nama = document.getElementById('namaInput').value.trim();
+    const jk = document.getElementById('jkInput').value;
+    const umur = document.getElementById('umurInput').value.trim();
+    const alamat = document.getElementById('alamatInput').value.trim();
+    const diagnosa = document.getElementById('diagnosaInput').value.trim();
+
+    if (!nama || !alamat || !diagnosa) {
+      return alert('Mohon lengkapi minimal Nama Pasien, Alamat, dan Diagnosa IGD.');
+    }
+
+    const record = {
+      id: Date.now(),
+      waktu: new Date().toLocaleString('id-ID'),
+      dokter, noRm, nik, nama, jk, umur, alamat, diagnosa
+    };
+
+    dataPasien.unshift(record);
+    localStorage.setItem('igd_pasien_v12', JSON.stringify(dataPasien));
+    syncToFileJson();
+    renderTable();
+    resetForm();
+  }
+
+  function hapusPasien(id) {
+    if (!confirm('Hapus data pasien ini?')) return;
+    dataPasien = dataPasien.filter(p => p.id !== id);
+    localStorage.setItem('igd_pasien_v12', JSON.stringify(dataPasien));
+    syncToFileJson();
+    renderTable();
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById('tabelPasienBody');
+    document.getElementById('totalPasien').innerText = dataPasien.length;
+
+    if (dataPasien.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--muted);">Belum ada data pasien.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = dataPasien.map((p, idx) => `
+      <tr>
+        <td>${idx + 1}</td>
+        <td><small>${p.waktu}</small><br><strong>${p.dokter}</strong></td>
+        <td><strong>${p.noRm || '-'}</strong><br><small>${p.nik || '-'}</small></td>
+        <td><strong>${p.nama}</strong></td>
+        <td>${p.jk || '-'} (${p.umur || '-'} th)</td>
+        <td>${p.alamat}</td>
+        <td>${p.diagnosa}</td>
+        <td><button class="btn-danger" style="padding:5px 9px; font-size:0.8rem;" onclick="hapusPasien(${p.id})">Hapus</button></td>
+      </tr>
+    `).join('');
+  }
+
+  function resetForm() {
+    ['nikInput', 'noRmInput', 'namaInput', 'umurInput', 'alamatInput', 'diagnosaInput'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    document.getElementById('jkInput').value = '';
+  }
+
+  async function buatFileJson() {
+    if (!window.showSaveFilePicker) return alert('Browser Anda tidak mendukung File System API. Gunakan Chrome/Edge.');
+    fileHandle = await window.showSaveFilePicker({
+      suggestedName: 'register_pasien_igd.json',
+      types: [{ description: 'JSON File', accept: { 'application/json': ['.json'] } }]
+    });
+    await syncToFileJson();
+    document.getElementById('storageStatus').innerText = '✅ Terhubung ke file JSON lokal';
+    document.getElementById('storageStatus').style.color = '#15803d';
+  }
+
+  async function bukaFileJson() {
+    if (!window.showOpenFilePicker) return alert('Browser Anda tidak mendukung File System API. Gunakan Chrome/Edge.');
+    const [handle] = await window.showOpenFilePicker({
+      types: [{ description: 'JSON File', accept: { 'application/json': ['.json'] } }]
+    });
+    fileHandle = handle;
+    const file = await fileHandle.getFile();
+    const text = await file.text();
+    dataPasien = JSON.parse(text || '[]');
+    localStorage.setItem('igd_pasien_v12', JSON.stringify(dataPasien));
+    renderTable();
+    document.getElementById('storageStatus').innerText = '✅ Terhubung ke file: ' + file.name;
+    document.getElementById('storageStatus').style.color = '#15803d';
+  }
+
+  async function syncToFileJson() {
+    if (!fileHandle) return;
+    const writable = await fileHandle.createWritable();
+    await writable.write(JSON.stringify(dataPasien, null, 2));
+    await writable.close();
+  }
+
+  function backupJSON() {
+    const blob = new Blob([JSON.stringify(dataPasien, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'backup_register_igd.json';
+    a.click();
+  }
+
+  function exportCSV() {
+    const header = ['No', 'Waktu', 'Dokter', 'No_RM', 'NIK', 'Nama', 'JK', 'Umur', 'Alamat', 'Diagnosa'];
+    const rows = dataPasien.map((p, i) => [
+      i + 1, p.waktu, p.dokter, p.noRm, `'${p.nik}`, p.nama, p.jk, p.umur, p.alamat, p.diagnosa
+    ].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
+    const csv = [header.join(','), ...rows].join('
+');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'register_pasien_igd.csv';
+    a.click();
+  }
+</script>
+</body>
+</html>
