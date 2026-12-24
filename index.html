@@ -100,7 +100,12 @@
 
           <div class="form-group">
             <label>Nomor Rekam Medis (Otomatis) *</label>
-            <input type="text" id="noRm" class="rm-input" placeholder="Format: [HurufNama][AkhirThnLahir]-[ThnLahir]-[ThnIni]" required>
+            <input type="text" id="noRm" class="rm-input" placeholder="Contoh: M0 1990 2026" required>
+          </div>
+
+          <div class="form-group">
+            <label>Tahun Masuk (Otomatis) *</label>
+            <input type="number" id="tahunMasuk" class="rm-input" required oninput="buatNomorRmOtomatis()">
           </div>
         </div>
 
@@ -232,6 +237,13 @@
     }
   };
 
+  function isiTahunMasukOtomatis() {
+    const elTahun = document.getElementById('tahunMasuk');
+    if (elTahun && !elTahun.value) {
+      elTahun.value = new Date().getFullYear();
+    }
+  }
+
   const targetPeerId = new URLSearchParams(window.location.search).get('scan');
 
   if (targetPeerId) {
@@ -239,6 +251,7 @@
     document.getElementById('mobileScannerApp').style.display = 'block';
     mulaiModeHp(targetPeerId);
   } else {
+    isiTahunMasukOtomatis();
     perbaruiOpsiBulan();
     renderTabel();
     window.addEventListener('load', function() {
@@ -619,13 +632,18 @@
 
     const nama = document.getElementById('nama').value.trim().toUpperCase();
     const nik = document.getElementById('nik').value.trim();
-    const tahunSaatIni = new Date().getFullYear();
+    const elTahunMasuk = document.getElementById('tahunMasuk');
+    if (elTahunMasuk && !elTahunMasuk.value) {
+      elTahunMasuk.value = new Date().getFullYear();
+    }
+    const tahunMasuk = (elTahunMasuk && elTahunMasuk.value) ? elTahunMasuk.value.trim() : String(new Date().getFullYear());
+    const tahunMasukInt = parseInt(tahunMasuk) || new Date().getFullYear();
     let tahunLahir = '0000';
 
     if (nik.length >= 12) {
       const yy = parseInt(nik.substring(10, 12));
       if (!isNaN(yy)) {
-        tahunLahir = (yy <= (tahunSaatIni % 100) ? '20' : '19') + nik.substring(10, 12);
+        tahunLahir = (yy <= (tahunMasukInt % 100) ? '20' : '19') + nik.substring(10, 12);
       }
     }
 
@@ -655,7 +673,7 @@
     if (nama || nik) {
       const hurufPertama = nama.replace(/[^A-Z]/g, '').charAt(0) || 'P';
       const angkaTerakhirTahunLahir = tahunLahir.slice(-1);
-      document.getElementById('noRm').value = `${hurufPertama}${angkaTerakhirTahunLahir}-${tahunLahir}-${tahunSaatIni}`;
+      document.getElementById('noRm').value = hurufPertama + angkaTerakhirTahunLahir + ' ' + tahunLahir + ' ' + tahunMasuk;
     }
   }
 
@@ -682,6 +700,7 @@
     const pasienBaru = {
       waktu: editIdx >= 0 ? dataPasien[editIdx].waktu : waktuStr,
       kodeBulan: editIdx >= 0 ? dataPasien[editIdx].kodeBulan : kodeBulan,
+      tahunMasuk: document.getElementById('tahunMasuk').value.trim(),
       nik: document.getElementById('nik').value.trim(),
       noRm: document.getElementById('noRm').value.trim().toUpperCase(),
       dokter: document.getElementById('dokter').value,
@@ -698,6 +717,7 @@
     } else {
       dataPasien.unshift(pasienBaru);
       document.getElementById('formIgd').reset();
+      document.getElementById('tahunMasuk').value = new Date().getFullYear();
       document.getElementById('previewKtp').style.display = 'none';
       document.getElementById('scanStatus').innerText = "Klik tombol di atas untuk foto/scan KTP";
     }
@@ -710,6 +730,7 @@
   function editPasien(indexAsli) {
     const p = dataPasien[indexAsli];
     document.getElementById('editIndex').value = indexAsli;
+    document.getElementById('tahunMasuk').value = p.tahunMasuk || new Date().getFullYear();
     document.getElementById('nik').value = p.nik;
     document.getElementById('noRm').value = p.noRm;
     document.getElementById('dokter').value = p.dokter;
@@ -727,6 +748,7 @@
   function batalEdit() {
     document.getElementById('editIndex').value = "-1";
     document.getElementById('formIgd').reset();
+    document.getElementById('tahunMasuk').value = new Date().getFullYear();
     document.getElementById('btnSimpan').innerText = "💾 Simpan Register IGD";
     document.getElementById('btnBatal').style.display = "none";
     document.getElementById('previewKtp').style.display = 'none';
