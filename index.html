@@ -887,7 +887,8 @@
         const sx = Math.round(img.width * 0.22);
         const sy = Math.round(img.height * 0.14);
         const sw = Math.round(img.width * 0.56);
-        const sh = Math.round(img.height * 0.18);
+        const sh = Math.round(img.height * 0.09);
+
 
         async function cobaLevelKontras(level) {
           const canvas = document.createElement('canvas');
@@ -903,9 +904,10 @@
             d[i] = d[i + 1] = d[i + 2] = k;
           }
           ctx.putImageData(imgData, 0, 0);
-          const r = await ocrWorker.recognize(canvas.toDataURL('image/png'));
-          const m = r.data.text.replace(/\D/g, '').match(/\d{16}/);
+                    const raw = r.data.text.replace(/\D/g, '');
+          const m = raw.match(/(?:6207|2207|8207)\d{12}/) || raw.match(/207\d{12}/) || raw.match(/\d{16}/);
           let nik = m ? m[0] : '';
+          if (nik.startsWith('207')) nik = '6' + nik.slice(0, 15);
           if (nik.startsWith('2207') || nik.startsWith('8207')) nik = '6' + nik.slice(1);
           return nik;
         }
