@@ -574,10 +574,10 @@
 
       const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
       const d = imgData.data;
-      for (let i = 0; i < d.length; i += 4) {
+            for (let i = 0; i < d.length; i += 4) {
         const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-        const bw = gray < 135 ? 0 : 255;
-        d[i] = d[i + 1] = d[i + 2] = bw;
+        const kontras = Math.min(255, Math.max(0, (gray - 128) * 1.6 + 128));
+        d[i] = d[i + 1] = d[i + 2] = kontras;
       }
       ctx.putImageData(imgData, 0, 0);
       resolve(canvas.toDataURL('image/png'));
@@ -1148,13 +1148,13 @@
     reader.readAsText(file);
   }
 
-  function unduhExcelCsv() {
+    function unduhExcelCsv() {
     if (dataPasien.length === 0) return alert("Belum ada data untuk diunduh.");
-    let csv = "No,Waktu,Dokter,No RM,NIK,Nama Pasien,Jenis Kelamin,Umur,Alamat,Diagnosa\n";
+    let csv = "\uFEFFNo;Waktu;Dokter;No RM;NIK;Nama Pasien;Jenis Kelamin;Umur;Alamat;Diagnosa\n";
     dataPasien.forEach((p, idx) => {
       const baris = [
-        idx + 1, p.waktu, p.dokter, p.noRm, `'${p.nik}`, p.nama, p.kelamin, p.umur, p.alamat, p.diagnosa
-      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(",");
+        idx + 1, p.waktu, p.dokter, p.noRm, `="${p.nik}"`, p.nama, p.kelamin, p.umur, p.alamat, p.diagnosa
+      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(";");
       csv += baris + "\n";
     });
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
