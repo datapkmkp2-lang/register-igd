@@ -558,28 +558,33 @@
       }
     });
   }
-
   function buatGambarOcrCepat(dataUrl) {
-    return new Promise((resolve) => {
-      const img = new Image();
-      img.onload = function() {
-        const sw = Math.round(img.width * 0.78);
-        const sh = img.height;
-        const targetW = 1100;
-        const scale = targetW / sw;
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = function() {
+      const sw = Math.round(img.width * 0.76);
+      const sh = img.height;
+      const targetW = 1200;
+      const scale = targetW / sw;
+      const canvas = document.createElement('canvas');
+      canvas.width = targetW;
+      canvas.height = Math.round(sh * scale);
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, sw, sh, 0, 0, canvas.width, canvas.height);
 
-        const canvas = document.createElement('canvas');
-        canvas.width = targetW;
-        canvas.height = Math.round(sh * scale);
-        const ctx = canvas.getContext('2d');
-
-        ctx.filter = 'grayscale(100%) contrast(140%) brightness(105%)';
-        ctx.drawImage(img, 0, 0, sw, sh, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL('image/jpeg', 0.90));
-      };
-      img.src = dataUrl;
-    });
-  }
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const d = imgData.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        const bw = gray < 135 ? 0 : 255;
+        d[i] = d[i + 1] = d[i + 2] = bw;
+      }
+      ctx.putImageData(imgData, 0, 0);
+      resolve(canvas.toDataURL('image/png'));
+    };
+    img.src = dataUrl;
+  });
+}
 
   function putarCanvas90(dataUrl, derajat = 90) {
     return new Promise((resolve) => {
@@ -775,7 +780,7 @@
         else if (/LAKI/i.test(b)) kelaminTeks = 'Laki-laki';
       }
 
-      if (/(Alamat|Alarnat)/i.test(b)) {
+ if (/(Alamat|Alarnat|Alamal|Almat|4lamat|JL\.|JLN|DESA|KEL\.|RT\s*0)/i.test(b)) {
         modeAlamatAktif = true;
         let isi = bersihSetelahTitikDua(b, /.*(Alamat|Alarnat)/i);
         if (isi.length >= 2) alamatBaris.push(isi);
@@ -1060,14 +1065,15 @@
       return;
     }
 
+        const esc = (t) => String(t || '').replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
     tbody.innerHTML = dataTampil.map((p, i) => `
       <tr>
         <td>${mulai + i + 1}</td>
-        <td><small>${p.waktu}</small><br><strong>${p.dokter}</strong></td>
-        <td><strong>${p.noRm}</strong><br>${p.nama}<br><small>NIK: ${p.nik}</small></td>
-        <td>${p.kelamin}<br>${p.umur} Thn</td>
-        <td>${p.alamat}</td>
-        <td>${p.diagnosa}</td>
+        <td><small>${esc(p.waktu)}</small><br><strong>${esc(p.dokter)}</strong></td>
+        <td><strong>${esc(p.noRm)}</strong><br>${esc(p.nama)}<br><small>NIK: ${esc(p.nik)}</small></td>
+        <td>${esc(p.kelamin)}<br>${esc(p.umur)} Thn</td>
+        <td>${esc(p.alamat)}</td>
+        <td>${esc(p.diagnosa)}</td>
         <td>
           <button type="button" class="btn-orange btn-sm" onclick="editPasien(${p.indexAsli})">✏️</button>
           <button type="button" class="btn-red btn-sm" onclick="hapusPasien(${p.indexAsli})">🗑️</button>
@@ -1090,7 +1096,11 @@
       const status = document.getElementById('dbStatus');
       status.innerText = `✅ Terhubung ke file: ${fileHandle.name}`;
       status.classList.add('connected');
-    } catch (e) { console.log(e); }
+    } catch (e) {
+      if (e.name !== 'AbortError') {
+        alert("Browser memblokir akses langsung ke Drive D karena file dibuka biasa (file://). Jalankan lewat Live Server / localhost, atau gunakan tombol Backup JSON.");
+      }
+    }
   }
 
   async function bukaFileJson() {
