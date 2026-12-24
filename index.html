@@ -598,32 +598,11 @@
 
       const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
       const d = imgData.data;
-                        const hist = new Array(256).fill(0);
-      const grays = new Uint8Array(d.length / 4);
-      for (let i = 0, j = 0; i < d.length; i += 4, j++) {
-        const g = Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
-        grays[j] = g;
-        hist[g]++;
+                              for (let i = 0; i < d.length; i += 4) {
+        const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        const kontras = Math.min(255, Math.max(0, (gray - 128) * 1.55 + 128));
+        d[i] = d[i + 1] = d[i + 2] = kontras;
       }
-      let total = grays.length, sum = 0;
-      for (let t = 0; t < 256; t++) sum += t * hist[t];
-      let sumB = 0, wB = 0, maxVar = 0, threshold = 128;
-      for (let t = 0; t < 256; t++) {
-        wB += hist[t];
-        if (wB === 0) continue;
-        let wF = total - wB;
-        if (wF === 0) break;
-        sumB += t * hist[t];
-        let mB = sumB / wB, mF = (sum - sumB) / wF;
-        let varBetween = wB * wF * (mB - mF) * (mB - mF);
-        if (varBetween > maxVar) { maxVar = varBetween; threshold = t; }
-      }
-      const batas = Math.max(70, Math.min(185, threshold - 8));
-      for (let i = 0, j = 0; i < d.length; i += 4, j++) {
-        const biner = grays[j] < batas ? 0 : 255;
-        d[i] = d[i + 1] = d[i + 2] = biner;
-      }
-
 
       ctx.putImageData(imgData, 0, 0);
       resolve(canvas.toDataURL('image/png'));
