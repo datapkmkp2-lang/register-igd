@@ -218,6 +218,7 @@
   let peerReadyId = null;
   let ocrWorker = null;
   let halamanAktif = 1;
+  let chunkBuffer = {};
   const barisPerHalaman = 20;
   const namaBulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 
@@ -305,7 +306,23 @@
       statusTxt.innerText = "📱 HP Petugas terhubung! Menunggu foto KTP...";
 
       conn.on('data', function(data) {
-        if (data && data.image) {
+        if (!data) return;
+        if (data.type === 'chunk') {
+          if (!chunkBuffer[data.id]) {
+            chunkBuffer[data.id] = new Array(data.total);
+          }
+          chunkBuffer[data.id][data.index] = data.part;
+          const diterima = chunkBuffer[data.id].filter(Boolean).length;
+          statusTxt.innerText = "📥 Menerima foto (" + Math.round((diterima / data.total) * 100) + "%)...";
+          if (diterima === data.total) {
+            const fullImage = chunkBuffer[data.id].join('');
+            delete chunkBuffer[data.id];
+            const prev = document.getElementById('previewKtp');
+            prev.src = fullImage;
+            prev.style.display = 'block';
+            bacaKtpOtomatis(fullImage, 'qrStatusText');
+          }
+        } else if (data.image) {
           const prev = document.getElementById('previewKtp');
           prev.src = data.image;
           prev.style.display = 'block';
@@ -376,10 +393,25 @@
       return;
     }
 
-    statusEl.innerText = "⚡ Mengompresi & mengirim foto cepat...";
+    statusEl.innerText = "⚡ Mengecilkan & mengirim foto cepat...";
     try {
-      const compressedImage = await optimasiGambarKtp(file, 800, 0.7);
-      window.activeConn.send({ image: compressedImage });
+      const compressedImage = await optimasiGambarKtp(file, 650, 0.65);
+      const chunkSize = 12000;
+      const totalChunks = Math.ceil(compressedImage.length / chunkSize);
+      const transferId = Date.now().toString(36);
+
+      for (let i = 0; i < totalChunks; i++) {
+        const part = compressedImage.slice(i * chunkSize, (i + 1) * chunkSize);
+        window.activeConn.send({
+          type: 'chunk',
+          id: transferId,
+          index: i,
+          total: totalChunks,
+          part: part
+        });
+        await new Promise(r => setTimeout(r, 15));
+      }
+
       statusEl.innerText = "✅ Foto KTP terkirim ke layar komputer IGD!";
       event.target.value = "";
     } catch (err) {
@@ -397,7 +429,7 @@
     }
   }
 
-  function optimasiGambarKtp(fileOrDataUrl, maxWidth = 800, quality = 0.72) {
+  function optimasiGambarKtp(fileOrDataUrl, maxWidth = 650, quality = 0.68) {
     return new Promise((resolve, reject) => {
       const img = new Image();
       img.onload = function() {
@@ -434,7 +466,7 @@
 
     statusEl.innerText = "⚡ Membaca NIK, Nama & Alamat KTP...";
     try {
-      const gambarTajam = await optimasiGambarKtp(imageSrc, 800, 0.75);
+      const gambarTajam = await optimasiGambarKtp(imageSrc, 650, 0.72);
       let hasilText = "";
 
       if (ocrWorker) {
