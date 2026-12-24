@@ -54,6 +54,9 @@
     .pagination { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; flex-wrap: wrap; gap: 10px; }
     .stats { font-size: 12px; color: #555; margin-bottom: 10px; }
     .rm-input { background: #f1f8e9; font-weight: bold; color: #1b5e20; }
+    .guide-box { background: #fff8e1; border: 1px solid #ffe082; border-radius: 8px; padding: 10px; margin-bottom: 12px; font-size: 13px; color: #5d4037; text-align: left; }
+    .crop-wrap { position: relative; display: inline-block; max-width: 100%; margin-top: 10px; }
+    .ocr-debug { display: none; font-size: 11px; text-align: left; background: #263238; color: #eceff1; padding: 8px; border-radius: 6px; margin-top: 8px; max-height: 110px; overflow-y: auto; white-space: pre-wrap; font-family: monospace; }
   </style>
 </head>
 <body>
@@ -90,10 +93,13 @@
               <button type="button" class="btn-gray" style="margin-top:8px; padding:4px 12px;" onclick="tutupQr()">Tutup QR</button>
             </div>
 
-            <img id="previewKtp" src="" style="display:none; max-width:100%; max-height:190px; margin:10px auto 0; border-radius:6px; border:1px solid #ccc;">
-            <div id="rotateToolbar" style="display:none; margin-top:8px; justify-content:center; gap:6px;">
-              <button type="button" class="btn-dark btn-sm" onclick="putarFotoManual()">🔄 Putar 90° & Scan Ulang</button>
+            <img id="previewKtp" src="" style="display:none; max-width:100%; max-height:220px; margin:10px auto 0; border-radius:6px; border:1px solid #ccc;">
+            <div id="rotateToolbar" style="display:none; margin-top:8px; justify-content:center; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn-dark btn-sm" onclick="putarFotoManual()">🔄 Putar 90°</button>
+              <button type="button" class="btn-blue btn-sm" onclick="scanUlangDariPreview()">🔍 Scan Ulang</button>
+              <button type="button" class="btn-gray btn-sm" onclick="toggleDebugOcr()">📄 Hasil Teks Mentah</button>
             </div>
+            <div id="ocrRawBox" class="ocr-debug"></div>
           </div>
 
           <div class="form-group">
@@ -208,6 +214,11 @@
 <div class="card" id="mobileScannerApp" style="display:none; max-width:480px; margin:20px auto; text-align:center;">
   <h2 style="color:#c62828;">📷 Kirim Foto KTP ke Komputer IGD</h2>
   <p style="font-size:14px; padding:10px; background:#f5f5f5; border-radius:6px;" id="hpConnStatus">⏳ Menyambungkan ke PC...</p>
+  <div class="guide-box">
+    <b>💡 Tips Agar 100% Akurat:</b><br>
+    1. Dekatkan kamera hingga kartu KTP memenuhi layar.<br>
+    2. Pastikan tulisan NIK & Nama fokus dan tidak silau lampu.
+  </div>
   <button type="button" class="btn-red btn-full" style="margin-bottom:10px;" onclick="document.getElementById('hpKameraInput').click()">📸 Ambil Foto KTP</button>
   <input type="file" id="hpKameraInput" accept="image/*" capture="environment" style="display:none;" onchange="kirimFotoKePc(event)">
   <button type="button" class="btn-gray btn-full" onclick="location.reload()">🔄 Muat Ulang Koneksi</button>
@@ -249,6 +260,11 @@
       siapkanPeerPc();
       siapkanWorkerOcr();
     });
+  }
+
+  function toggleDebugOcr() {
+    const box = document.getElementById('ocrRawBox');
+    box.style.display = box.style.display === 'block' ? 'none' : 'block';
   }
 
   function renderGambarQr(urlTarget) {
@@ -370,7 +386,7 @@
     hpPeer.on('open', function() {
       const conn = hpPeer.connect(pcId, { reliable: true, serialization: 'json' });
       conn.on('open', function() {
-        statusEl.innerHTML = "✅ <b>Terhubung ke Komputer IGD!</b><br>Posisikan KTP mendatar (landscape) & jelas";
+        statusEl.innerHTML = "✅ <b>Terhubung ke Komputer IGD!</b><br>Siap memotret KTP pasien";
         statusEl.style.background = "#e8f5e9";
         statusEl.style.color = "#1b5e20";
         window.activeConn = conn;
@@ -402,9 +418,9 @@
       return;
     }
 
-    statusEl.innerText = "⚡ Menajamkan & mengirim foto KTP...";
+    statusEl.innerText = "⚡ Memproses & mengirim foto HD...";
     try {
-      const compressedImage = await siapkanGambarKtp(file, 950, 0.82);
+      const compressedImage = await siapkanGambarKtp(file, 1400, 0.88);
       const chunkSize = 10000;
       const totalChunks = Math.ceil(compressedImage.length / chunkSize);
       const transferId = Date.now().toString(36);
@@ -442,7 +458,7 @@
     }
   }
 
-  function siapkanGambarKtp(fileOrDataUrl, maxWidth = 950, quality = 0.82) {
+  function siapkanGambarKtp(fileOrDataUrl, maxWidth = 1400, quality = 0.88) {
     return new Promise((resolve, reject) => {
       const img = new Image();
       img.onload = function() {
@@ -451,7 +467,6 @@
         canvas.width = Math.round(img.width * scale);
         canvas.height = Math.round(img.height * scale);
         const ctx = canvas.getContext('2d');
-        ctx.filter = 'grayscale(100%) contrast(155%) brightness(108%)';
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         resolve(canvas.toDataURL('image/jpeg', quality));
       };
@@ -465,6 +480,50 @@
         reader.onerror = reject;
         reader.readAsDataURL(fileOrDataUrl);
       }
+    });
+  }
+
+  function buatGambarOcrTajam(dataUrl, potongKiri = true) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        const sx = 0;
+        const sy = 0;
+        const sw = potongKiri ? Math.round(img.width * 0.74) : img.width;
+        const sh = img.height;
+
+        const targetW = Math.max(1200, sw);
+        const scale = targetW / sw;
+        canvas.width = Math.round(sw * scale);
+        canvas.height = Math.round(sh * scale);
+
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+
+        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const d = imgData.data;
+        let sum = 0;
+        const gray = new Uint8Array(canvas.width * canvas.height);
+
+        for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+          const g = Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+          gray[p] = g;
+          sum += g;
+        }
+        const mean = sum / gray.length;
+        const threshold = Math.max(85, Math.min(165, mean * 0.88));
+
+        for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+          const v = gray[p] < threshold ? 0 : 255;
+          d[i] = v;
+          d[i + 1] = v;
+          d[i + 2] = v;
+        }
+        ctx.putImageData(imgData, 0, 0);
+        resolve(canvas.toDataURL('image/png'));
+      };
+      img.src = dataUrl;
     });
   }
 
@@ -484,7 +543,7 @@
         ctx.translate(canvas.width / 2, canvas.height / 2);
         ctx.rotate(derajat * Math.PI / 180);
         ctx.drawImage(img, -img.width / 2, -img.height / 2);
-        resolve(canvas.toDataURL('image/jpeg', 0.85));
+        resolve(canvas.toDataURL('image/jpeg', 0.90));
       };
       img.src = dataUrl;
     });
@@ -505,6 +564,11 @@
     lastRawImage = rotated;
     document.getElementById('previewKtp').src = rotated;
     bacaKtpOtomatis(rotated, 'scanStatus', false);
+  }
+
+  function scanUlangDariPreview() {
+    if (!lastRawImage) return;
+    bacaKtpOtomatis(lastRawImage, 'scanStatus', false);
   }
 
   function perbaikiAngkaNik(teks) {
@@ -531,6 +595,13 @@
     if (tgl < 1 || tgl > 31) return false;
     if (bln < 1 || bln > 12) return false;
     return true;
+  }
+
+  function bersihNilaiSetelahTitikDua(baris, regexLabel) {
+    if (baris.includes(':')) {
+      return baris.split(':').slice(1).join(':').trim();
+    }
+    return baris.replace(regexLabel, '').replace(/^\s*[:;=.\-]+\s*/, '').trim();
   }
 
   function ekstrakDataDariTeks(hasilText) {
@@ -573,21 +644,50 @@
 
     let namaDitemukan = "";
     let alamatDitemukan = "";
+    let kelaminTeks = "";
 
     for (let i = 0; i < barisTeks.length; i++) {
-      if (!namaDitemukan && /Nama/i.test(barisTeks[i])) {
-        let kandidat = barisTeks[i].replace(/.*Nama\s*[:;.-]?\s*/i, '').trim();
-        if (kandidat.length < 3 && barisTeks[i + 1]) kandidat = barisTeks[i + 1].trim();
-        namaDitemukan = kandidat.replace(/[^a-zA-Z\s'.]/g, '').trim().toUpperCase();
+      const b = barisTeks[i];
+
+      if (!namaDitemukan && /(Nama|Narna|Narpa)/i.test(b)) {
+        let kandidat = bersihNilaiSetelahTitikDua(b, /.*(Nama|Narna|Narpa)/i);
+        if (kandidat.length < 3 && barisTeks[i + 1] && !/(Tempat|Tgl|Lahir|Jenis|Alamat)/i.test(barisTeks[i + 1])) {
+          kandidat = barisTeks[i + 1];
+        }
+        kandidat = kandidat.replace(/[^a-zA-Z\s'.-]/g, ' ').replace(/\s+/g, ' ').trim().toUpperCase();
+        if (kandidat.length >= 2) namaDitemukan = kandidat;
       }
-      if (!alamatDitemukan && /Alamat/i.test(barisTeks[i])) {
-        let kandidatAlamat = barisTeks[i].replace(/.*Alamat\s*[:;.-]?\s*/i, '').trim();
-        if (kandidatAlamat.length < 3 && barisTeks[i + 1]) kandidatAlamat = barisTeks[i + 1].trim();
-        alamatDitemukan = kandidatAlamat.replace(/[^a-zA-Z0-9\s.,/-]/g, '').trim().toUpperCase();
+
+      if (!kelaminTeks && /(Jenis|Kelamin|LAKI|PEREMPUAN)/i.test(b)) {
+        if (/PEREMPUAN/i.test(b)) kelaminTeks = 'Perempuan';
+        else if (/LAKI/i.test(b)) kelaminTeks = 'Laki-laki';
+      }
+
+      if (!alamatDitemukan && /(Alamat|Alarnat)/i.test(b)) {
+        let kandidatAlamat = bersihNilaiSetelahTitikDua(b, /.*(Alamat|Alarnat)/i);
+        if (kandidatAlamat.length < 3 && barisTeks[i + 1] && !/(RT|RW|Kel|Desa|Kec|Agama)/i.test(barisTeks[i + 1])) {
+          kandidatAlamat = barisTeks[i + 1];
+        }
+        let gabungAlamat = [];
+        if (kandidatAlamat) gabungAlamat.push(kandidatAlamat);
+
+        for (let j = i + 1; j <= Math.min(i + 4, barisTeks.length - 1); j++) {
+          const nextLine = barisTeks[j];
+          if (/(Agama|Status|Pekerjaan|Kewarganegaraan|Berlaku)/i.test(nextLine)) break;
+          if (/^(RT|RW|RTRW|Kel|Desa|Kec)/i.test(nextLine)) {
+            const isiBaris = nextLine.includes(':') ? nextLine.split(':').slice(1).join(':').trim() : nextLine;
+            if (isiBaris) gabungAlamat.push(isiBaris);
+          }
+        }
+        alamatDitemukan = gabungAlamat.join(', ')
+          .replace(/[^a-zA-Z0-9\s.,/-]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .toUpperCase();
       }
     }
 
-    return { nikDitemukan, namaDitemukan, alamatDitemukan };
+    return { nikDitemukan, namaDitemukan, alamatDitemukan, kelaminTeks };
   }
 
   async function jalankanOcr(src) {
@@ -607,42 +707,58 @@
       return;
     }
 
-    statusEl.innerText = "⚡ Membaca NIK, Nama & Alamat KTP...";
+    statusEl.innerText = "⚡ Mempertajam huruf KTP & membaca data...";
     try {
-      let teks = await jalankanOcr(imageSrc);
+      let imgBiner = await buatGambarOcrTajam(imageSrc, true);
+      let teks = await jalankanOcr(imgBiner);
       let hasil = ekstrakDataDariTeks(teks);
+
+      if ((!hasil.nikDitemukan || !hasil.namaDitemukan || !hasil.alamatDitemukan)) {
+        const teksAsli = await jalankanOcr(imageSrc);
+        const hasilAsli = ekstrakDataDariTeks(teksAsli);
+        if (!hasil.nikDitemukan && hasilAsli.nikDitemukan) hasil.nikDitemukan = hasilAsli.nikDitemukan;
+        if (!hasil.namaDitemukan && hasilAsli.namaDitemukan) hasil.namaDitemukan = hasilAsli.namaDitemukan;
+        if (!hasil.alamatDitemukan && hasilAsli.alamatDitemukan) hasil.alamatDitemukan = hasilAsli.alamatDitemukan;
+        if (!hasil.kelaminTeks && hasilAsli.kelaminTeks) hasil.kelaminTeks = hasilAsli.kelaminTeks;
+        teks = teks + "\n---\n" + teksAsli;
+      }
 
       if (autoCobaRotasi && !hasil.nikDitemukan && !hasil.namaDitemukan) {
         statusEl.innerText = "🔄 Mencoba putar posisi KTP otomatis...";
         const rot90 = await putarCanvas90(imageSrc, 90);
-        const teks90 = await jalankanOcr(rot90);
+        const biner90 = await buatGambarOcrTajam(rot90, true);
+        const teks90 = await jalankanOcr(biner90);
         const hasil90 = ekstrakDataDariTeks(teks90);
         if (hasil90.nikDitemukan || hasil90.namaDitemukan) {
           hasil = hasil90;
+          teks = teks90;
           lastRawImage = rot90;
           document.getElementById('previewKtp').src = rot90;
         } else {
           const rot270 = await putarCanvas90(imageSrc, 270);
-          const teks270 = await jalankanOcr(rot270);
+          const biner270 = await buatGambarOcrTajam(rot270, true);
+          const teks270 = await jalankanOcr(biner270);
           const hasil270 = ekstrakDataDariTeks(teks270);
           if (hasil270.nikDitemukan || hasil270.namaDitemukan) {
             hasil = hasil270;
+            teks = teks270;
             lastRawImage = rot270;
             document.getElementById('previewKtp').src = rot270;
           }
         }
       }
 
+      document.getElementById('ocrRawBox').innerText = teks.trim() || "(Tidak ada teks terbaca)";
+
       if (hasil.nikDitemukan) document.getElementById('nik').value = hasil.nikDitemukan;
       if (hasil.namaDitemukan) document.getElementById('nama').value = hasil.namaDitemukan;
-      if (hasil.alamatDitemukan && !document.getElementById('alamat').value) {
-        document.getElementById('alamat').value = hasil.alamatDitemukan;
-      }
+      if (hasil.kelaminTeks) document.getElementById('kelamin').value = hasil.kelaminTeks;
+      if (hasil.alamatDitemukan) document.getElementById('alamat').value = hasil.alamatDitemukan;
 
       buatNomorRmOtomatis();
 
       if (hasil.nikDitemukan || hasil.namaDitemukan) {
-        statusEl.innerText = "✅ KTP terbaca! Silakan cek kembali angka NIK & hasil isian.";
+        statusEl.innerText = "✅ KTP terbaca! Silakan cek kembali hasil isian.";
       } else {
         statusEl.innerText = "⚠️ Foto belum terbaca jelas. Klik 'Putar 90°' atau ketik manual.";
       }
@@ -655,7 +771,7 @@
   function tampilPreviewKtp(event) {
     const file = event.target.files[0];
     if (!file) return;
-    siapkanGambarKtp(file, 950, 0.82).then(gambarTajam => {
+    siapkanGambarKtp(file, 1400, 0.88).then(gambarTajam => {
       tampilkanDanBacaGambar(gambarTajam);
     });
   }
@@ -746,6 +862,7 @@
       document.getElementById('formIgd').reset();
       document.getElementById('previewKtp').style.display = 'none';
       document.getElementById('rotateToolbar').style.display = 'none';
+      document.getElementById('ocrRawBox').style.display = 'none';
       document.getElementById('scanStatus').innerText = "Klik tombol di atas untuk foto/scan KTP";
     }
 
@@ -778,6 +895,7 @@
     document.getElementById('btnBatal').style.display = "none";
     document.getElementById('previewKtp').style.display = 'none';
     document.getElementById('rotateToolbar').style.display = 'none';
+    document.getElementById('ocrRawBox').style.display = 'none';
   }
 
   async function hapusPasien(indexAsli) {
