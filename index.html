@@ -144,10 +144,16 @@
             </div>
           </div>
 
-          <div class="form-group">
+                 <div class="form-group">
             <label>Alamat *</label>
-            <textarea id="alamat" rows="2" placeholder="Alamat lengkap sesuai KTP" required></textarea>
+            <select id="alamat" required>
+              <option value="SUKOREJO">SUKOREJO</option>
+              <option value="BANGUN HARJA">BANGUN HARJA</option>
+              <option value="RANTAU PULUT">RANTAU PULUT</option>
+              <option value="LAINNYA">LAINNYA</option>
+            </select>
           </div>
+
 
           <div class="form-group">
             <label>Diagnosa IGD *</label>
@@ -834,6 +840,40 @@
       return ret.data.text;
     }
   }
+  async function bacaNikKhususAngka(dataUrl) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = async function() {
+        const sx = Math.round(img.width * 0.22);
+        const sy = Math.round(img.height * 0.14);
+        const sw = Math.round(img.width * 0.56);
+        const sh = Math.round(img.height * 0.18);
+        const canvas = document.createElement('canvas');
+        canvas.width = 1400;
+        canvas.height = Math.round(sh * (1400 / sw));
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const d = imgData.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          const k = Math.min(255, Math.max(0, (g - 128) * 1.8 + 128));
+          d[i] = d[i + 1] = d[i + 2] = k;
+        }
+        ctx.putImageData(imgData, 0, 0);
+        try {
+          if (ocrWorker) {
+            await ocrWorker.setParameters({ tessedit_char_whitelist: '0123456789' });
+            const r = await ocrWorker.recognize(canvas.toDataURL('image/png'));
+            await ocrWorker.setParameters({ tessedit_char_whitelist: '' });
+            const m = r.data.text.replace(/\D/g, '').match(/\d{16}/);
+            resolve(m ? m[0] : '');
+          } else { resolve(''); }
+        } catch (e) { resolve(''); }
+      };
+      img.src = dataUrl;
+    });
+  }
 
   async function bacaKtpOtomatis(imageSrc, statusElementId, autoCobaRotasi = true) {
     const statusEl = document.getElementById(statusElementId);
@@ -847,7 +887,10 @@
       const imgTajam = await buatGambarOcrCepat(imageSrc);
       let teks = await jalankanOcr(imgTajam);
       let hasil = ekstrakDataDariTeks(teks);
-
+      const nikKhusus = await bacaNikKhususAngka(imageSrc);
+      if (nikKhusus && validasiNikKtp(nikKhusus)) {
+        hasil.nikDitemukan = nikKhusus;
+      }
       if (autoCobaRotasi && !hasil.nikDitemukan && !hasil.namaDitemukan) {
         statusEl.innerText = "🔄 Meluruskan posisi foto KTP...";
         const rot90 = await putarCanvas90(imageSrc, 90);
@@ -867,8 +910,6 @@
       if (hasil.nikDitemukan) document.getElementById('nik').value = hasil.nikDitemukan;
       if (hasil.namaDitemukan) document.getElementById('nama').value = hasil.namaDitemukan;
       if (hasil.kelaminTeks) document.getElementById('kelamin').value = hasil.kelaminTeks;
-      if (hasil.alamatDitemukan) document.getElementById('alamat').value = hasil.alamatDitemukan;
-
       buatNomorRmOtomatis();
 
       if (hasil.nikDitemukan || hasil.namaDitemukan) {
