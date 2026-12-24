@@ -797,14 +797,17 @@
     for (let i = 0; i < barisTeks.length; i++) {
       const b = barisTeks[i];
 
-      if (!namaDitemukan && /(Nama|Narna|Narpa)/i.test(b)) {
-        let kandidat = bersihSetelahTitikDua(b, /.*(Nama|Narna|Narpa)/i);
+         if (!namaDitemukan && /(Nama|Narna|Narpa|Nara|Nana|Hama)/i.test(b)) {
+        let kandidat = bersihSetelahTitikDua(b, /.*(Nama|Narna|Narpa|Nara|Nana|Hama)/i);
         if (kandidat.length < 3 && barisTeks[i + 1] && !/(Tempat|Tgl|Lahir|Jenis|Alamat)/i.test(barisTeks[i + 1])) {
           kandidat = barisTeks[i + 1];
         }
         kandidat = koreksiEjaanOcr(kandidat, 'nama');
-        if (kandidat.length >= 2) namaDitemukan = kandidat;
+        if (kandidat.length >= 2 && !/(TEMPAT|TGL|LAHIR|JENIS|KELAMIN)/i.test(kandidat)) {
+          namaDitemukan = kandidat;
+        }
       }
+
 
       if (!kelaminTeks && /(Jenis|Kelamin|LAKI|PEREMPUAN)/i.test(b)) {
         if (/PEREMPUAN/i.test(b)) kelaminTeks = 'Perempuan';
@@ -1096,16 +1099,18 @@
       let kodeWilayah = nikAtas.length >= 6 ? nikAtas.slice(0, 6) : '';
       const isProvinsiSah = kodeWilayah.length === 6 && kodeProvinsiValid.has(kodeWilayah.slice(0, 2));
 
-      if (desaTerdeteksi) {
-        if (!/^6207(0[1-9]|10)$/.test(kodeWilayah)) {
-          kodeWilayah = petaKecamatanSeruyan[desaTerdeteksi];
-        }
+      const mWilayahAsli = nikAtas.match(/6207(0[1-9]|10)/);
+      if (mWilayahAsli) {
+        kodeWilayah = mWilayahAsli[0];
+      } else if (desaTerdeteksi) {
+        kodeWilayah = petaKecamatanSeruyan[desaTerdeteksi];
       } else if (/^6207[0689]/.test(kodeWilayah) || !isProvinsiSah) {
         const kecCode = (kodeWilayah.length >= 6 && /^(0[1-9]|10)$/.test(kodeWilayah.slice(4, 6)))
           ? kodeWilayah.slice(4, 6)
           : '02';
         kodeWilayah = '6207' + kecCode;
       }
+
 
             let kodeTglBawah = '';
       if (hasil.tglLahirTeks) {
