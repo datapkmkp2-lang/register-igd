@@ -598,18 +598,32 @@
 
       const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
       const d = imgData.data;
-                  let totalCahaya = 0;
-      for (let i = 0; i < d.length; i += 16) {
-        totalCahaya += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+                        const hist = new Array(256).fill(0);
+      const grays = new Uint8Array(d.length / 4);
+      for (let i = 0, j = 0; i < d.length; i += 4, j++) {
+        const g = Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+        grays[j] = g;
+        hist[g]++;
       }
-      const rataCahaya = totalCahaya / (d.length / 16);
-      const angkatGelap = rataCahaya < 115 ? (125 - rataCahaya) * 0.7 : 0;
+      let total = grays.length, sum = 0;
+      for (let t = 0; t < 256; t++) sum += t * hist[t];
+      let sumB = 0, wB = 0, maxVar = 0, threshold = 128;
+      for (let t = 0; t < 256; t++) {
+        wB += hist[t];
+        if (wB === 0) continue;
+        let wF = total - wB;
+        if (wF === 0) break;
+        sumB += t * hist[t];
+        let mB = sumB / wB, mF = (sum - sumB) / wF;
+        let varBetween = wB * wF * (mB - mF) * (mB - mF);
+        if (varBetween > maxVar) { maxVar = varBetween; threshold = t; }
+      }
+      const batas = Math.max(70, Math.min(185, threshold - 8));
+      for (let i = 0, j = 0; i < d.length; i += 4, j++) {
+        const biner = grays[j] < batas ? 0 : 255;
+        d[i] = d[i + 1] = d[i + 2] = biner;
+      }
 
-      for (let i = 0; i < d.length; i += 4) {
-        const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2] + angkatGelap;
-        const kontras = Math.min(255, Math.max(0, (gray - 128) * 1.55 + 128));
-        d[i] = d[i + 1] = d[i + 2] = kontras;
-      }
 
       ctx.putImageData(imgData, 0, 0);
       resolve(canvas.toDataURL('image/png'));
@@ -946,6 +960,34 @@
       img.src = dataUrl;
     });
   }
+    const GEMINI_API_KEY = "";
+
+  async function bacaKtpDenganAI(dataUrl) {
+    if (!GEMINI_API_KEY || GEMINI_API_KEY === "TEMPEL_API_KEY_DISINI") return null;
+    try {
+      const base64Data = dataUrl.split(',')[1];
+      const hostApi = "https://generativelanguage." + "googleapis.com";
+      const pathApi = "/v1beta/models/gemini-2.5-flash:generateContent?key=";
+      const urlApi = hostApi + pathApi + GEMINI_API_KEY;
+      const resp = await fetch(urlApi, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              { text: "Baca KTP Indonesia ini. Balas HANYA dengan JSON murni tanpa markdown: {\"nik\":\"16 digit angka\",\"nama\":\"NAMA LENGKAP KAPITAL\",\"kelamin\":\"Laki-laki atau Perempuan\",\"desa\":\"NAMA DESA/KELURAHAN KAPITAL\"}" },
+              { inline_data: { mime_type: "image/jpeg", data: base64Data } }
+            ]
+          }]
+        })
+      });
+      const json = await resp.json();
+      const teksAi = json.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      const bersih = teksAi.replace(/```json|```/g, '').trim();
+      return JSON.parse(bersih);
+    } catch (e) { return null; }
+  }
+
 
   async function bacaKtpOtomatis(imageSrc, statusElementId, autoCobaRotasi = true) {
     const statusEl = document.getElementById(statusElementId);
@@ -956,6 +998,28 @@
 
     statusEl.innerText = "⚡ Membaca NIK, Umur & Alamat KTP...";
     try {
+          const dataAi = await bacaKtpDenganAI(imageSrc);
+      if (dataAi && dataAi.nik && /^\d{16}$/.test(dataAi.nik)) {
+        document.getElementById('nik').value = dataAi.nik;
+        if (dataAi.nama) document.getElementById('nama').value = dataAi.nama.toUpperCase();
+        if (dataAi.kelamin) document.getElementById('kelamin').value = dataAi.kelamin;
+        hitungUmurDariNik(dataAi.nik);
+        buatNomorRmOtomatis();
+        const desaAi = (dataAi.desa || '').toUpperCase().trim();
+        const selEl = document.getElementById('alamat');
+        if ([...selEl.options].some(o => o.value === desaAi)) {
+          selEl.value = desaAi;
+          aturKotakAlamat();
+        } else if (desaAi) {
+          selEl.value = 'LAINNYA';
+          aturKotakAlamat();
+          document.getElementById('alamatManual').value = desaAi;
+        }
+        statusEl.innerText = "✨ KTP berhasil dibaca cerdas oleh AI! Cek kembali sebelum simpan.";
+        statusEl.style.color = "#15803d";
+        return;
+      }
+
       const imgTajam = await buatGambarOcrCepat(imageSrc);
       let teks = await jalankanOcr(imgTajam);
       let hasil = ekstrakDataDariTeks(teks);
