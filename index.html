@@ -909,6 +909,7 @@
             d[i] = d[i + 1] = d[i + 2] = k;
           }
           ctx.putImageData(imgData, 0, 0);
+                    const r = await ocrWorker.recognize(canvas.toDataURL('image/png'));
                     const raw = r.data.text.replace(/\D/g, '');
           const m = raw.match(/(?:6207|2207|8207)\d{12}/) || raw.match(/207\d{12}/) || raw.match(/\d{16}/);
           let nik = m ? m[0] : '';
