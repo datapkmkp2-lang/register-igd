@@ -55,8 +55,11 @@
     .stats { font-size: 12px; color: #555; margin-bottom: 10px; }
     .rm-input { background: #f1f8e9; font-weight: bold; color: #1b5e20; }
     .guide-box { background: #fff8e1; border: 1px solid #ffe082; border-radius: 8px; padding: 10px; margin-bottom: 12px; font-size: 13px; color: #5d4037; text-align: left; }
-    .crop-wrap { position: relative; display: inline-block; max-width: 100%; margin-top: 10px; }
     .ocr-debug { display: none; font-size: 11px; text-align: left; background: #263238; color: #eceff1; padding: 8px; border-radius: 6px; margin-top: 8px; max-height: 110px; overflow-y: auto; white-space: pre-wrap; font-family: monospace; }
+    .cam-wrap { position: relative; width: 100%; background: #000; border-radius: 8px; overflow: hidden; margin-bottom: 10px; display: none; }
+    #hpVideo { width: 100%; display: block; }
+    .ktp-frame { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 88%; aspect-ratio: 1.585 / 1; border: 3px solid #00e676; border-radius: 10px; box-shadow: 0 0 0 9999px rgba(0,0,0,0.55); pointer-events: none; }
+    .ktp-frame-label { position: absolute; bottom: -26px; left: 0; right: 0; text-align: center; color: #00e676; font-size: 12px; font-weight: bold; text-shadow: 0 1px 2px #000; }
   </style>
 </head>
 <body>
@@ -212,15 +215,22 @@
 </div>
 
 <div class="card" id="mobileScannerApp" style="display:none; max-width:480px; margin:20px auto; text-align:center;">
-  <h2 style="color:#c62828;">📷 Kirim Foto KTP ke Komputer IGD</h2>
+  <h2 style="color:#c62828;">📷 Scanner KTP Cepat ke PC IGD</h2>
   <p style="font-size:14px; padding:10px; background:#f5f5f5; border-radius:6px;" id="hpConnStatus">⏳ Menyambungkan ke PC...</p>
-  <div class="guide-box">
-    <b>💡 Tips Agar 100% Akurat:</b><br>
-    1. Dekatkan kamera hingga kartu KTP memenuhi layar.<br>
-    2. Pastikan tulisan NIK & Nama fokus dan tidak silau lampu.
+
+  <div class="cam-wrap" id="camContainer">
+    <video id="hpVideo" autoplay playsinline></video>
+    <div class="ktp-frame">
+      <div class="ktp-frame-label">Paskan kartu KTP di dalam kotak hijau</div>
+    </div>
   </div>
-  <button type="button" class="btn-red btn-full" style="margin-bottom:10px;" onclick="document.getElementById('hpKameraInput').click()">📸 Ambil Foto KTP</button>
+
+  <button type="button" class="btn-green btn-full" id="btnBukaKameraLive" style="margin-bottom:8px;" onclick="mulaiKameraLive()">🎥 Buka Kamera Kotak KTP (Akurat)</button>
+  <button type="button" class="btn-red btn-full" id="btnJepretLive" style="display:none; margin-bottom:8px; padding:14px; font-size:16px;" onclick="jepretDariKameraLive()">📸 JEPRET & KIRIM SEKARANG</button>
+
+  <button type="button" class="btn-dark btn-full" style="margin-bottom:8px;" onclick="document.getElementById('hpKameraInput').click()">📁 Pilih dari Galeri / Kamera HP</button>
   <input type="file" id="hpKameraInput" accept="image/*" capture="environment" style="display:none;" onchange="kirimFotoKePc(event)">
+
   <button type="button" class="btn-gray btn-full" onclick="location.reload()">🔄 Muat Ulang Koneksi</button>
   <div id="hpSendStatus" style="margin-top:12px; font-weight:bold; font-size:13px; color:#1b5e20;"></div>
 </div>
@@ -234,6 +244,7 @@
   let halamanAktif = 1;
   let chunkBuffer = {};
   let lastRawImage = null;
+  let liveStream = null;
   const barisPerHalaman = 20;
   const namaBulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 
@@ -386,7 +397,7 @@
     hpPeer.on('open', function() {
       const conn = hpPeer.connect(pcId, { reliable: true, serialization: 'json' });
       conn.on('open', function() {
-        statusEl.innerHTML = "✅ <b>Terhubung ke Komputer IGD!</b><br>Siap memotret KTP pasien";
+        statusEl.innerHTML = "✅ <b>Terhubung ke Komputer IGD!</b><br>Gunakan Kamera Kotak Hijau agar 100% pas & cepat";
         statusEl.style.background = "#e8f5e9";
         statusEl.style.color = "#1b5e20";
         window.activeConn = conn;
@@ -408,28 +419,82 @@
     });
   }
 
+  async function mulaiKameraLive() {
+    const statusEl = document.getElementById('hpSendStatus');
+    try {
+      if (liveStream) {
+        liveStream.getTracks().forEach(t => t.stop());
+      }
+      liveStream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: { ideal: 'environment' },
+          width: { ideal: 1920 },
+          height: { ideal: 1080 }
+        },
+        audio: false
+      });
+      const video = document.getElementById('hpVideo');
+      video.srcObject = liveStream;
+      document.getElementById('camContainer').style.display = 'block';
+      document.getElementById('btnJepretLive').style.display = 'block';
+      document.getElementById('btnBukaKameraLive').innerText = '🔄 Reset Kamera';
+      statusEl.innerText = "";
+    } catch (err) {
+      alert("Izin kamera ditolak atau tidak tersedia. Gunakan tombol 'Pilih dari Galeri / Kamera HP'.");
+    }
+  }
+
+  async function jepretDariKameraLive() {
+    const video = document.getElementById('hpVideo');
+    if (!video.videoWidth) return;
+
+    const vw = video.videoWidth;
+    const vh = video.videoHeight;
+    const cropW = Math.round(vw * 0.88);
+    const cropH = Math.round(cropW / 1.585);
+    const sx = Math.round((vw - cropW) / 2);
+    const sy = Math.max(0, Math.round((vh - cropH) / 2));
+    const finalH = Math.min(vh, cropH);
+
+    const canvas = document.createElement('canvas');
+    const targetW = 1280;
+    const scale = targetW / cropW;
+    canvas.width = targetW;
+    canvas.height = Math.round(finalH * scale);
+
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(video, sx, sy, cropW, finalH, 0, 0, canvas.width, canvas.height);
+
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.86);
+    await kirimDataUrlKePc(dataUrl);
+  }
+
   async function kirimFotoKePc(event) {
     const file = event.target.files[0];
-    const statusEl = document.getElementById('hpSendStatus');
     if (!file) return;
+    const compressedImage = await siapkanGambarKtp(file, 1300, 0.86);
+    await kirimDataUrlKePc(compressedImage);
+    event.target.value = "";
+  }
 
+  async function kirimDataUrlKePc(dataUrl) {
+    const statusEl = document.getElementById('hpSendStatus');
     if (!window.activeConn || !window.activeConn.open) {
       alert("Koneksi ke PC belum siap atau terputus. Silakan klik Muat Ulang atau scan ulang QR.");
       return;
     }
 
-    statusEl.innerText = "⚡ Memproses & mengirim foto HD...";
+    statusEl.innerText = "⚡ Mengirim foto KTP ke PC...";
     try {
-      const compressedImage = await siapkanGambarKtp(file, 1400, 0.88);
-      const chunkSize = 10000;
-      const totalChunks = Math.ceil(compressedImage.length / chunkSize);
+      const chunkSize = 14000;
+      const totalChunks = Math.ceil(dataUrl.length / chunkSize);
       const transferId = Date.now().toString(36);
 
       for (let i = 0; i < totalChunks; i++) {
-        statusEl.innerText = "📤 Mengirim bagian " + (i + 1) + " dari " + totalChunks + "...";
-        const part = compressedImage.slice(i * chunkSize, (i + 1) * chunkSize);
+        statusEl.innerText = "📤 Mengirim (" + Math.round(((i + 1) / totalChunks) * 100) + "%)...";
+        const part = dataUrl.slice(i * chunkSize, (i + 1) * chunkSize);
         await new Promise(resolve => {
-          let timer = setTimeout(resolve, 600);
+          let timer = setTimeout(resolve, 450);
           pendingAck = () => { clearTimeout(timer); resolve(); };
           window.activeConn.send({
             type: 'chunk',
@@ -441,11 +506,10 @@
         });
       }
 
-      statusEl.innerText = "✅ Foto KTP berhasil tampil di layar komputer IGD!";
-      event.target.value = "";
+      statusEl.innerText = "✅ Terkirim! Otomatis diproses di layar komputer IGD.";
     } catch (err) {
       console.error(err);
-      statusEl.innerText = "❌ Gagal memproses foto. Coba ulangi.";
+      statusEl.innerText = "❌ Gagal mengirim foto. Coba ulangi.";
     }
   }
 
@@ -458,16 +522,29 @@
     }
   }
 
-  function siapkanGambarKtp(fileOrDataUrl, maxWidth = 1400, quality = 0.88) {
+  function siapkanGambarKtp(fileOrDataUrl, maxWidth = 1300, quality = 0.86) {
     return new Promise((resolve, reject) => {
       const img = new Image();
       img.onload = function() {
-        const scale = Math.min(1, maxWidth / Math.max(img.width, img.height));
+        let w = img.width;
+        let h = img.height;
         const canvas = document.createElement('canvas');
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
         const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        if (h > w * 1.1) {
+          const scale = Math.min(1, maxWidth / h);
+          canvas.width = Math.round(h * scale);
+          canvas.height = Math.round(w * scale);
+          ctx.translate(canvas.width / 2, canvas.height / 2);
+          ctx.rotate(-90 * Math.PI / 180);
+          ctx.drawImage(img, -canvas.height / 2, -canvas.width / 2, canvas.height, canvas.width);
+        } else {
+          const scale = Math.min(1, maxWidth / w);
+          canvas.width = Math.round(w * scale);
+          canvas.height = Math.round(h * scale);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        }
+
         resolve(canvas.toDataURL('image/jpeg', quality));
       };
       img.onerror = reject;
@@ -483,45 +560,22 @@
     });
   }
 
-  function buatGambarOcrTajam(dataUrl, potongKiri = true) {
+  function buatGambarOcrKontras(dataUrl) {
     return new Promise((resolve) => {
       const img = new Image();
       img.onload = function() {
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
-        const sx = 0;
-        const sy = 0;
-        const sw = potongKiri ? Math.round(img.width * 0.74) : img.width;
+        const sw = Math.round(img.width * 0.76);
         const sh = img.height;
+        const scale = Math.max(1, 1200 / sw);
 
-        const targetW = Math.max(1200, sw);
-        const scale = targetW / sw;
+        const canvas = document.createElement('canvas');
         canvas.width = Math.round(sw * scale);
         canvas.height = Math.round(sh * scale);
+        const ctx = canvas.getContext('2d');
 
-        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
-
-        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        const d = imgData.data;
-        let sum = 0;
-        const gray = new Uint8Array(canvas.width * canvas.height);
-
-        for (let i = 0, p = 0; i < d.length; i += 4, p++) {
-          const g = Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
-          gray[p] = g;
-          sum += g;
-        }
-        const mean = sum / gray.length;
-        const threshold = Math.max(85, Math.min(165, mean * 0.88));
-
-        for (let i = 0, p = 0; i < d.length; i += 4, p++) {
-          const v = gray[p] < threshold ? 0 : 255;
-          d[i] = v;
-          d[i + 1] = v;
-          d[i + 2] = v;
-        }
-        ctx.putImageData(imgData, 0, 0);
-        resolve(canvas.toDataURL('image/png'));
+        ctx.filter = 'grayscale(100%) contrast(165%) brightness(112%)';
+        ctx.drawImage(img, 0, 0, sw, sh, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', 0.92));
       };
       img.src = dataUrl;
     });
@@ -707,27 +761,17 @@
       return;
     }
 
-    statusEl.innerText = "⚡ Mempertajam huruf KTP & membaca data...";
+    statusEl.innerText = "⚡ Membaca data KTP...";
     try {
-      let imgBiner = await buatGambarOcrTajam(imageSrc, true);
-      let teks = await jalankanOcr(imgBiner);
+      const imgTajam = await buatGambarOcrKontras(imageSrc);
+      let teks = await jalankanOcr(imgTajam);
       let hasil = ekstrakDataDariTeks(teks);
 
-      if ((!hasil.nikDitemukan || !hasil.namaDitemukan || !hasil.alamatDitemukan)) {
-        const teksAsli = await jalankanOcr(imageSrc);
-        const hasilAsli = ekstrakDataDariTeks(teksAsli);
-        if (!hasil.nikDitemukan && hasilAsli.nikDitemukan) hasil.nikDitemukan = hasilAsli.nikDitemukan;
-        if (!hasil.namaDitemukan && hasilAsli.namaDitemukan) hasil.namaDitemukan = hasilAsli.namaDitemukan;
-        if (!hasil.alamatDitemukan && hasilAsli.alamatDitemukan) hasil.alamatDitemukan = hasilAsli.alamatDitemukan;
-        if (!hasil.kelaminTeks && hasilAsli.kelaminTeks) hasil.kelaminTeks = hasilAsli.kelaminTeks;
-        teks = teks + "\n---\n" + teksAsli;
-      }
-
       if (autoCobaRotasi && !hasil.nikDitemukan && !hasil.namaDitemukan) {
-        statusEl.innerText = "🔄 Mencoba putar posisi KTP otomatis...";
+        statusEl.innerText = "🔄 Memutar posisi KTP otomatis...";
         const rot90 = await putarCanvas90(imageSrc, 90);
-        const biner90 = await buatGambarOcrTajam(rot90, true);
-        const teks90 = await jalankanOcr(biner90);
+        const tajam90 = await buatGambarOcrKontras(rot90);
+        const teks90 = await jalankanOcr(tajam90);
         const hasil90 = ekstrakDataDariTeks(teks90);
         if (hasil90.nikDitemukan || hasil90.namaDitemukan) {
           hasil = hasil90;
@@ -736,8 +780,8 @@
           document.getElementById('previewKtp').src = rot90;
         } else {
           const rot270 = await putarCanvas90(imageSrc, 270);
-          const biner270 = await buatGambarOcrTajam(rot270, true);
-          const teks270 = await jalankanOcr(biner270);
+          const tajam270 = await buatGambarOcrKontras(rot270);
+          const teks270 = await jalankanOcr(tajam270);
           const hasil270 = ekstrakDataDariTeks(teks270);
           if (hasil270.nikDitemukan || hasil270.namaDitemukan) {
             hasil = hasil270;
@@ -760,7 +804,7 @@
       if (hasil.nikDitemukan || hasil.namaDitemukan) {
         statusEl.innerText = "✅ KTP terbaca! Silakan cek kembali hasil isian.";
       } else {
-        statusEl.innerText = "⚠️ Foto belum terbaca jelas. Klik 'Putar 90°' atau ketik manual.";
+        statusEl.innerText = "⚠️ Foto buram / miring. Gunakan Kamera Kotak Hijau di HP agar pas.";
       }
     } catch (err) {
       console.error("OCR Error:", err);
@@ -771,7 +815,7 @@
   function tampilPreviewKtp(event) {
     const file = event.target.files[0];
     if (!file) return;
-    siapkanGambarKtp(file, 1400, 0.88).then(gambarTajam => {
+    siapkanGambarKtp(file, 1300, 0.86).then(gambarTajam => {
       tampilkanDanBacaGambar(gambarTajam);
     });
   }
