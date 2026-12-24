@@ -791,6 +791,7 @@
     let namaDitemukan = "";
     let alamatBaris = [];
     let kelaminTeks = "";
+        let tglLahirTeks = "";
     let modeAlamatAktif = false;
 
     for (let i = 0; i < barisTeks.length; i++) {
@@ -809,6 +810,11 @@
         if (/PEREMPUAN/i.test(b)) kelaminTeks = 'Perempuan';
         else if (/LAKI/i.test(b)) kelaminTeks = 'Laki-laki';
       }
+         if (!tglLahirTeks) {
+        const mTgl = b.match(/(\d{2})[-\/.](\d{2})[-\/.](19\d{2}|20\d{2})/);
+        if (mTgl) tglLahirTeks = `${mTgl[1]}-${mTgl[2]}-${mTgl[3]}`;
+      }
+
 
  if (/(Alamat|Alarnat|Alamal|Almat|4lamat|JL\.|JLN|DESA|KEL\.|RT\s*0)/i.test(b)) {
         modeAlamatAktif = true;
@@ -852,7 +858,7 @@
     }
 
     const alamatDitemukan = koreksiEjaanOcr(alamatBaris.join(', '), 'alamat');
-    return { nikDitemukan, namaDitemukan, alamatDitemukan, kelaminTeks };
+    return { nikDitemukan, namaDitemukan, alamatDitemukan, kelaminTeks, tglLahirTeks };
   }
 
   async function jalankanOcr(src) {
@@ -1036,7 +1042,29 @@
 
       document.getElementById('ocrRawBox').innerText = teks.trim() || "(Tidak ada teks terbaca)";
 
-      if (hasil.nikDitemukan) document.getElementById('nik').value = hasil.nikDitemukan;
+      const kodeProvinsiValid = new Set([
+        '11','12','13','14','15','16','17','18','19','21',
+        '31','32','33','34','35','36','51','52','53',
+        '61','62','63','64','65','71','72','73','74','75','76',
+        '81','82','91','92','93','94','95','96'
+      ]);
+
+      if (hasil.nikDitemukan) {
+        if (/^(63107|2207|8207|6807)/.test(hasil.nikDitemukan)) {
+          hasil.nikDitemukan = '6207' + hasil.nikDitemukan.slice(hasil.nikDitemukan.startsWith('63107') ? 5 : 4);
+        }
+        if (hasil.nikDitemukan.length === 16 && hasil.tglLahirTeks) {
+          const [ddStr, mmStr, yyyyStr] = hasil.tglLahirTeks.split('-');
+          let dd = parseInt(ddStr, 10);
+          if (hasil.kelaminTeks === 'Perempuan' && dd <= 31) dd += 40;
+          const kodeTglNik = String(dd).padStart(2, '0') + mmStr + yyyyStr.slice(-2);
+          hasil.nikDitemukan = hasil.nikDitemukan.slice(0, 6) + kodeTglNik + hasil.nikDitemukan.slice(12);
+        }
+        if (kodeProvinsiValid.has(hasil.nikDitemukan.slice(0, 2))) {
+          document.getElementById('nik').value = hasil.nikDitemukan;
+        }
+      }
+
       if (hasil.namaDitemukan) document.getElementById('nama').value = hasil.namaDitemukan;
       if (hasil.kelaminTeks) document.getElementById('kelamin').value = hasil.kelaminTeks;
             const daftarDesa = ['BANGUN HARJA','SUKOREJO','RANTAU PULUT','AYAWAN','BATU AGUNG','BUKIT BULUH','BUMI JAYA','DURIAN TUNGGAL','GANTUNG PENGAYUH','MUGI PANYUHU','PANGKE','RINGIN AGUNG','SUKA JAYA','SUKA MAJU','SUKA MAKMUR','SUKA MANDANG','TANGGA BATU','TANJUNG RANGAS','TELUK BAYUR','TEWAI HARA'];
