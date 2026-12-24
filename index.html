@@ -718,15 +718,20 @@
     return { umur: Math.max(0, umur), kelamin, tahunLahir };
   }
 
-  function validasiNikKtp(nik) {
+    function validasiNikKtp(nik) {
     if (!/^\d{16}$/.test(nik)) return false;
     const prov = parseInt(nik.substring(0, 2), 10);
     const kab = parseInt(nik.substring(2, 4), 10);
     if (prov < 11 || prov > 96 || kab < 1) return false;
+    let tgl = parseInt(nik.substring(6, 8), 10);
+    if (tgl > 40) tgl -= 40;
+    const bln = parseInt(nik.substring(8, 10), 10);
+    if (tgl < 1 || tgl > 31 || bln < 1 || bln > 12) return false;
     const info = hitungUmurDariNik(nik);
     if (!info || info.umur > 120) return false;
     return true;
   }
+
 
   function koreksiEjaanOcr(teks, mode = 'nama') {
     if (!teks) return '';
