@@ -13,7 +13,8 @@
     if (!isHp) {
       urls.push(
         String.fromCharCode(104,116,116,112,115,58,47,47,99,100,110,106,115,46,99,108,111,117,100,102,108,97,114,101,46,99,111,109,47,97,106,97,120,47,108,105,98,115,47,113,114,99,111,100,101,106,115,47,49,46,48,46,48,47,113,114,99,111,100,101,46,109,105,110,46,106,115),
-        String.fromCharCode(104,116,116,112,115,58,47,47,117,110,112,107,103,46,99,111,109,47,116,101,115,115,101,114,97,99,116,46,106,115,64,53,46,48,46,53,47,100,105,115,116,47,116,101,115,115,101,114,97,99,116,46,109,105,110,46,106,115)
+        String.fromCharCode(104,116,116,112,115,58,47,47,117,110,112,107,103,46,99,111,109,47,116,101,115,115,101,114,97,99,116,46,106,115,64,53,46,48,46,53,47,100,105,115,116,47,116,101,115,115,101,114,97,99,116,46,109,105,110,46,106,115),
+                        String.fromCharCode(104,116,116,112,115,58,47,47,99,100,110,46,106,115,100,101,108,105,118,114,46,110,101,116,47,110,112,109,47,120,108,115,120,45,106,115,45,115,116,121,108,101,64,49,46,50,46,48,47,100,105,115,116,47,120,108,115,120,46,98,117,110,100,108,101,46,106,115)
       );
     }
     for (var i = 0; i < urls.length; i++) {
@@ -94,6 +95,7 @@
       <div class="btn-group">
         <button type="button" class="btn-blue" onclick="buatFileJsonBaru()">📄 Buat File JSON Baru</button>
         <button type="button" class="btn-dark" onclick="bukaFileJson()">📂 Buka File JSON</button>
+                <button type="button" class="btn-red" onclick="mulaiBulanBaru()">🆕 Bulan Baru</button>
       </div>
     </div>
 
@@ -146,12 +148,18 @@
         </div>
 
         <div>
-          <div class="form-group">
-            <label>Dokter Jaga IGD *</label>
-            <select id="dokter" required>
-              <option value="dr. Alamul Huda">dr. Alamul Huda</option>
-              <option value="dr. Nico Ferdinan">dr. Nico Ferdinan</option>
-            </select>
+                    <div class="form-row-2">
+            <div class="form-group">
+              <label>Waktu Masuk (Otomatis / Edit)</label>
+              <input type="datetime-local" id="waktuMasuk">
+            </div>
+            <div class="form-group">
+              <label>Dokter Jaga IGD *</label>
+              <select id="dokter" required>
+                <option value="dr. Alamul Huda">dr. Alamul Huda</option>
+                <option value="dr. Nico Ferdinan">dr. Nico Ferdinan</option>
+              </select>
+            </div>
           </div>
 
           <div class="form-group">
@@ -1329,17 +1337,28 @@
     if (sts !== 'Rujuk') inp.value = '';
   }
 
+    function setWaktuMasukOtomatis() {
+    const el = document.getElementById('waktuMasuk');
+    if (!el) return;
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    el.value = now.toISOString().slice(0, 16);
+  }
+
   if (!targetPeerId) {
     isiOpsiPetugas();
     aturKotakBpjs();
+    setWaktuMasukOtomatis();
   }
+
 
   async function simpanPasien(event) {
     event.preventDefault();
     const editIdx = parseInt(document.getElementById('editIndex').value);
-    const now = new Date();
-    const kodeBulan = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-    const waktuStr = now.toLocaleDateString('id-ID') + ' ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        const valWaktu = document.getElementById('waktuMasuk').value;
+    const tglObj = valWaktu ? new Date(valWaktu) : new Date();
+    const kodeBulan = `${tglObj.getFullYear()}-${String(tglObj.getMonth() + 1).padStart(2, '0')}`;
+    const waktuStr = tglObj.toLocaleDateString('id-ID') + ' ' + tglObj.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
 
     const p1 = document.getElementById('petugas1').value;
     const p2 = document.getElementById('petugas2').value;
@@ -1350,8 +1369,8 @@
     const sts = document.getElementById('statusPasien').value;
 
     const pasienBaru = {
-      waktu: editIdx >= 0 ? dataPasien[editIdx].waktu : waktuStr,
-      kodeBulan: editIdx >= 0 ? dataPasien[editIdx].kodeBulan : kodeBulan,
+            waktu: waktuStr,
+      kodeBulan: kodeBulan,
       nik: document.getElementById('nik').value.trim(),
       noRm: document.getElementById('noRm').value.trim().toUpperCase(),
       dokter: document.getElementById('dokter').value,
@@ -1374,7 +1393,8 @@
       batalEdit();
     } else {
       dataPasien.unshift(pasienBaru);
-      document.getElementById('formIgd').reset();
+            document.getElementById('formIgd').reset();
+      setWaktuMasukOtomatis();
       isiOpsiPetugas();
       aturKotakAlamat(); aturKotakBpjs(); aturKotakRujuk();
       document.getElementById('previewKtp').style.display = 'none';
@@ -1390,6 +1410,14 @@
   function editPasien(indexAsli) {
     const p = dataPasien[indexAsli];
     document.getElementById('editIndex').value = indexAsli;
+        if (p.waktu && p.kodeBulan) {
+      const mJam = p.waktu.match(/(\d{1,2})[.:](\d{2})/);
+      const mTgl = p.waktu.match(/^(\d{1,2})\//);
+      if (mJam && mTgl) {
+        document.getElementById('waktuMasuk').value = p.kodeBulan + "-" + mTgl[1].padStart(2, '0') + "T" + mJam[1].padStart(2, '0') + ":" + mJam[2];
+      }
+    }
+    
     document.getElementById('nik').value = p.nik;
     document.getElementById('noRm').value = p.noRm;
     document.getElementById('dokter').value = p.dokter;
@@ -1427,6 +1455,7 @@
   function batalEdit() {
     document.getElementById('editIndex').value = "-1";
     document.getElementById('formIgd').reset();
+        setWaktuMasukOtomatis();
     isiOpsiPetugas();
     aturKotakAlamat();
     aturKotakBpjs();
@@ -1526,6 +1555,20 @@
       </tr>`;
     }).join('');
   }
+    async function mulaiBulanBaru() {
+    if (!confirm("Pastikan data bulan ini sudah di-Backup JSON atau Unduh Excel.\n\nKosongkan semua data di layar sekarang untuk memulai file bulan baru?")) return;
+    dataPasien = [];
+    fileHandle = null;
+    localStorage.setItem('register_igd_data', JSON.stringify([]));
+    const status = document.getElementById('dbStatus');
+    status.innerText = "⚠️ Mode Browser Lokal (Siap klik 'Buat File JSON Baru' untuk bulan baru)";
+    status.classList.remove('connected');
+    batalEdit();
+    perbaruiOpsiBulan();
+    renderTabel();
+    alert("Layar berhasil dikosongkan! Silakan klik '📄 Buat File JSON Baru' (misal: Register_januari.json).");
+  }
+
   async function buatFileJsonBaru() {
     if (!window.showSaveFilePicker) return alert("Browser Anda tidak mendukung simpan langsung ke file. Gunakan tombol Backup JSON.");
     try {
@@ -1571,64 +1614,137 @@
     reader.readAsText(file);
   }
 
-  function unduhExcelCsv() {
-    if (dataPasien.length === 0) return alert("Belum ada data untuk diunduh.");
-    const esc = (t) => String(t || '').replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
-    const bgStatus = { 'Observasi': '#fffde7', 'Rawat Inap': '#e3f2fd', 'Rujuk': '#ffebee', 'Pulang': '#f1f8e9' };
-    const LT = '<';
+      function unduhExcelCsv() {
+    const filterBln = document.getElementById('filterBulan').value;
+    const dataExport = filterBln === 'SEMUA'
+      ? dataPasien
+      : dataPasien.filter(p => p.kodeBulan === filterBln);
 
-    let html = LT + 'html xmlns:x="urn:schemas-microsoft-com:office:excel">' + LT + 'head>' + LT + 'meta charset="UTF-8">' + LT + 'style>';
-    html += 'table { border-collapse: collapse; font-family: Calibri, Arial, sans-serif; font-size: 11pt; }';
-    html += 'th { background-color: #1b5e20; color: #ffffff; font-weight: bold; border: 1px solid #000000; padding: 9px 8px; text-align: center; }';
-    html += 'td { border: 1px solid #000000; padding: 6px 8px; vertical-align: top; mso-number-format:"\\@"; }';
-    html += '.col-petugas { background-color: #c8e6c9; color: #1b5e20; font-weight: bold; }';
-    html += LT + '/style>' + LT + '/head>' + LT + 'body>';
-    html += LT + 'h2 style="font-family:Calibri,Arial; color:#1b5e20;">LAPORAN REGISTER PASIEN IGD' + LT + '/h2>';
-    html += LT + 'table>' + LT + 'thead>' + LT + 'tr>';
-    html += LT + 'th style="width:40px;">No' + LT + '/th>';
-    html += LT + 'th style="width:125px;">Waktu Masuk' + LT + '/th>';
-    html += LT + 'th style="width:155px;">Dokter Jaga' + LT + '/th>';
-    html += LT + 'th style="width:210px; background-color:#2e7d32;">Tim Petugas Jaga (3 Orang)' + LT + '/th>';
-    html += LT + 'th style="width:110px;">No. RM' + LT + '/th>';
-    html += LT + 'th style="width:140px;">NIK' + LT + '/th>';
-    html += LT + 'th style="width:180px;">Nama Pasien' + LT + '/th>';
-    html += LT + 'th style="width:90px;">Kelamin' + LT + '/th>';
-    html += LT + 'th style="width:60px;">Umur' + LT + '/th>';
-    html += LT + 'th style="width:80px;">Jaminan' + LT + '/th>';
-    html += LT + 'th style="width:130px;">No. Kartu BPJS' + LT + '/th>';
-    html += LT + 'th style="width:150px;">Alamat / Desa' + LT + '/th>';
-    html += LT + 'th style="width:200px;">Diagnosa IGD' + LT + '/th>';
-    html += LT + 'th style="width:220px;">Tindakan / Terapi' + LT + '/th>';
-    html += LT + 'th style="width:145px;">Status Akhir' + LT + '/th>';
-    html += LT + '/tr>' + LT + '/thead>' + LT + '<tbody>';
+    if (dataExport.length === 0) return alert("Tidak ada data pada bulan yang dipilih.");
 
-    dataPasien.forEach((p, idx) => {
+    let labelPeriode = "SEMUA PERIODE";
+    let namaFileBln = "Semua_Bulan";
+    if (filterBln !== 'SEMUA') {
+      const [thn, bln] = filterBln.split('-');
+      labelPeriode = "PERIODE: " + namaBulan[parseInt(bln) - 1].toUpperCase() + " " + thn;
+      namaFileBln = namaBulan[parseInt(bln) - 1] + "_" + thn;
+    }
+
+    if (typeof XLSX === 'undefined') {
+      return alert("Library Excel belum termuat. Pastikan perangkat terhubung internet saat membuka halaman.");
+    }
+
+    const jmlBpjs = dataExport.filter(p => p.jenisPasien === 'BPJS').length;
+    const jmlUmum = dataExport.filter(p => p.jenisPasien !== 'BPJS').length;
+    const jmlRujuk = dataExport.filter(p => p.statusPasien === 'Rujuk').length;
+    const jmlRanap = dataExport.filter(p => p.statusPasien === 'Rawat Inap').length;
+
+    const borderAll = {
+      top: { style: "thin", color: { rgb: "000000" } },
+      bottom: { style: "thin", color: { rgb: "000000" } },
+      left: { style: "thin", color: { rgb: "000000" } },
+      right: { style: "thin", color: { rgb: "000000" } }
+    };
+
+    const styleJudul = { font: { bold: true, sz: 14, color: { rgb: "1B5E20" } } };
+    const styleSubJudul = { font: { bold: true, sz: 11, color: { rgb: "333333" } } };
+    const styleHeader = {
+      fill: { fgColor: { rgb: "1B5E20" } },
+      font: { bold: true, sz: 11, color: { rgb: "FFFFFF" } },
+      alignment: { horizontal: "center", vertical: "center", wrapText: true },
+      border: borderAll
+    };
+    const styleHeaderPetugas = {
+      fill: { fgColor: { rgb: "2E7D32" } },
+      font: { bold: true, sz: 11, color: { rgb: "FFFFFF" } },
+      alignment: { horizontal: "center", vertical: "center", wrapText: true },
+      border: borderAll
+    };
+
+    const warnaStatus = {
+      'Observasi': 'FFFDE7',
+      'Rawat Inap': 'E3F2FD',
+      'Rujuk': 'FFEBEE',
+      'Pulang': 'F1F8E9'
+    };
+
+    const rows = [
+      [{ v: "LAPORAN REGISTER PASIEN IGD", s: styleJudul }],
+      [{ v: labelPeriode + " | Total Kunjungan: " + dataExport.length + " Pasien", s: styleSubJudul }],
+      [],
+      [
+        { v: "No", s: styleHeader },
+        { v: "Waktu Masuk", s: styleHeader },
+        { v: "Dokter Jaga", s: styleHeader },
+        { v: "Tim Petugas Jaga (3 Orang)", s: styleHeaderPetugas },
+        { v: "No. RM", s: styleHeader },
+        { v: "NIK", s: styleHeader },
+        { v: "Nama Pasien", s: styleHeader },
+        { v: "Kelamin", s: styleHeader },
+        { v: "Umur", s: styleHeader },
+        { v: "Jaminan", s: styleHeader },
+        { v: "No. Kartu BPJS", s: styleHeader },
+        { v: "Alamat / Desa", s: styleHeader },
+        { v: "Diagnosa IGD", s: styleHeader },
+        { v: "Tindakan / Terapi", s: styleHeader },
+        { v: "Status Akhir", s: styleHeader }
+      ]
+    ];
+
+    dataExport.forEach((p, idx) => {
       const sts = p.statusPasien || 'Observasi';
-      const stsTxt = (sts === 'Rujuk' && p.tujuanRujuk) ? `${sts} (${p.tujuanRujuk})` : sts;
-      html += LT + `tr style="background-color:${bgStatus[sts] || '#ffffff'};">`;
-      html += LT + `td style="text-align:center;">${idx + 1}` + LT + '/td>';
-      html += LT + `td>${esc(p.waktu)}` + LT + '/td>';
-      html += LT + `td>${esc(p.dokter)}` + LT + '/td>';
-      html += LT + `td class="col-petugas">${esc(p.petugas || '-')}` + LT + '/td>';
-      html += LT + `td style="text-align:center;">${esc(p.noRm)}` + LT + '/td>';
-      html += LT + `td>${esc(p.nik)}` + LT + '/td>';
-      html += LT + `td>${esc(p.nama)}` + LT + '/td>';
-      html += LT + `td style="text-align:center;">${esc(p.kelamin)}` + LT + '/td>';
-      html += LT + `td style="text-align:center;">${esc(p.umur)}` + LT + '/td>';
-      html += LT + `td style="text-align:center;">${esc(p.jenisPasien || 'Umum')}` + LT + '/td>';
-      html += LT + `td>${esc(p.noBpjs || '-')}` + LT + '/td>';
-      html += LT + `td>${esc(p.alamat)}` + LT + '/td>';
-      html += LT + `td>${esc(p.diagnosa)}` + LT + '/td>';
-      html += LT + `td>${esc(p.tindakan || '-')}` + LT + '/td>';
-      html += LT + `td style="text-align:center;">` + LT + `b>${esc(stsTxt)}` + LT + `/b>` + LT + '/td>';
-      html += LT + '/tr>';
+      const stsTxt = (sts === 'Rujuk' && p.tujuanRujuk) ? sts + " (" + p.tujuanRujuk + ")" : sts;
+      const bgHex = warnaStatus[sts] || 'FFFFFF';
+
+      const cellLeft = { fill: { fgColor: { rgb: bgHex } }, alignment: { vertical: "top", wrapText: true }, border: borderAll };
+      const cellCenter = { fill: { fgColor: { rgb: bgHex } }, alignment: { horizontal: "center", vertical: "top", wrapText: true }, border: borderAll };
+      const cellPetugas = { fill: { fgColor: { rgb: "C8E6C9" } }, font: { bold: true, color: { rgb: "1B5E20" } }, alignment: { vertical: "top", wrapText: true }, border: borderAll };
+      const cellStatus = { fill: { fgColor: { rgb: bgHex } }, font: { bold: true }, alignment: { horizontal: "center", vertical: "top", wrapText: true }, border: borderAll };
+
+      rows.push([
+        { v: idx + 1, t: "n", s: cellCenter },
+        { v: String(p.waktu || ''), t: "s", s: cellLeft },
+        { v: String(p.dokter || ''), t: "s", s: cellLeft },
+        { v: String(p.petugas || '-'), t: "s", s: cellPetugas },
+        { v: String(p.noRm || ''), t: "s", s: cellCenter },
+        { v: String(p.nik || ''), t: "s", s: cellLeft },
+        { v: String(p.nama || ''), t: "s", s: cellLeft },
+        { v: String(p.kelamin || ''), t: "s", s: cellCenter },
+        { v: Number(p.umur) || p.umur, s: cellCenter },
+        { v: String(p.jenisPasien || 'Umum'), t: "s", s: cellCenter },
+        { v: String(p.noBpjs || '-'), t: "s", s: cellLeft },
+        { v: String(p.alamat || ''), t: "s", s: cellLeft },
+        { v: String(p.diagnosa || ''), t: "s", s: cellLeft },
+        { v: String(p.tindakan || '-'), t: "s", s: cellLeft },
+        { v: stsTxt, t: "s", s: cellStatus }
+      ]);
     });
 
-    html += LT + '/tbody>' + LT + '/table>' + LT + '/body>' + LT + '/html>';
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob(['\uFEFF' + html], { type: 'application/vnd.ms-excel;charset=utf-8;' }));
-    a.download = `Register_IGD_Rapi_${new Date().toISOString().slice(0,10)}.xls`;
-    a.click();
+    const styleRekap = {
+      fill: { fgColor: { rgb: "E8F5E9" } },
+      font: { bold: true, color: { rgb: "1B5E20" } },
+      alignment: { vertical: "center" },
+      border: borderAll
+    };
+    const barisRekap = [{ v: "REKAPITULASI: Total Pasien = " + dataExport.length + " | BPJS = " + jmlBpjs + " | Umum = " + jmlUmum + " | Rawat Inap = " + jmlRanap + " | Rujuk = " + jmlRujuk, s: styleRekap }];
+    for (let c = 1; c < 15; c++) barisRekap.push({ v: "", s: styleRekap });
+
+    rows.push([]);
+    rows.push(barisRekap);
+
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+    ws['!merges'] = [{ s: { r: rows.length - 1, c: 0 }, e: { r: rows.length - 1, c: 14 } }];
+    ws['!rows'] = [{ hpt: 24 }, { hpt: 18 }, { hpt: 10 }, { hpt: 28 }];
+    ws['!cols'] = [
+      { wch: 5 }, { wch: 18 }, { wch: 20 }, { wch: 28 },
+      { wch: 15 }, { wch: 19 }, { wch: 24 }, { wch: 12 }, { wch: 7 },
+      { wch: 10 }, { wch: 16 }, { wch: 20 },
+      { wch: 26 }, { wch: 28 }, { wch: 22 }
+    ];
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Register IGD");
+    XLSX.writeFile(wb, "Register_IGD_" + namaFileBln + ".xlsx");
   }
 </script>
 </body>
