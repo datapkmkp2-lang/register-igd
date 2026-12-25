@@ -280,16 +280,26 @@
   const barisPerHalaman = 20;
   const namaBulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 
-    const peerConfig = {
+      const peerConfig = {
     debug: 0,
     config: {
       iceServers: [
         { urls: String.fromCharCode(115,116,117,110,58,115,116,117,110,46,108,46,103,111,111,103,108,101,46,99,111,109,58,49,57,51,48,50) },
-        { urls: String.fromCharCode(115,116,117,110,58,115,116,117,110,49,46,108,46,103,111,111,103,108,101,46,99,111,109,58,49,57,51,48,50) }
+        {
+          urls: String.fromCharCode(116,117,114,110,58,111,112,101,110,114,101,108,97,121,46,109,101,116,101,114,101,100,46,105,111,58,56,48),
+          username: "openrelayproject",
+          credential: "openrelayproject"
+        },
+        {
+          urls: String.fromCharCode(116,117,114,110,58,111,112,101,110,114,101,108,97,121,46,109,101,116,101,114,101,100,46,105,111,58,52,52,51),
+          username: "openrelayproject",
+          credential: "openrelayproject"
+        }
       ],
       iceCandidatePoolSize: 2
     }
   };
+
 
   const targetPeerId = new URLSearchParams(window.location.search).get('scan');
 
@@ -363,11 +373,14 @@
       }
     });
 
-    peer.on('connection', function(conn) {
+        peer.on('connection', function(conn) {
       const statusTxt = document.getElementById('qrStatusText');
       statusTxt.innerText = "📱 HP Petugas terhubung! Menunggu foto KTP...";
-
+      conn.on('open', function() {
+        conn.send({ type: 'ready' });
+      });
       conn.on('data', function(data) {
+
         if (!data) return;
         if (data.type === 'chunk') {
           if (!chunkBuffer[data.id]) {
@@ -417,7 +430,7 @@
 
   let pendingAck = null;
 
-    function mulaiModeHp(pcId) {
+      function mulaiModeHp(pcId) {
     const statusEl = document.getElementById('hpConnStatus');
     if (typeof Peer === 'undefined') {
       statusEl.innerText = "❌ Gagal memuat sistem koneksi. Periksa internet HP.";
@@ -426,12 +439,16 @@
 
     const hpPeer = new Peer(peerConfig);
     function sambungkanKePc() {
-      const conn = hpPeer.connect(pcId, { reliable: true, serialization: 'json' });
-      conn.on('open', function() {
+      const conn = hpPeer.connect(pcId, { reliable: true });
+      const setTerhubung = () => {
         statusEl.innerHTML = "✅ <b>Terhubung ke Komputer IGD!</b><br>Paskan KTP dalam kotak hijau lalu Jepret";
         statusEl.style.background = "#e8f5e9";
         statusEl.style.color = "#1b5e20";
         window.activeConn = conn;
+      };
+      conn.on('open', setTerhubung);
+      conn.on('data', function(d) {
+        if (d && d.type === 'ready') setTerhubung();
       });
       conn.on('close', function() {
         statusEl.innerHTML = "⚠️ Koneksi terputus. Menyambungkan ulang...";
@@ -446,6 +463,7 @@
 
     hpPeer.on('open', sambungkanKePc);
   }
+
 
 
   async function mulaiKameraLive() {
