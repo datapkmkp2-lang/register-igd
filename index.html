@@ -4,14 +4,23 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Register Pasien IGD</title>
-  <script>
-    (function() {
-      var urls = [String.fromCharCode(104,116,116,112,115,58,47,47,99,100,110,46,106,115,100,101,108,105,118,114,46,110,101,116,47,110,112,109,47,112,101,101,114,106,115,64,49,46,53,46,50,47,100,105,115,116,47,112,101,101,114,106,115,46,109,105,110,46,106,115), String.fromCharCode(104,116,116,112,115,58,47,47,99,100,110,106,115,46,99,108,111,117,100,102,108,97,114,101,46,99,111,109,47,97,106,97,120,47,108,105,98,115,47,113,114,99,111,100,101,106,115,47,49,46,48,46,48,47,113,114,99,111,100,101,46,109,105,110,46,106,115), String.fromCharCode(104,116,116,112,115,58,47,47,117,110,112,107,103,46,99,111,109,47,116,101,115,115,101,114,97,99,116,46,106,115,64,53,46,48,46,53,47,100,105,115,116,47,116,101,115,115,101,114,97,99,116,46,109,105,110,46,106,115)];
-      for (var i = 0; i < urls.length; i++) {
-        document.write('<scr' + 'ipt src="' + urls[i] + '"></scr' + 'ipt>');
-      }
-    })();
-  </script>
+<script>
+  (function() {
+    var isHp = window.location.search.indexOf('scan=') !== -1;
+    var urls = [
+      String.fromCharCode(104,116,116,112,115,58,47,47,99,100,110,46,106,115,100,101,108,105,118,114,46,110,101,116,47,110,112,109,47,112,101,101,114,106,115,64,49,46,53,46,50,47,100,105,115,116,47,112,101,101,114,106,115,46,109,105,110,46,106,115)
+    ];
+    if (!isHp) {
+      urls.push(
+        String.fromCharCode(104,116,116,112,115,58,47,47,99,100,110,106,115,46,99,108,111,117,100,102,108,97,114,101,46,99,111,109,47,97,106,97,120,47,108,105,98,115,47,113,114,99,111,100,101,106,115,47,49,46,48,46,48,47,113,114,99,111,100,101,46,109,105,110,46,106,115),
+        String.fromCharCode(104,116,116,112,115,58,47,47,117,110,112,107,103,46,99,111,109,47,116,101,115,115,101,114,97,99,116,46,106,115,64,53,46,48,46,53,47,100,105,115,116,47,116,101,115,115,101,114,97,99,116,46,109,105,110,46,106,115)
+      );
+    }
+    for (var i = 0; i < urls.length; i++) {
+      document.write('<scr' + 'ipt src="' + urls[i] + '"></scr' + 'ipt>');
+    }
+  })();
+</script>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     body { background: #f0f4f8; margin: 0; padding: 15px; color: #333; }
@@ -271,13 +280,14 @@
   const barisPerHalaman = 20;
   const namaBulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 
-  const peerConfig = {
+    const peerConfig = {
+    debug: 0,
     config: {
       iceServers: [
         { urls: String.fromCharCode(115,116,117,110,58,115,116,117,110,46,108,46,103,111,111,103,108,101,46,99,111,109,58,49,57,51,48,50) },
         { urls: String.fromCharCode(115,116,117,110,58,115,116,117,110,49,46,108,46,103,111,111,103,108,101,46,99,111,109,58,49,57,51,48,50) }
       ],
-      iceCandidatePoolSize: 10
+      iceCandidatePoolSize: 2
     }
   };
 
@@ -290,10 +300,8 @@
   } else {
     perbaruiOpsiBulan();
     renderTabel();
-    window.addEventListener('load', function() {
-      siapkanPeerPc();
-      siapkanWorkerOcr();
-    });
+    siapkanPeerPc();
+    window.addEventListener('load', siapkanWorkerOcr);
   }
 
   function toggleDebugOcr() {
@@ -409,7 +417,7 @@
 
   let pendingAck = null;
 
-  function mulaiModeHp(pcId) {
+    function mulaiModeHp(pcId) {
     const statusEl = document.getElementById('hpConnStatus');
     if (typeof Peer === 'undefined') {
       statusEl.innerText = "❌ Gagal memuat sistem koneksi. Periksa internet HP.";
@@ -417,7 +425,7 @@
     }
 
     const hpPeer = new Peer(peerConfig);
-    hpPeer.on('open', function() {
+    function sambungkanKePc() {
       const conn = hpPeer.connect(pcId, { reliable: true, serialization: 'json' });
       conn.on('open', function() {
         statusEl.innerHTML = "✅ <b>Terhubung ke Komputer IGD!</b><br>Paskan KTP dalam kotak hijau lalu Jepret";
@@ -425,22 +433,20 @@
         statusEl.style.color = "#1b5e20";
         window.activeConn = conn;
       });
-      conn.on('data', function(msg) {
-        if (msg && msg.type === 'ack' && pendingAck) {
-          pendingAck();
-          pendingAck = null;
-        }
-      });
       conn.on('close', function() {
-        statusEl.innerHTML = "⚠️ Koneksi terputus. Klik Muat Ulang atau scan ulang QR.";
+        statusEl.innerHTML = "⚠️ Koneksi terputus. Menyambungkan ulang...";
         statusEl.style.background = "#fff3e0";
         window.activeConn = null;
+        setTimeout(sambungkanKePc, 1500);
       });
       conn.on('error', function(err) {
         statusEl.innerHTML = "❌ Gangguan jaringan: " + err.type;
       });
-    });
+    }
+
+    hpPeer.on('open', sambungkanKePc);
   }
+
 
   async function mulaiKameraLive() {
     const statusEl = document.getElementById('hpSendStatus');
@@ -467,7 +473,7 @@
     }
   }
 
-  async function jepretDariKameraLive() {
+    async function jepretDariKameraLive() {
     const video = document.getElementById('hpVideo');
     if (!video.videoWidth) return;
 
@@ -480,7 +486,7 @@
     const finalH = Math.min(vh, cropH);
 
     const canvas = document.createElement('canvas');
-    const targetW = 1150;
+    const targetW = 950;
     const scale = targetW / cropW;
     canvas.width = targetW;
     canvas.height = Math.round(finalH * scale);
@@ -488,19 +494,19 @@
     const ctx = canvas.getContext('2d');
     ctx.drawImage(video, sx, sy, cropW, finalH, 0, 0, canvas.width, canvas.height);
 
-    const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
-    await kirimDataUrlKePc(dataUrl);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+    kirimDataUrlKePc(dataUrl);
   }
 
   async function kirimFotoKePc(event) {
     const file = event.target.files[0];
     if (!file) return;
-    const compressedImage = await siapkanGambarKtp(file, 1150, 0.85);
-    await kirimDataUrlKePc(compressedImage);
+    const compressedImage = await siapkanGambarKtp(file, 950, 0.78);
+    kirimDataUrlKePc(compressedImage);
     event.target.value = "";
   }
 
-  async function kirimDataUrlKePc(dataUrl) {
+  function kirimDataUrlKePc(dataUrl) {
     const statusEl = document.getElementById('hpSendStatus');
     if (!window.activeConn || !window.activeConn.open) {
       alert("Koneksi ke PC belum siap atau terputus. Silakan klik Muat Ulang atau scan ulang QR.");
@@ -509,27 +515,22 @@
 
     statusEl.innerText = "⚡ Mengirim foto KTP ke PC...";
     try {
-      const chunkSize = 15000;
+      const chunkSize = 32000;
       const totalChunks = Math.ceil(dataUrl.length / chunkSize);
       const transferId = Date.now().toString(36);
 
       for (let i = 0; i < totalChunks; i++) {
-        statusEl.innerText = "📤 Mengirim (" + Math.round(((i + 1) / totalChunks) * 100) + "%)...";
         const part = dataUrl.slice(i * chunkSize, (i + 1) * chunkSize);
-        await new Promise(resolve => {
-          let timer = setTimeout(resolve, 350);
-          pendingAck = () => { clearTimeout(timer); resolve(); };
-          window.activeConn.send({
-            type: 'chunk',
-            id: transferId,
-            index: i,
-            total: totalChunks,
-            part: part
-          });
+        window.activeConn.send({
+          type: 'chunk',
+          id: transferId,
+          index: i,
+          total: totalChunks,
+          part: part
         });
       }
 
-      statusEl.innerText = "✅ Terkirim! Langsung terbaca di layar PC.";
+      statusEl.innerText = "✅ Terkirim seketika! Langsung terbaca di layar PC.";
     } catch (err) {
       console.error(err);
       statusEl.innerText = "❌ Gagal mengirim foto. Coba ulangi.";
