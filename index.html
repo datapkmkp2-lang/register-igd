@@ -34,6 +34,18 @@
     @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
     .form-group { margin-bottom: 12px; }
     .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    tr.row-obs { background-color: #fffde7; }
+    tr.row-ranap { background-color: #e3f2fd; }
+    tr.row-rujuk { background-color: #ffebee; }
+    tr.row-pulang { background-color: #f1f8e9; }
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 700; margin-top: 2px; }
+    .badge-bpjs { background: #e8f5e9; color: #1b5e20; border: 1px solid #81c784; }
+    .badge-umum { background: #eceff1; color: #37474f; border: 1px solid #b0bec5; }
+    .badge-obs { background: #fbc02d; color: #000; }
+    .badge-ranap { background: #1976d2; color: #fff; }
+    .badge-rujuk { background: #d32f2f; color: #fff; }
+    .badge-pulang { background: #388e3c; color: #fff; }
     label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: #444; }
     input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
     input:focus, select:focus, textarea:focus { outline: none; border-color: #2e7d32; }
@@ -122,6 +134,15 @@
             <label>Nomor Rekam Medis & Tahun Masuk (Otomatis) *</label>
             <input type="text" id="noRm" class="rm-input" placeholder="Otomatis: M0 1990 2026" required>
           </div>
+                    <div class="form-group">
+            <label>Petugas Jaga IGD (3 Orang) *</label>
+            <div class="form-row-3">
+              <select id="petugas1" class="sel-ptgs" required></select>
+              <select id="petugas2" class="sel-ptgs"></select>
+              <select id="petugas3" class="sel-ptgs"></select>
+            </div>
+          </div>
+          
         </div>
 
         <div>
@@ -182,9 +203,36 @@
             <input type="text" id="alamatManual" placeholder="Ketik desa / kota luar wilayah..." style="display:none; margin-top:6px;">
           </div>
 
-          <div class="form-group">
-            <label>Diagnosa IGD *</label>
-            <textarea id="diagnosa" rows="2" placeholder="Contoh: Obs. Febris..." required></textarea>
+               <div class="form-row-2">
+            <div class="form-group">
+              <label>Jenis Pasien / Jaminan *</label>
+              <select id="jenisPasien" required onchange="aturKotakBpjs()">
+                <option value="BPJS">BPJS</option>
+                <option value="Umum">Umum</option>
+              </select>
+              <input type="text" id="noBpjs" maxlength="13" placeholder="No. Kartu BPJS (13 digit)" oninput="this.value=this.value.replace(/\D/g,'')" style="margin-top:6px;">
+            </div>
+            <div class="form-group">
+              <label>Status Akhir Pasien *</label>
+              <select id="statusPasien" required onchange="aturKotakRujuk()">
+                <option value="Observasi">🟡 Observasi</option>
+                <option value="Rawat Inap">🔵 Rawat Inap</option>
+                <option value="Rujuk">🔴 Rujuk</option>
+                <option value="Pulang">🟢 Pulang</option>
+              </select>
+              <input type="text" id="tujuanRujuk" placeholder="Tujuan RS Rujukan..." style="display:none; margin-top:6px;">
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>Diagnosa IGD *</label>
+              <textarea id="diagnosa" rows="2" placeholder="Contoh: Obs. Febris..." required></textarea>
+            </div>
+            <div class="form-group">
+              <label>Tindakan / Terapi *</label>
+              <textarea id="tindakan" rows="2" placeholder="Contoh: Infus RL, inj. PCT..." required></textarea>
+            </div>
           </div>
 
           <div class="btn-group">
@@ -204,13 +252,20 @@
 
     <div class="toolbar">
       <div class="search-filter">
-        <input type="text" id="cariPasien" placeholder="🔍 Cari Nama / NIK / No. RM / Diagnosa..." oninput="resetHalamanDanRender()">
+        <input type="text" id="cariPasien" placeholder="🔍 Cari Nama / NIK / BPJS / RM / Petugas..." oninput="resetHalamanDanRender()">
         <select id="filterBulan" onchange="resetHalamanDanRender()">
           <option value="SEMUA">📅 Semua Bulan</option>
         </select>
+        <select id="filterStatus" onchange="resetHalamanDanRender()">
+          <option value="SEMUA">🏥 Semua Status</option>
+          <option value="Observasi">🟡 Observasi</option>
+          <option value="Rawat Inap">🔵 Rawat Inap</option>
+          <option value="Rujuk">🔴 Rujuk</option>
+          <option value="Pulang">🟢 Pulang</option>
+        </select>
       </div>
       <div class="btn-group">
-        <button type="button" class="btn-green" onclick="unduhExcelCsv()">📊 Unduh Excel</button>
+        <button type="button" class="btn-green" onclick="unduhExcelCsv()">📊 Unduh Excel (Rapi)</button>
         <button type="button" class="btn-orange" onclick="unduhBackupJson()">📥 Backup JSON</button>
         <button type="button" class="btn-blue" onclick="document.getElementById('restoreInput').click()">📤 Restore JSON</button>
         <input type="file" id="restoreInput" accept=".json" style="display:none;" onchange="restoreJsonManual(event)">
@@ -222,16 +277,18 @@
         <thead>
           <tr>
             <th>No</th>
-            <th>Waktu & Dokter</th>
+            <th>Waktu, Dokter & Tim Jaga</th>
             <th>No. RM & Pasien</th>
             <th>L/P & Umur</th>
+            <th>Jaminan & No. BPJS</th>
             <th>Alamat</th>
-            <th>Diagnosa</th>
+            <th>Diagnosa & Tindakan</th>
+            <th>Status Akhir</th>
             <th>Aksi</th>
           </tr>
         </thead>
         <tbody id="tabelPasien">
-          <tr><td colspan="7" style="text-align:center;">Belum ada data pasien.</td></tr>
+          <tr><td colspan="9" style="text-align:center;">Belum ada data pasien.</td></tr>
         </tbody>
       </table>
     </div>
@@ -1246,7 +1303,37 @@
     inp.style.display = sel.value === 'LAINNYA' ? 'block' : 'none';
     if (sel.value !== 'LAINNYA') inp.value = '';
   }
-  
+    const daftarNamaPetugas = ['Pak Tonjo','Iin','Maulana','Tri Akbar','Riko','Yoga','Junai','Hengki','Roly','Fiona','Putri','Faruki','Joko','Siska','Mariana'];
+
+  function isiOpsiPetugas() {
+    document.querySelectorAll('.sel-ptgs').forEach((sel, idx) => {
+      sel.innerHTML = `<option value="">-- Jaga ${idx + 1} --</option>` + daftarNamaPetugas.map(n => `<option value="${n}">${n}</option>`).join('');
+    });
+    const tim = JSON.parse(localStorage.getItem('register_igd_tim_jaga') || '{}');
+    if (tim.p1) document.getElementById('petugas1').value = tim.p1;
+    if (tim.p2) document.getElementById('petugas2').value = tim.p2;
+    if (tim.p3) document.getElementById('petugas3').value = tim.p3;
+  }
+
+  function aturKotakBpjs() {
+    const jenis = document.getElementById('jenisPasien').value;
+    const inp = document.getElementById('noBpjs');
+    inp.style.display = jenis === 'BPJS' ? 'block' : 'none';
+    if (jenis !== 'BPJS') inp.value = '';
+  }
+
+  function aturKotakRujuk() {
+    const sts = document.getElementById('statusPasien').value;
+    const inp = document.getElementById('tujuanRujuk');
+    inp.style.display = sts === 'Rujuk' ? 'block' : 'none';
+    if (sts !== 'Rujuk') inp.value = '';
+  }
+
+  if (!targetPeerId) {
+    isiOpsiPetugas();
+    aturKotakBpjs();
+  }
+
   async function simpanPasien(event) {
     event.preventDefault();
     const editIdx = parseInt(document.getElementById('editIndex').value);
@@ -1254,17 +1341,32 @@
     const kodeBulan = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
     const waktuStr = now.toLocaleDateString('id-ID') + ' ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
 
+    const p1 = document.getElementById('petugas1').value;
+    const p2 = document.getElementById('petugas2').value;
+    const p3 = document.getElementById('petugas3').value;
+    localStorage.setItem('register_igd_tim_jaga', JSON.stringify({ p1, p2, p3 }));
+
+    const jenis = document.getElementById('jenisPasien').value;
+    const sts = document.getElementById('statusPasien').value;
+
     const pasienBaru = {
       waktu: editIdx >= 0 ? dataPasien[editIdx].waktu : waktuStr,
       kodeBulan: editIdx >= 0 ? dataPasien[editIdx].kodeBulan : kodeBulan,
       nik: document.getElementById('nik').value.trim(),
       noRm: document.getElementById('noRm').value.trim().toUpperCase(),
       dokter: document.getElementById('dokter').value,
+      petugas1: p1, petugas2: p2, petugas3: p3,
+      petugas: [p1, p2, p3].filter(Boolean).join(', '),
       nama: document.getElementById('nama').value.trim().toUpperCase(),
       kelamin: document.getElementById('kelamin').value,
       umur: document.getElementById('umur').value,
-            alamat: document.getElementById('alamat').value === 'LAINNYA' ? (document.getElementById('alamatManual').value.trim().toUpperCase() || 'LAINNYA') : document.getElementById('alamat').value,
-      diagnosa: document.getElementById('diagnosa').value.trim()
+      alamat: document.getElementById('alamat').value === 'LAINNYA' ? (document.getElementById('alamatManual').value.trim().toUpperCase() || 'LAINNYA') : document.getElementById('alamat').value,
+      jenisPasien: jenis,
+      noBpjs: jenis === 'BPJS' ? document.getElementById('noBpjs').value.trim() : '-',
+      statusPasien: sts,
+      tujuanRujuk: sts === 'Rujuk' ? document.getElementById('tujuanRujuk').value.trim() : '',
+      diagnosa: document.getElementById('diagnosa').value.trim(),
+      tindakan: document.getElementById('tindakan').value.trim()
     };
 
     if (editIdx >= 0) {
@@ -1273,6 +1375,8 @@
     } else {
       dataPasien.unshift(pasienBaru);
       document.getElementById('formIgd').reset();
+      isiOpsiPetugas();
+      aturKotakAlamat(); aturKotakBpjs(); aturKotakRujuk();
       document.getElementById('previewKtp').style.display = 'none';
       document.getElementById('rotateToolbar').style.display = 'none';
       document.getElementById('ocrRawBox').style.display = 'none';
@@ -1283,17 +1387,20 @@
     perbaruiOpsiBulan();
     renderTabel();
   }
-
   function editPasien(indexAsli) {
     const p = dataPasien[indexAsli];
     document.getElementById('editIndex').value = indexAsli;
     document.getElementById('nik').value = p.nik;
     document.getElementById('noRm').value = p.noRm;
     document.getElementById('dokter').value = p.dokter;
+    document.getElementById('petugas1').value = p.petugas1 || '';
+    document.getElementById('petugas2').value = p.petugas2 || '';
+    document.getElementById('petugas3').value = p.petugas3 || '';
     document.getElementById('nama').value = p.nama;
     document.getElementById('kelamin').value = p.kelamin;
     document.getElementById('umur').value = p.umur;
-        const selAlamat = document.getElementById('alamat');
+
+    const selAlamat = document.getElementById('alamat');
     if ([...selAlamat.options].some(o => o.value === p.alamat)) {
       selAlamat.value = p.alamat;
       aturKotakAlamat();
@@ -1303,7 +1410,14 @@
       document.getElementById('alamatManual').value = p.alamat;
     }
 
+    document.getElementById('jenisPasien').value = p.jenisPasien || 'BPJS';
+    aturKotakBpjs();
+    document.getElementById('noBpjs').value = (p.noBpjs && p.noBpjs !== '-') ? p.noBpjs : '';
+    document.getElementById('statusPasien').value = p.statusPasien || 'Observasi';
+    aturKotakRujuk();
+    document.getElementById('tujuanRujuk').value = p.tujuanRujuk || '';
     document.getElementById('diagnosa').value = p.diagnosa;
+    document.getElementById('tindakan').value = p.tindakan || '';
 
     document.getElementById('btnSimpan').innerText = "💾 Update Data Pasien";
     document.getElementById('btnBatal').style.display = "block";
@@ -1313,6 +1427,10 @@
   function batalEdit() {
     document.getElementById('editIndex').value = "-1";
     document.getElementById('formIgd').reset();
+    isiOpsiPetugas();
+    aturKotakAlamat();
+    aturKotakBpjs();
+    aturKotakRujuk();
     document.getElementById('btnSimpan').innerText = "💾 Simpan Register IGD";
     document.getElementById('btnBatal').style.display = "none";
     document.getElementById('previewKtp').style.display = 'none';
@@ -1332,32 +1450,21 @@
     const select = document.getElementById('filterBulan');
     const nilaiSebelumnya = select.value;
     const daftarBulan = [...new Set(dataPasien.map(p => p.kodeBulan))].sort().reverse();
-
     select.innerHTML = '<option value="SEMUA">📅 Semua Bulan</option>';
     daftarBulan.forEach(kb => {
       const [thn, bln] = kb.split('-');
-      const label = `${namaBulan[parseInt(bln) - 1]} ${thn}`;
-      select.innerHTML += `<option value="${kb}">${label}</option>`;
+      select.innerHTML += `<option value="${kb}">${namaBulan[parseInt(bln) - 1]} ${thn}</option>`;
     });
-
-    if ([...select.options].some(o => o.value === nilaiSebelumnya)) {
-      select.value = nilaiSebelumnya;
-    }
+    if ([...select.options].some(o => o.value === nilaiSebelumnya)) select.value = nilaiSebelumnya;
   }
 
-  function resetHalamanDanRender() {
-    halamanAktif = 1;
-    renderTabel();
-  }
-
-  function gantiHalaman(arah) {
-    halamanAktif += arah;
-    renderTabel();
-  }
+  function resetHalamanDanRender() { halamanAktif = 1; renderTabel(); }
+  function gantiHalaman(arah) { halamanAktif += arah; renderTabel(); }
 
   function renderTabel() {
     const keyword = document.getElementById('cariPasien').value.toLowerCase();
     const filterBln = document.getElementById('filterBulan').value;
+    const filterSts = document.getElementById('filterStatus').value;
     const now = new Date();
     const bulanIniKode = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 
@@ -1367,13 +1474,11 @@
     const hasilFilter = dataPasien
       .map((item, idx) => ({ ...item, indexAsli: idx }))
       .filter(p => {
+        const sts = p.statusPasien || 'Observasi';
         const cocokBulan = filterBln === 'SEMUA' || p.kodeBulan === filterBln;
-        const cocokCari =
-          p.nama.toLowerCase().includes(keyword) ||
-          p.nik.includes(keyword) ||
-          p.noRm.toLowerCase().includes(keyword) ||
-          p.diagnosa.toLowerCase().includes(keyword);
-        return cocokBulan && cocokCari;
+        const cocokStatus = filterSts === 'SEMUA' || sts === filterSts;
+        const cocokCari = [p.nama, p.nik, p.noBpjs, p.noRm, p.petugas, p.diagnosa, p.tindakan].some(v => (v || '').toLowerCase().includes(keyword));
+        return cocokBulan && cocokStatus && cocokCari;
       });
 
     const totalHalaman = Math.max(1, Math.ceil(hasilFilter.length / barisPerHalaman));
@@ -1382,80 +1487,73 @@
 
     const mulai = (halamanAktif - 1) * barisPerHalaman;
     const dataTampil = hasilFilter.slice(mulai, mulai + barisPerHalaman);
-
     document.getElementById('infoHalaman').innerText = `Halaman ${halamanAktif} dari ${totalHalaman}`;
 
     const tbody = document.getElementById('tabelPasien');
     if (dataTampil.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Tidak ada data pasien ditemukan.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;">Tidak ada data pasien ditemukan.</td></tr>';
       return;
     }
 
-        const esc = (t) => String(t || '').replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
-    tbody.innerHTML = dataTampil.map((p, i) => `
-      <tr>
+    const esc = (t) => String(t || '').replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+    tbody.innerHTML = dataTampil.map((p, i) => {
+      const sts = p.statusPasien || 'Observasi';
+      const mapSts = {
+        'Observasi': ['row-obs', 'badge-obs', '🟡 Observasi'],
+        'Rawat Inap': ['row-ranap', 'badge-ranap', '🔵 Rawat Inap'],
+        'Rujuk': ['row-rujuk', 'badge-rujuk', '🔴 Rujuk'],
+        'Pulang': ['row-pulang', 'badge-pulang', '🟢 Pulang']
+      };
+      const [rCls, bCls, bTxt] = mapSts[sts] || mapSts['Observasi'];
+      const bJns = (p.jenisPasien === 'BPJS')
+        ? `<span class="badge badge-bpjs">BPJS</span><br><small>${esc(p.noBpjs || '-')}</small>`
+        : `<span class="badge badge-umum">Umum</span>`;
+      const rjk = (sts === 'Rujuk' && p.tujuanRujuk) ? `<br><small style="color:#b71c1c;">→ ${esc(p.tujuanRujuk)}</small>` : '';
+
+      return `<tr class="${rCls}">
         <td>${mulai + i + 1}</td>
-        <td><small>${esc(p.waktu)}</small><br><strong>${esc(p.dokter)}</strong></td>
+        <td><small>${esc(p.waktu)}</small><br><strong>${esc(p.dokter)}</strong><br><small style="color:#1b5e20;"><strong>Jaga:</strong> ${esc(p.petugas || '-')}</small></td>
         <td><strong>${esc(p.noRm)}</strong><br>${esc(p.nama)}<br><small>NIK: ${esc(p.nik)}</small></td>
         <td>${esc(p.kelamin)}<br>${esc(p.umur)} Thn</td>
+        <td>${bJns}</td>
         <td>${esc(p.alamat)}</td>
-        <td>${esc(p.diagnosa)}</td>
+        <td><strong>Dx:</strong> ${esc(p.diagnosa)}<br><small><strong>Tx:</strong> ${esc(p.tindakan || '-')}</small></td>
+        <td><span class="badge ${bCls}">${bTxt}</span>${rjk}</td>
         <td>
           <button type="button" class="btn-orange btn-sm" onclick="editPasien(${p.indexAsli})">✏️</button>
           <button type="button" class="btn-red btn-sm" onclick="hapusPasien(${p.indexAsli})">🗑️</button>
         </td>
-      </tr>
-    `).join('');
+      </tr>`;
+    }).join('');
   }
-
   async function buatFileJsonBaru() {
-    if (!window.showSaveFilePicker) {
-      alert("Browser Anda tidak mendukung simpan langsung ke file. Gunakan tombol Backup JSON.");
-      return;
-    }
+    if (!window.showSaveFilePicker) return alert("Browser Anda tidak mendukung simpan langsung ke file. Gunakan tombol Backup JSON.");
     try {
-      fileHandle = await window.showSaveFilePicker({
-        suggestedName: 'database_igd.json',
-        types: [{ description: 'JSON File', accept: { 'application/json': ['.json'] } }]
-      });
+      fileHandle = await window.showSaveFilePicker({ suggestedName: 'database_igd.json', types: [{ description: 'JSON File', accept: { 'application/json': ['.json'] } }] });
       await simpanKeStorageDanFile();
       const status = document.getElementById('dbStatus');
       status.innerText = `✅ Terhubung ke file: ${fileHandle.name}`;
       status.classList.add('connected');
-    } catch (e) {
-      if (e.name !== 'AbortError') {
-        alert("Browser memblokir akses langsung ke Drive D karena file dibuka biasa (file://). Jalankan lewat Live Server / localhost, atau gunakan tombol Backup JSON.");
-      }
-    }
+    } catch (e) {}
   }
 
   async function bukaFileJson() {
-    if (!window.showOpenFilePicker) {
-      alert("Browser Anda tidak mendukung buka file langsung. Gunakan tombol Restore JSON.");
-      return;
-    }
+    if (!window.showOpenFilePicker) return alert("Browser Anda tidak mendukung buka file langsung. Gunakan tombol Restore JSON.");
     try {
-      [fileHandle] = await window.showOpenFilePicker({
-        types: [{ description: 'JSON File', accept: { 'application/json': ['.json'] } }]
-      });
-      const file = await fileHandle.getFile();
-      const isi = await file.text();
-      dataPasien = JSON.parse(isi);
+      [fileHandle] = await window.showOpenFilePicker({ types: [{ description: 'JSON File', accept: { 'application/json': ['.json'] } }] });
+      dataPasien = JSON.parse(await (await fileHandle.getFile()).text());
       localStorage.setItem('register_igd_data', JSON.stringify(dataPasien));
       const status = document.getElementById('dbStatus');
       status.innerText = `✅ Terhubung ke file: ${fileHandle.name}`;
       status.classList.add('connected');
-      perbaruiOpsiBulan();
-      renderTabel();
+      perbaruiOpsiBulan(); renderTabel();
     } catch (e) { alert("Gagal membaca file JSON."); }
   }
 
   function unduhBackupJson() {
-    const blob = new Blob([JSON.stringify(dataPasien, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `backup_igd_${new Date().toISOString().slice(0,10)}.json`;
-    a.click();
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(dataPasien, null, 2)], { type: 'application/json' }));
+    a.download = `backup_igd_${new Date().toISOString().slice(0,10)}.json`; a.click();
   }
 
   function restoreJsonManual(event) {
@@ -1466,27 +1564,70 @@
       try {
         dataPasien = JSON.parse(e.target.result);
         await simpanKeStorageDanFile();
-        perbaruiOpsiBulan();
-        renderTabel();
+        perbaruiOpsiBulan(); renderTabel();
         alert("Data berhasil dipulihkan!");
       } catch (err) { alert("Format file JSON tidak valid."); }
     };
     reader.readAsText(file);
   }
 
-    function unduhExcelCsv() {
+  function unduhExcelCsv() {
     if (dataPasien.length === 0) return alert("Belum ada data untuk diunduh.");
-    let csv = "\uFEFFNo;Waktu;Dokter;No RM;NIK;Nama Pasien;Jenis Kelamin;Umur;Alamat;Diagnosa\n";
+    const esc = (t) => String(t || '').replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+    const bgStatus = { 'Observasi': '#fffde7', 'Rawat Inap': '#e3f2fd', 'Rujuk': '#ffebee', 'Pulang': '#f1f8e9' };
+    const LT = '<';
+
+    let html = LT + 'html xmlns:x="urn:schemas-microsoft-com:office:excel">' + LT + 'head>' + LT + 'meta charset="UTF-8">' + LT + 'style>';
+    html += 'table { border-collapse: collapse; font-family: Calibri, Arial, sans-serif; font-size: 11pt; }';
+    html += 'th { background-color: #1b5e20; color: #ffffff; font-weight: bold; border: 1px solid #000000; padding: 9px 8px; text-align: center; }';
+    html += 'td { border: 1px solid #000000; padding: 6px 8px; vertical-align: top; mso-number-format:"\\@"; }';
+    html += '.col-petugas { background-color: #c8e6c9; color: #1b5e20; font-weight: bold; }';
+    html += LT + '/style>' + LT + '/head>' + LT + 'body>';
+    html += LT + 'h2 style="font-family:Calibri,Arial; color:#1b5e20;">LAPORAN REGISTER PASIEN IGD' + LT + '/h2>';
+    html += LT + 'table>' + LT + 'thead>' + LT + 'tr>';
+    html += LT + 'th style="width:40px;">No' + LT + '/th>';
+    html += LT + 'th style="width:125px;">Waktu Masuk' + LT + '/th>';
+    html += LT + 'th style="width:155px;">Dokter Jaga' + LT + '/th>';
+    html += LT + 'th style="width:210px; background-color:#2e7d32;">Tim Petugas Jaga (3 Orang)' + LT + '/th>';
+    html += LT + 'th style="width:110px;">No. RM' + LT + '/th>';
+    html += LT + 'th style="width:140px;">NIK' + LT + '/th>';
+    html += LT + 'th style="width:180px;">Nama Pasien' + LT + '/th>';
+    html += LT + 'th style="width:90px;">Kelamin' + LT + '/th>';
+    html += LT + 'th style="width:60px;">Umur' + LT + '/th>';
+    html += LT + 'th style="width:80px;">Jaminan' + LT + '/th>';
+    html += LT + 'th style="width:130px;">No. Kartu BPJS' + LT + '/th>';
+    html += LT + 'th style="width:150px;">Alamat / Desa' + LT + '/th>';
+    html += LT + 'th style="width:200px;">Diagnosa IGD' + LT + '/th>';
+    html += LT + 'th style="width:220px;">Tindakan / Terapi' + LT + '/th>';
+    html += LT + 'th style="width:145px;">Status Akhir' + LT + '/th>';
+    html += LT + '/tr>' + LT + '/thead>' + LT + '<tbody>';
+
     dataPasien.forEach((p, idx) => {
-      const baris = [
-        idx + 1, p.waktu, p.dokter, p.noRm, `="${p.nik}"`, p.nama, p.kelamin, p.umur, p.alamat, p.diagnosa
-      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(";");
-      csv += baris + "\n";
+      const sts = p.statusPasien || 'Observasi';
+      const stsTxt = (sts === 'Rujuk' && p.tujuanRujuk) ? `${sts} (${p.tujuanRujuk})` : sts;
+      html += LT + `tr style="background-color:${bgStatus[sts] || '#ffffff'};">`;
+      html += LT + `td style="text-align:center;">${idx + 1}` + LT + '/td>';
+      html += LT + `td>${esc(p.waktu)}` + LT + '/td>';
+      html += LT + `td>${esc(p.dokter)}` + LT + '/td>';
+      html += LT + `td class="col-petugas">${esc(p.petugas || '-')}` + LT + '/td>';
+      html += LT + `td style="text-align:center;">${esc(p.noRm)}` + LT + '/td>';
+      html += LT + `td>${esc(p.nik)}` + LT + '/td>';
+      html += LT + `td>${esc(p.nama)}` + LT + '/td>';
+      html += LT + `td style="text-align:center;">${esc(p.kelamin)}` + LT + '/td>';
+      html += LT + `td style="text-align:center;">${esc(p.umur)}` + LT + '/td>';
+      html += LT + `td style="text-align:center;">${esc(p.jenisPasien || 'Umum')}` + LT + '/td>';
+      html += LT + `td>${esc(p.noBpjs || '-')}` + LT + '/td>';
+      html += LT + `td>${esc(p.alamat)}` + LT + '/td>';
+      html += LT + `td>${esc(p.diagnosa)}` + LT + '/td>';
+      html += LT + `td>${esc(p.tindakan || '-')}` + LT + '/td>';
+      html += LT + `td style="text-align:center;">` + LT + `b>${esc(stsTxt)}` + LT + `/b>` + LT + '/td>';
+      html += LT + '/tr>';
     });
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+
+    html += LT + '/tbody>' + LT + '/table>' + LT + '/body>' + LT + '/html>';
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `register_igd_${new Date().toISOString().slice(0,10)}.csv`;
+    a.href = URL.createObjectURL(new Blob(['\uFEFF' + html], { type: 'application/vnd.ms-excel;charset=utf-8;' }));
+    a.download = `Register_IGD_Rapi_${new Date().toISOString().slice(0,10)}.xls`;
     a.click();
   }
 </script>
