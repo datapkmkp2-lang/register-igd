@@ -1,0 +1,2448 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register Pasien IGD - UPTD Puskesmas Rantau Pulut II</title>
+<script>
+  (function() {
+    var isHp = window.location.search.indexOf('scan=') !== -1;
+    var urls = [
+      String.fromCharCode(104,116,116,112,115,58,47,47,99,100,110,46,106,115,100,101,108,105,118,114,46,110,101,116,47,110,112,109,47,112,101,101,114,106,115,64,49,46,53,46,50,47,100,105,115,116,47,112,101,101,114,106,115,46,109,105,110,46,106,115)
+    ];
+    if (!isHp) {
+      urls.push(
+        String.fromCharCode(104,116,116,112,115,58,47,47,99,100,110,106,115,46,99,108,111,117,100,102,108,97,114,101,46,99,111,109,47,97,106,97,120,47,108,105,98,115,47,113,114,99,111,100,101,106,115,47,49,46,48,46,48,47,113,114,99,111,100,101,46,109,105,110,46,106,115),
+        String.fromCharCode(104,116,116,112,115,58,47,47,117,110,112,107,103,46,99,111,109,47,116,101,115,115,101,114,97,99,116,46,106,115,64,53,46,48,46,53,47,100,105,115,116,47,116,101,115,115,101,114,97,99,116,46,109,105,110,46,106,115),
+        String.fromCharCode(104,116,116,112,115,58,47,47,99,100,110,46,106,115,100,101,108,105,118,114,46,110,101,116,47,110,112,109,47,120,108,115,120,45,106,115,45,115,116,121,108,101,64,49,46,50,46,48,47,100,105,115,116,47,120,108,115,120,46,98,117,110,100,108,101,46,106,115)
+      );
+    }
+    for (var i = 0; i < urls.length; i++) {
+      document.write('<scr' + 'ipt src="' + urls[i] + '"></scr' + 'ipt>');
+    }
+  })();
+</script>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: #f0f4f8; margin: 0; padding: 15px; color: #333; }
+    .container { max-width: 1100px; margin: auto; }
+    .card { background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); margin-bottom: 20px; }
+    h1, h2 { margin-top: 0; color: #1b5e20; }
+    .header-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 2px solid #e8f5e9; padding-bottom: 12px; margin-bottom: 15px; }
+    .db-status { font-size: 13px; padding: 5px 10px; border-radius: 6px; background: #fff3e0; color: #e65100; font-weight: bold; }
+    .db-status.connected { background: #e8f5e9; color: #1b5e20; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1.3fr; gap: 20px; }
+    @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+    .form-group { margin-bottom: 12px; }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    tr.row-obs { background-color: #fffde7; }
+    tr.row-ranap { background-color: #e3f2fd; }
+    tr.row-rujuk { background-color: #ffebee; }
+    tr.row-pulang { background-color: #f1f8e9; }
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 700; margin-top: 2px; }
+    .badge-bpjs { background: #e8f5e9; color: #1b5e20; border: 1px solid #81c784; }
+    .badge-umum { background: #eceff1; color: #37474f; border: 1px solid #b0bec5; }
+    .badge-obs { background: #fbc02d; color: #000; }
+    .badge-ranap { background: #1976d2; color: #fff; }
+    .badge-rujuk { background: #d32f2f; color: #fff; }
+    .badge-pulang { background: #388e3c; color: #fff; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: #444; }
+    input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #2e7d32; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    button { border: none; padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    button:hover { opacity: 0.9; }
+    .btn-green { background: #2e7d32; color: #fff; }
+    .btn-blue { background: #1565c0; color: #fff; }
+    .btn-orange { background: #ef6c00; color: #fff; }
+    .btn-red { background: #c62828; color: #fff; }
+    .btn-dark { background: #37474f; color: #fff; }
+    .btn-gray { background: #e0e0e0; color: #333; }
+    .btn-sm { padding: 4px 8px; font-size: 12px; }
+    .btn-full { width: 100%; padding: 11px; font-size: 14px; }
+    .scan-box { background: #f9fbe7; border: 1px dashed #8bc34a; padding: 12px; border-radius: 8px; text-align: center; }
+    .qr-area { display: none; flex-direction: column; align-items: center; margin-top: 12px; padding: 12px; background: #fff; border-radius: 8px; border: 1px solid #ddd; }
+    #qrBox img, #qrBox canvas { margin: auto; display: block; }
+    .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .search-filter { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; }
+    .search-filter input { max-width: 280px; }
+    .search-filter select { max-width: 180px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border: 1px solid #e0e0e0; padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: #1b5e20; color: #fff; }
+    tr:nth-child(even) { background: #f9f9f9; }
+    .pagination { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; flex-wrap: wrap; gap: 10px; }
+    .stats { font-size: 12px; color: #555; margin-bottom: 10px; }
+    .rm-input { background: #f1f8e9; font-weight: bold; color: #1b5e20; }
+    .ocr-debug { display: none; font-size: 11px; text-align: left; background: #263238; color: #eceff1; padding: 8px; border-radius: 6px; margin-top: 8px; max-height: 110px; overflow-y: auto; white-space: pre-wrap; font-family: monospace; }
+    .cam-wrap { position: relative; width: 100%; background: #000; border-radius: 8px; overflow: hidden; margin-bottom: 10px; display: none; }
+    #hpVideo { width: 100%; display: block; }
+    .ktp-frame { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 92%; aspect-ratio: 1.585 / 1; border: 3px solid #00e676; border-radius: 10px; box-shadow: 0 0 0 9999px rgba(0,0,0,0.6); pointer-events: none; }
+    .ktp-frame-label { position: absolute; bottom: -24px; left: 0; right: 0; text-align: center; color: #00e676; font-size: 12px; font-weight: bold; text-shadow: 0 1px 2px #000; }
+
+    /* === MODUL CETAK BERKAS RM PUSKESMAS RANTAU PULUT II === */
+    .modal-overlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.65); z-index:9999; justify-content:center; align-items:center; padding:15px; }
+    .modal-box { background:#fff; max-width:580px; width:100%; border-radius:10px; padding:20px; max-height:90vh; overflow-y:auto; box-shadow:0 5px 25px rgba(0,0,0,0.3); }
+    .berkas-item { display:flex; align-items:center; gap:10px; padding:7px 10px; border:1px solid #e0e0e0; border-radius:6px; margin-bottom:6px; cursor:pointer; font-size:13px; }
+    .berkas-item:hover { background:#f1f8e9; }
+    .berkas-item input { width:auto; margin:0; transform:scale(1.2); }
+    #areaCetakRm { display:none; }
+
+    @media print {
+      @page { size: 215mm 330mm; margin: 8mm 10mm; }
+      body { background:#fff !important; padding:0 !important; margin:0 !important; }
+      #mainApp, #mobileScannerApp, #modalPilihBerkas { display:none !important; }
+      #areaCetakRm { display:block !important; width:100%; color:#000; font-family:'Times New Roman', Times, serif; font-size:10.5pt; }
+      .rm-page { page-break-after: always; break-after: page; position:relative; width:100%; box-sizing:border-box; }
+      .rm-page:last-child { page-break-after: auto; break-after: auto; }
+      .rm-landscape { page: landscapePage; }
+    }
+    @page landscapePage { size: 330mm 215mm; margin: 8mm 10mm; }
+
+    .rm-tbl { width:100%; border-collapse:collapse; font-size:9.5pt; color:#000; }
+    .rm-tbl th, .rm-tbl td { border:1px solid #000; padding:3px 5px; vertical-align:top; }
+    .rm-kop-title { font-weight:bold; font-size:10.5pt; text-align:center; line-height:1.2; }
+    .rm-kop-sub { font-size:8pt; text-align:center; line-height:1.2; }
+    .rm-form-judul { font-weight:bold; font-size:11pt; text-align:center; padding:5px; }
+    .rm-box-digit { display:inline-block; width:18px; height:20px; border:1px solid #000; text-align:center; font-weight:bold; line-height:20px; margin-right:-1px; font-size:10pt; }
+    .rm-sec-bar { background:#d9d9d9 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; font-weight:bold; text-align:center; font-size:9.5pt; padding:3px; }
+    .rm-dark-bar { background:#404040 !important; color:#fff !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; font-weight:bold; text-align:center; font-size:9pt; padding:3px; }
+    .coret { text-decoration: line-through; color:#666; }
+    .saga-wrap { position:relative; width:100%; height:290px; display:flex; justify-content:center; align-items:center; }
+    .saga-tri { width:0; height:0; border-left:115px solid transparent; border-right:115px solid transparent; border-bottom:200px solid #333; position:relative; }
+    .saga-tri span { position:absolute; top:115px; left:-45px; color:#fff; font-size:22pt; font-weight:bold; letter-spacing:3px; }
+  </style>
+</head>
+<body>
+
+<div class="container" id="mainApp">
+  <div class="card">
+    <div class="header-bar">
+      <div>
+        <h1 style="margin-bottom:4px;">🏥 Register Pasien IGD <span style="font-size:12px; background:#e8f5e9; color:#1b5e20; padding:2px 8px; border-radius:4px;">v12 + 13 Berkas RM</span></h1>
+        <div id="dbStatus" class="db-status">⚠️ Mode Browser Lokal (Belum terhubung ke file JSON)</div>
+      </div>
+      <div class="btn-group">
+        <button type="button" class="btn-blue" onclick="buatFileJsonBaru()">📄 Buat File JSON Baru</button>
+        <button type="button" class="btn-dark" onclick="bukaFileJson()">📂 Buka File JSON</button>
+        <button type="button" class="btn-red" onclick="mulaiBulanBaru()">🆕 Bulan Baru</button>
+      </div>
+    </div>
+
+    <form id="formIgd" onsubmit="simpanPasien(event)">
+      <input type="hidden" id="editIndex" value="-1">
+      <div class="grid-2">
+        <div>
+          <div class="scan-box" style="margin-bottom: 12px;">
+            <div class="btn-group" style="justify-content: center;">
+              <button type="button" class="btn-red" onclick="bukaQrScanner()">📱 Scan KTP via HP</button>
+              <button type="button" class="btn-dark" onclick="document.getElementById('fotoKtp').click()">🖼️ File PC / Galeri</button>
+              <input type="file" id="fotoKtp" accept="image/*" style="display:none;" onchange="tampilPreviewKtp(event)">
+            </div>
+            <div id="scanStatus" style="color:#c62828; font-size:12px; font-weight:600; margin-top:8px;">Klik tombol di atas untuk foto/scan KTP</div>
+
+            <div class="qr-area" id="qrContainer">
+              <div style="font-size:12px; font-weight:bold; margin-bottom:8px; color:#1b5e20;">Scan QR ini pakai kamera HP petugas:</div>
+              <div id="qrBox" style="padding:10px; background:#fff; border:1px solid #eee; min-width:190px; min-height:190px;"></div>
+              <div id="qrStatusText" style="font-size:12px; color:#1565c0; font-weight:600; margin-top:8px;">Menyiapkan kode QR...</div>
+              <button type="button" class="btn-gray" style="margin-top:8px; padding:4px 12px;" onclick="tutupQr()">Tutup QR</button>
+            </div>
+
+            <img id="previewKtp" src="" style="display:none; max-width:100%; max-height:220px; margin:10px auto 0; border-radius:6px; border:1px solid #ccc;">
+            <div id="rotateToolbar" style="display:none; margin-top:8px; justify-content:center; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn-dark btn-sm" onclick="putarFotoManual()">🔄 Putar 90°</button>
+              <button type="button" class="btn-blue btn-sm" onclick="scanUlangDariPreview()">🔍 Scan Ulang</button>
+              <button type="button" class="btn-gray btn-sm" onclick="toggleDebugOcr()">📄 Teks Mentah</button>
+            </div>
+            <div id="ocrRawBox" class="ocr-debug"></div>
+          </div>
+
+          <div class="form-group">
+            <label>NIK (16 Digit KTP) *</label>
+            <input type="text" id="nik" maxlength="16" placeholder="Masukkan 16 digit NIK" required oninput="buatNomorRmOtomatis()">
+          </div>
+
+          <div class="form-group">
+            <label>Nomor Rekam Medis & Tahun Masuk (Otomatis) *</label>
+            <input type="text" id="noRm" class="rm-input" placeholder="Otomatis: M0 1990 2026" required>
+          </div>
+          <div class="form-group">
+            <label>Petugas Jaga IGD (3 Orang) *</label>
+            <div class="form-row-3">
+              <select id="petugas1" class="sel-ptgs" required></select>
+              <select id="petugas2" class="sel-ptgs"></select>
+              <select id="petugas3" class="sel-ptgs"></select>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>Waktu Masuk (Otomatis / Edit)</label>
+              <input type="datetime-local" id="waktuMasuk">
+            </div>
+            <div class="form-group">
+              <label>Dokter Jaga IGD *</label>
+              <select id="dokter" required>
+                <option value="dr. Alamul Huda">dr. Alamul Huda</option>
+                <option value="dr. Nico Ferdinan">dr. Nico Ferdinan</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Nama Pasien *</label>
+            <input type="text" id="nama" placeholder="Nama lengkap pasien" required oninput="buatNomorRmOtomatis()">
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>Jenis Kelamin *</label>
+              <select id="kelamin" required>
+                <option value="">-- Otomatis / Pilih --</option>
+                <option value="Laki-laki">Laki-laki</option>
+                <option value="Perempuan">Perempuan</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Umur (Tahun) *</label>
+              <input type="number" id="umur" placeholder="Otomatis / Ketik" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Alamat (Desa / Kelurahan) *</label>
+            <select id="alamat" required onchange="aturKotakAlamat()">
+              <option value="">-- Pilih Desa --</option>
+              <option value="RANTAU PULUT">RANTAU PULUT (Kelurahan)</option>
+              <option value="SUKOREJO">SUKOREJO</option>
+              <option value="BANGUN HARJA">BANGUN HARJA</option>
+              <option value="AYAWAN">AYAWAN</option>
+              <option value="BATU AGUNG">BATU AGUNG</option>
+              <option value="BUKIT BULUH">BUKIT BULUH</option>
+              <option value="BUMI JAYA">BUMI JAYA</option>
+              <option value="DURIAN TUNGGAL">DURIAN TUNGGAL</option>
+              <option value="GANTUNG PENGAYUH">GANTUNG PENGAYUH</option>
+              <option value="MUGI PANYUHU">MUGI PANYUHU</option>
+              <option value="PANGKE">PANGKE</option>
+              <option value="RINGIN AGUNG">RINGIN AGUNG</option>
+              <option value="SUKA JAYA">SUKA JAYA</option>
+              <option value="SUKA MAJU">SUKA MAJU</option>
+              <option value="SUKA MAKMUR">SUKA MAKMUR</option>
+              <option value="SUKA MANDANG">SUKA MANDANG</option>
+              <option value="TANGGA BATU">TANGGA BATU</option>
+              <option value="TANJUNG RANGAS">TANJUNG RANGAS</option>
+              <option value="TELUK BAYUR">TELUK BAYUR</option>
+              <option value="TEWAI HARA">TEWAI HARA</option>
+              <option value="LAINNYA">LAINNYA / LUAR WILAYAH</option>
+            </select>
+            <input type="text" id="alamatManual" placeholder="Ketik desa / kota luar wilayah..." style="display:none; margin-top:6px;">
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>Jenis Pasien / Jaminan *</label>
+              <select id="jenisPasien" required onchange="aturKotakBpjs()">
+                <option value="BPJS">BPJS</option>
+                <option value="Umum">Umum</option>
+              </select>
+              <input type="text" id="noBpjs" maxlength="13" placeholder="No. Kartu BPJS (13 digit)" oninput="this.value=this.value.replace(/\D/g,'')" style="margin-top:6px;">
+            </div>
+            <div class="form-group">
+              <label>Status Akhir Pasien *</label>
+              <select id="statusPasien" required onchange="aturKotakRujuk()">
+                <option value="Observasi">🟡 Observasi</option>
+                <option value="Rawat Inap">🔵 Rawat Inap</option>
+                <option value="Rujuk">🔴 Rujuk</option>
+                <option value="Pulang">🟢 Pulang</option>
+              </select>
+              <input type="text" id="tujuanRujuk" placeholder="Tujuan RS Rujukan..." style="display:none; margin-top:6px;">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Keluhan Utama</label>
+            <input type="text" id="keluhan" placeholder="Contoh: Demam sejak 2 hari, nyeri ulu hati...">
+          </div>
+
+          <div class="form-group">
+            <label>Tanda-Tanda Vital (TTV) & GCS</label>
+            <div class="form-row-3" style="margin-bottom:6px;">
+              <input type="text" id="ttvTd" placeholder="TD: 120/80">
+              <input type="text" id="ttvN" placeholder="N: 84 x/m">
+              <input type="text" id="ttvRr" placeholder="RR: 20 x/m">
+            </div>
+            <div class="form-row-3">
+              <input type="text" id="ttvT" placeholder="Suhu: 36.8 °C">
+              <input type="text" id="ttvSpo2" placeholder="SpO2: 99%">
+              <input type="text" id="ttvGcs" placeholder="GCS: 4-5-6">
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>Diagnosa IGD *</label>
+              <textarea id="diagnosa" rows="2" placeholder="Contoh: Obs. Febris..." required></textarea>
+            </div>
+            <div class="form-group">
+              <label>Tindakan / Terapi *</label>
+              <textarea id="tindakan" rows="2" placeholder="Contoh: Infus RL, inj. PCT..." required></textarea>
+            </div>
+          </div>
+
+          <div class="btn-group">
+            <button type="submit" class="btn-green btn-full" id="btnSimpan">💾 Simpan Register IGD</button>
+            <button type="button" class="btn-gray btn-full" id="btnBatal" style="display:none;" onclick="batalEdit()">❌ Batal Edit</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+  <div class="card">
+    <h2>📋 Daftar Pasien IGD Per Bulan</h2>
+    <div class="stats">
+      Bulan ini: <strong id="countBulan">0</strong> pasien | Total seluruh data: <strong id="countTotal">0</strong> pasien
+    </div>
+
+    <div class="toolbar">
+      <div class="search-filter">
+        <input type="text" id="cariPasien" placeholder="🔍 Cari Nama / NIK / BPJS / RM / Petugas..." oninput="resetHalamanDanRender()">
+        <select id="filterBulan" onchange="resetHalamanDanRender()">
+          <option value="SEMUA">📅 Semua Bulan</option>
+        </select>
+        <select id="filterStatus" onchange="resetHalamanDanRender()">
+          <option value="SEMUA">🏥 Semua Status</option>
+          <option value="Observasi">🟡 Observasi</option>
+          <option value="Rawat Inap">🔵 Rawat Inap</option>
+          <option value="Rujuk">🔴 Rujuk</option>
+          <option value="Pulang">🟢 Pulang</option>
+        </select>
+      </div>
+      <div class="btn-group">
+        <button type="button" class="btn-green" onclick="unduhExcelCsv()">📊 Unduh Excel (Rapi)</button>
+        <button type="button" class="btn-orange" onclick="unduhBackupJson()">📥 Backup JSON</button>
+        <button type="button" class="btn-blue" onclick="document.getElementById('restoreInput').click()">📤 Restore JSON</button>
+        <input type="file" id="restoreInput" accept=".json" style="display:none;" onchange="restoreJsonManual(event)">
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Waktu, Dokter & Tim Jaga</th>
+            <th>No. RM & Pasien</th>
+            <th>L/P & Umur</th>
+            <th>Jaminan & No. BPJS</th>
+            <th>Alamat</th>
+            <th>Diagnosa & Tindakan</th>
+            <th>Status Akhir</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tabelPasien">
+          <tr><td colspan="9" style="text-align:center;">Belum ada data pasien.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination" id="paginationBox">
+      <div class="btn-group">
+        <button type="button" class="btn-gray" style="padding:6px 12px;" onclick="gantiHalaman(-1)">⬅️ Sebelumnya</button>
+        <button type="button" class="btn-gray" style="padding:6px 12px;" onclick="gantiHalaman(1)">Berikutnya ➡️</button>
+      </div>
+      <div id="infoHalaman" style="color:#555; font-weight:600;">Halaman 1 dari 1</div>
+    </div>
+  </div>
+</div>
+
+<div class="card" id="mobileScannerApp" style="display:none; max-width:480px; margin:20px auto; text-align:center;">
+  <h2 style="color:#c62828;">📷 Scanner KTP Cepat ke PC IGD</h2>
+  <p style="font-size:14px; padding:10px; background:#f5f5f5; border-radius:6px;" id="hpConnStatus">⏳ Menyambungkan ke PC...</p>
+
+  <div class="cam-wrap" id="camContainer">
+    <video id="hpVideo" autoplay playsinline></video>
+    <div class="ktp-frame">
+      <div class="ktp-frame-label">Paskan kartu KTP di dalam kotak hijau</div>
+    </div>
+  </div>
+
+  <button type="button" class="btn-green btn-full" id="btnBukaKameraLive" style="margin-bottom:8px;" onclick="mulaiKameraLive()">🎥 Buka Kamera Kotak KTP (Akurat)</button>
+  <button type="button" class="btn-red btn-full" id="btnJepretLive" style="display:none; margin-bottom:8px; padding:14px; font-size:16px;" onclick="jepretDariKameraLive()">📸 JEPRET & KIRIM SEKARANG</button>
+
+  <button type="button" class="btn-dark btn-full" style="margin-bottom:8px;" onclick="document.getElementById('hpKameraInput').click()">📁 Ambil Foto / Galeri HP</button>
+  <input type="file" id="hpKameraInput" accept="image/*" capture="environment" style="display:none;" onchange="kirimFotoKePc(event)">
+
+  <button type="button" class="btn-gray btn-full" onclick="location.reload()">🔄 Muat Ulang Koneksi</button>
+  <div id="hpSendStatus" style="margin-top:12px; font-weight:bold; font-size:13px; color:#1b5e20;"></div>
+</div>
+
+<script>
+  let dataPasien = JSON.parse(localStorage.getItem('register_igd_data')) || [];
+  let fileHandle = null;
+  let peer = null;
+  let peerReadyId = null;
+  let ocrWorker = null;
+  let halamanAktif = 1;
+  let chunkBuffer = {};
+  let lastRawImage = null;
+  let liveStream = null;
+  const barisPerHalaman = 20;
+  const namaBulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+
+  const peerConfig = {
+    debug: 0,
+    config: {
+      iceServers: [
+        { urls: String.fromCharCode(115,116,117,110,58,115,116,117,110,46,108,46,103,111,111,103,108,101,46,99,111,109,58,49,57,51,48,50) },
+        {
+          urls: String.fromCharCode(116,117,114,110,58,111,112,101,110,114,101,108,97,121,46,109,101,116,101,114,101,100,46,105,111,58,56,48),
+          username: "openrelayproject",
+          credential: "openrelayproject"
+        },
+        {
+          urls: String.fromCharCode(116,117,114,110,58,111,112,101,110,114,101,108,97,121,46,109,101,116,101,114,101,100,46,105,111,58,52,52,51),
+          username: "openrelayproject",
+          credential: "openrelayproject"
+        }
+      ],
+      iceCandidatePoolSize: 2
+    }
+  };
+
+  const targetPeerId = new URLSearchParams(window.location.search).get('scan');
+
+  if (targetPeerId) {
+    document.getElementById('mainApp').style.display = 'none';
+    document.getElementById('mobileScannerApp').style.display = 'block';
+    mulaiModeHp(targetPeerId);
+  } else {
+    perbaruiOpsiBulan();
+    renderTabel();
+    siapkanPeerPc();
+    window.addEventListener('load', siapkanWorkerOcr);
+  }
+
+  function toggleDebugOcr() {
+    const box = document.getElementById('ocrRawBox');
+    box.style.display = box.style.display === 'block' ? 'none' : 'block';
+  }
+
+  function renderGambarQr(urlTarget) {
+    const qrBox = document.getElementById('qrBox');
+    qrBox.innerHTML = '';
+    try {
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(qrBox, {
+          text: urlTarget,
+          width: 190,
+          height: 190,
+          colorDark: "#000000",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.L
+        });
+      } else {
+        throw new Error("QRCode lib unavailable");
+      }
+    } catch (e) {
+      var qrBase = String.fromCharCode(104,116,116,112,115,58,47,47,97,112,105,46,113,114,115,101,114,118,101,114,46,99,111,109,47,118,49,47,99,114,101,97,116,101,45,113,114,45,99,111,100,101,47,63,115,105,122,101,61,49,57,48,120,49,57,48,38,100,97,116,97,61);
+      qrBox.innerHTML = '<img src="' + qrBase + encodeURIComponent(urlTarget) + '" width="190" height="190" alt="QR Code">';
+    }
+  }
+
+  function siapkanPeerPc(tampilkanLangsung = false) {
+    if (typeof Peer === 'undefined') {
+      if (tampilkanLangsung) {
+        document.getElementById('qrStatusText').innerText = "❌ Library koneksi gagal dimuat. Cek internet PC.";
+      }
+      return;
+    }
+
+    if (peer && !peer.destroyed && peerReadyId) {
+      if (tampilkanLangsung) {
+        const baseUrl = window.location.href.split('?')[0];
+        renderGambarQr(baseUrl + '?scan=' + peerReadyId);
+        document.getElementById('qrStatusText').innerText = "✅ Siap! Scan QR di atas pakai kamera HP petugas.";
+      }
+      return;
+    }
+
+    if (peer) peer.destroy();
+    const sesiId = 'igd-' + Date.now().toString(36) + Math.random().toString(36).substring(2, 6);
+    peer = new Peer(sesiId, peerConfig);
+
+    peer.on('open', function(id) {
+      peerReadyId = id;
+      const box = document.getElementById('qrContainer');
+      const statusTxt = document.getElementById('qrStatusText');
+      if (box && box.style.display === 'flex') {
+        const baseUrl = window.location.href.split('?')[0];
+        renderGambarQr(baseUrl + '?scan=' + id);
+        statusTxt.innerText = "✅ Siap! Scan QR di atas pakai kamera HP petugas.";
+      }
+    });
+
+    peer.on('connection', function(conn) {
+      const statusTxt = document.getElementById('qrStatusText');
+      statusTxt.innerText = "📱 HP Petugas terhubung! Menunggu foto KTP...";
+      conn.on('open', function() {
+        conn.send({ type: 'ready' });
+      });
+      conn.on('data', function(data) {
+        if (!data) return;
+        if (data.type === 'chunk') {
+          if (!chunkBuffer[data.id]) {
+            chunkBuffer[data.id] = new Array(data.total);
+          }
+          chunkBuffer[data.id][data.index] = data.part;
+          const diterima = chunkBuffer[data.id].filter(Boolean).length;
+          statusTxt.innerText = "📥 Menerima foto (" + Math.round((diterima / data.total) * 100) + "%)...";
+          conn.send({ type: 'ack', id: data.id, index: data.index });
+          if (diterima === data.total) {
+            const fullImage = chunkBuffer[data.id].join('');
+            delete chunkBuffer[data.id];
+            document.getElementById('qrContainer').style.display = 'none';
+            tampilkanDanBacaGambar(fullImage);
+          }
+        } else if (data.image) {
+          document.getElementById('qrContainer').style.display = 'none';
+          tampilkanDanBacaGambar(data.image);
+        }
+      });
+    });
+
+    peer.on('error', function(err) {
+      console.warn("PeerJS info:", err);
+      peerReadyId = null;
+      const statusTxt = document.getElementById('qrStatusText');
+      if (statusTxt) statusTxt.innerText = "⚠️ Mengulang koneksi server QR...";
+      setTimeout(() => siapkanPeerPc(false), 1500);
+    });
+  }
+
+  function bukaQrScanner() {
+    const box = document.getElementById('qrContainer');
+    const statusTxt = document.getElementById('qrStatusText');
+    const qrBox = document.getElementById('qrBox');
+
+    box.style.display = 'flex';
+    qrBox.innerHTML = '<div style="padding:75px 0; font-size:12px; color:#666;">Memuat QR...</div>';
+    statusTxt.innerText = "⏳ Menghubungkan sesi ke server...";
+
+    siapkanPeerPc(true);
+  }
+
+  function tutupQr() {
+    document.getElementById('qrContainer').style.display = 'none';
+  }
+  let pendingAck = null;
+
+  function mulaiModeHp(pcId) {
+    const statusEl = document.getElementById('hpConnStatus');
+    if (typeof Peer === 'undefined') {
+      statusEl.innerText = "❌ Gagal memuat sistem koneksi. Periksa internet HP.";
+      return;
+    }
+
+    const hpPeer = new Peer(peerConfig);
+    function sambungkanKePc() {
+      const conn = hpPeer.connect(pcId, { reliable: true });
+      const setTerhubung = () => {
+        statusEl.innerHTML = "✅ <b>Terhubung ke Komputer IGD!</b><br>Paskan KTP dalam kotak hijau lalu Jepret";
+        statusEl.style.background = "#e8f5e9";
+        statusEl.style.color = "#1b5e20";
+        window.activeConn = conn;
+      };
+      conn.on('open', setTerhubung);
+      conn.on('data', function(d) {
+        if (d && d.type === 'ready') setTerhubung();
+      });
+      conn.on('close', function() {
+        statusEl.innerHTML = "⚠️ Koneksi terputus. Menyambungkan ulang...";
+        statusEl.style.background = "#fff3e0";
+        window.activeConn = null;
+        setTimeout(sambungkanKePc, 1500);
+      });
+      conn.on('error', function(err) {
+        statusEl.innerHTML = "❌ Gangguan jaringan: " + err.type;
+      });
+    }
+
+    hpPeer.on('open', sambungkanKePc);
+  }
+
+  async function mulaiKameraLive() {
+    const statusEl = document.getElementById('hpSendStatus');
+    try {
+      if (liveStream) {
+        liveStream.getTracks().forEach(t => t.stop());
+      }
+      liveStream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: { ideal: 'environment' },
+          width: { ideal: 1920 },
+          height: { ideal: 1080 }
+        },
+        audio: false
+      });
+      const video = document.getElementById('hpVideo');
+      video.srcObject = liveStream;
+      document.getElementById('camContainer').style.display = 'block';
+      document.getElementById('btnJepretLive').style.display = 'block';
+      document.getElementById('btnBukaKameraLive').innerText = '🔄 Reset Kamera';
+      statusEl.innerText = "";
+    } catch (err) {
+      alert("Izin kamera ditolak. Gunakan tombol 'Ambil Foto / Galeri HP'.");
+    }
+  }
+
+  async function jepretDariKameraLive() {
+    const video = document.getElementById('hpVideo');
+    if (!video.videoWidth) return;
+
+    const vw = video.videoWidth;
+    const vh = video.videoHeight;
+    const cropW = Math.round(vw * 0.92);
+    const cropH = Math.round(cropW / 1.585);
+    const sx = Math.round((vw - cropW) / 2);
+    const sy = Math.max(0, Math.round((vh - cropH) / 2));
+    const finalH = Math.min(vh, cropH);
+
+    const canvas = document.createElement('canvas');
+    const targetW = 950;
+    const scale = targetW / cropW;
+    canvas.width = targetW;
+    canvas.height = Math.round(finalH * scale);
+
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(video, sx, sy, cropW, finalH, 0, 0, canvas.width, canvas.height);
+
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+    kirimDataUrlKePc(dataUrl);
+  }
+
+  async function kirimFotoKePc(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const compressedImage = await siapkanGambarKtp(file, 950, 0.78);
+    kirimDataUrlKePc(compressedImage);
+    event.target.value = "";
+  }
+
+  function kirimDataUrlKePc(dataUrl) {
+    const statusEl = document.getElementById('hpSendStatus');
+    if (!window.activeConn || !window.activeConn.open) {
+      alert("Koneksi ke PC belum siap atau terputus. Silakan klik Muat Ulang atau scan ulang QR.");
+      return;
+    }
+
+    statusEl.innerText = "⚡ Mengirim foto KTP ke PC...";
+    try {
+      const chunkSize = 32000;
+      const totalChunks = Math.ceil(dataUrl.length / chunkSize);
+      const transferId = Date.now().toString(36);
+
+      for (let i = 0; i < totalChunks; i++) {
+        const part = dataUrl.slice(i * chunkSize, (i + 1) * chunkSize);
+        window.activeConn.send({
+          type: 'chunk',
+          id: transferId,
+          index: i,
+          total: totalChunks,
+          part: part
+        });
+      }
+
+      statusEl.innerText = "✅ Terkirim seketika! Langsung terbaca di layar PC.";
+    } catch (err) {
+      console.error(err);
+      statusEl.innerText = "❌ Gagal mengirim foto. Coba ulangi.";
+    }
+  }
+
+  async function siapkanWorkerOcr() {
+    if (typeof Tesseract === 'undefined' || ocrWorker) return;
+    try {
+      ocrWorker = await Tesseract.createWorker('ind');
+    } catch (e) {
+      console.warn("Worker init deferred:", e);
+    }
+  }
+
+  function siapkanGambarKtp(fileOrDataUrl, maxWidth = 1150, quality = 0.85) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = function() {
+        let w = img.width;
+        let h = img.height;
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+
+        if (h > w * 1.1) {
+          const scale = Math.min(1, maxWidth / h);
+          canvas.width = Math.round(h * scale);
+          canvas.height = Math.round(w * scale);
+          ctx.translate(canvas.width / 2, canvas.height / 2);
+          ctx.rotate(-90 * Math.PI / 180);
+          ctx.drawImage(img, -canvas.height / 2, -canvas.width / 2, canvas.height, canvas.width);
+        } else {
+          const scale = Math.min(1, maxWidth / w);
+          canvas.width = Math.round(w * scale);
+          canvas.height = Math.round(h * scale);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        }
+
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = reject;
+
+      if (typeof fileOrDataUrl === 'string') {
+        img.src = fileOrDataUrl;
+      } else {
+        const reader = new FileReader();
+        reader.onload = e => { img.src = e.target.result; };
+        reader.onerror = reject;
+        reader.readAsDataURL(fileOrDataUrl);
+      }
+    });
+  }
+  function buatGambarOcrCepat(dataUrl) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = function() {
+        const sw = Math.round(img.width * 0.76);
+        const sh = img.height;
+        const targetW = 1800;
+        const scale = targetW / sw;
+        const canvas = document.createElement('canvas');
+        canvas.width = targetW;
+        canvas.height = Math.round(sh * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, sw, sh, 0, 0, canvas.width, canvas.height);
+
+        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const d = imgData.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          const kontras = Math.min(255, Math.max(0, (gray - 128) * 1.55 + 128));
+          d[i] = d[i + 1] = d[i + 2] = kontras;
+        }
+
+        ctx.putImageData(imgData, 0, 0);
+        resolve(canvas.toDataURL('image/png'));
+      };
+      img.src = dataUrl;
+    });
+  }
+
+  function putarCanvas90(dataUrl, derajat = 90) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        if (derajat === 90 || derajat === 270) {
+          canvas.width = img.height;
+          canvas.height = img.width;
+        } else {
+          canvas.width = img.width;
+          canvas.height = img.height;
+        }
+        ctx.translate(canvas.width / 2, canvas.height / 2);
+        ctx.rotate(derajat * Math.PI / 180);
+        ctx.drawImage(img, -img.width / 2, -img.height / 2);
+        resolve(canvas.toDataURL('image/jpeg', 0.88));
+      };
+      img.src = dataUrl;
+    });
+  }
+
+  function tampilkanDanBacaGambar(dataUrl) {
+    lastRawImage = dataUrl;
+    const prev = document.getElementById('previewKtp');
+    prev.src = dataUrl;
+    prev.style.display = 'block';
+    document.getElementById('rotateToolbar').style.display = 'flex';
+    bacaKtpOtomatis(dataUrl, 'scanStatus', true);
+  }
+
+  async function putarFotoManual() {
+    if (!lastRawImage) return;
+    const rotated = await putarCanvas90(lastRawImage, 90);
+    lastRawImage = rotated;
+    document.getElementById('previewKtp').src = rotated;
+    bacaKtpOtomatis(rotated, 'scanStatus', false);
+  }
+
+  function scanUlangDariPreview() {
+    if (!lastRawImage) return;
+    bacaKtpOtomatis(lastRawImage, 'scanStatus', false);
+  }
+
+  function perbaikiAngkaNik(teks) {
+    return teks
+      .replace(/[OoDQ]/g, '0')
+      .replace(/[Il|!i]/g, '1')
+      .replace(/[Zz]/g, '2')
+      .replace(/[Ee]/g, '3')
+      .replace(/[Aa]/g, '4')
+      .replace(/[Ss$]/g, '5')
+      .replace(/[Gb]/g, '6')
+      .replace(/[Tt?]/g, '7')
+      .replace(/[Bb]/g, '8')
+      .replace(/[gq]/g, '9');
+  }
+
+  function hitungUmurDariNik(nik) {
+    if (!/^\d{16}$/.test(nik)) return null;
+    let tgl = parseInt(nik.substring(6, 8), 10);
+    const bln = parseInt(nik.substring(8, 10), 10);
+    const yy = parseInt(nik.substring(10, 12), 10);
+    if (isNaN(tgl) || isNaN(bln) || isNaN(yy)) return null;
+
+    let kelamin = 'Laki-laki';
+    if (tgl > 40) {
+      kelamin = 'Perempuan';
+      tgl -= 40;
+    }
+    if (tgl < 1 || tgl > 31 || bln < 1 || bln > 12) return null;
+
+    const hariIni = new Date();
+    const tahunSekarang = hariIni.getFullYear();
+    const duaDigitSekarang = tahunSekarang % 100;
+    const tahunLahir = (yy <= duaDigitSekarang ? 2000 : 1900) + yy;
+
+    let umur = tahunSekarang - tahunLahir;
+    const selisihBulan = hariIni.getMonth() - (bln - 1);
+    if (selisihBulan < 0 || (selisihBulan === 0 && hariIni.getDate() < tgl)) {
+      umur--;
+    }
+    return { umur: Math.max(0, umur), kelamin, tahunLahir };
+  }
+
+  function validasiNikKtp(nik) {
+    if (!/^\d{16}$/.test(nik)) return false;
+    const prov = parseInt(nik.substring(0, 2), 10);
+    const kab = parseInt(nik.substring(2, 4), 10);
+    if (prov < 11 || prov > 96 || kab < 1) return false;
+    let tgl = parseInt(nik.substring(6, 8), 10);
+    if (tgl > 40) tgl -= 40;
+    const bln = parseInt(nik.substring(8, 10), 10);
+    if (tgl < 1 || tgl > 31 || bln < 1 || bln > 12) return false;
+    const info = hitungUmurDariNik(nik);
+    if (!info || info.umur > 120) return false;
+    return true;
+  }
+
+  function koreksiEjaanOcr(teks, mode = 'nama') {
+    if (!teks) return '';
+    let hasil = teks.toUpperCase();
+    hasil = hasil.replace(/\b([A-Z])\1{2,}\b/g, '$1');
+
+    if (mode === 'nama') {
+      hasil = hasil
+        .replace(/0/g, 'O')
+        .replace(/1/g, 'I')
+        .replace(/5/g, 'S')
+        .replace(/8/g, 'B')
+        .replace(/[^A-Z\s'.-]/g, ' ');
+    } else {
+      hasil = hasil
+        .replace(/\b(JL|JLN)\b\.?/g, 'JL.')
+        .replace(/\b(DS|DESA)\b\.?/g, 'DESA')
+        .replace(/\b(KEL)\b\.?/g, 'KEL.')
+        .replace(/\b(KEC)\b\.?/g, 'KEC.')
+        .replace(/\b(KAB)\b\.?/g, 'KAB.')
+        .replace(/\b(RT|R1)\s*[:.-]?\s*(\d{1,3})\s*[\/\\|I1l]\s*(RW|R\w)?\s*[:.-]?\s*(\d{1,3})/g, 'RT $2 / RW $4')
+        .replace(/[^A-Z0-9\s.,/-]/g, ' ');
+    }
+
+    const kamus = {
+      'MUHAMAD': 'MUHAMMAD',
+      'ABDULAH': 'ABDULLAH',
+      'PEMATANG PANJAN': 'PEMATANG PANJANG',
+      'KUALA PEMBUAN': 'KUALA PEMBUANG',
+      'SERUYAN HILR': 'SERUYAN HILIR'
+    };
+    for (const [salah, benar] of Object.entries(kamus)) {
+      hasil = hasil.replace(new RegExp('\\b' + salah + '\\b', 'g'), benar);
+    }
+    return hasil.replace(/\s+/g, ' ').replace(/^[,./\-\s]+|[,./\-\s]+$/g, '').trim();
+  }
+  function bersihSetelahTitikDua(baris, regexLabel) {
+    if (baris.includes(':')) {
+      return baris.split(':').slice(1).join(':').trim();
+    }
+    return baris.replace(regexLabel, '').replace(/^\s*[:;=.\-]+\s*/, '').trim();
+  }
+
+  function ekstrakDataDariTeks(hasilText) {
+    const barisTeks = hasilText.split('\n').map(b => b.trim()).filter(b => b.length > 0);
+    let nikDitemukan = "";
+    let kandidatNik = [];
+
+    for (let i = 0; i < barisTeks.length; i++) {
+      let baris = barisTeks[i];
+      let adaLabel = /N[I1l|]K/i.test(baris);
+      let bersih = baris.replace(/.*N[I1l|]K\s*[:;.-]?\s*/i, '').replace(/[^0-9A-Za-z|!?$]/g, '');
+      let angka = perbaikiAngkaNik(bersih);
+
+      const matches = angka.match(/\d{16}/g);
+      if (matches) {
+        matches.forEach(m => kandidatNik.push({ nik: m, prioritas: adaLabel ? 2 : 1 }));
+      }
+      if (adaLabel && barisTeks[i + 1]) {
+        let gabung = angka + perbaikiAngkaNik(barisTeks[i + 1].replace(/[^0-9A-Za-z|!?$]/g, ''));
+        const mGab = gabung.match(/\d{16}/);
+        if (mGab) kandidatNik.push({ nik: mGab[0], prioritas: 2 });
+      }
+    }
+
+    kandidatNik.sort((a, b) => b.prioritas - a.prioritas);
+    for (let k of kandidatNik) {
+      if (validasiNikKtp(k.nik)) {
+        nikDitemukan = k.nik;
+        break;
+      }
+    }
+    if (!nikDitemukan && kandidatNik.length > 0) {
+      nikDitemukan = kandidatNik[0].nik;
+    }
+
+    let namaDitemukan = "";
+    let alamatBaris = [];
+    let kelaminTeks = "";
+    let tglLahirTeks = "";
+    let modeAlamatAktif = false;
+
+    for (let i = 0; i < barisTeks.length; i++) {
+      const b = barisTeks[i];
+
+      if (!namaDitemukan && /(Nama|Narna|Narpa|Nara|Nana|Hama)/i.test(b)) {
+        let kandidat = bersihSetelahTitikDua(b, /.*(Nama|Narna|Narpa|Nara|Nana|Hama)/i);
+        if (kandidat.length < 3 && barisTeks[i + 1] && !/(Tempat|Tgl|Lahir|Jenis|Alamat)/i.test(barisTeks[i + 1])) {
+          kandidat = barisTeks[i + 1];
+        }
+        kandidat = koreksiEjaanOcr(kandidat, 'nama');
+        if (kandidat.length >= 2 && !/(TEMPAT|TGL|LAHIR|JENIS|KELAMIN)/i.test(kandidat)) {
+          namaDitemukan = kandidat;
+        }
+      }
+
+      if (!kelaminTeks && /(Jenis|Kelamin|LAKI|PEREMPUAN)/i.test(b)) {
+        if (/PEREMPUAN/i.test(b)) kelaminTeks = 'Perempuan';
+        else if (/LAKI/i.test(b)) kelaminTeks = 'Laki-laki';
+      }
+      if (!tglLahirTeks) {
+        const bAngka = perbaikiAngkaNik(b);
+        const mTgl = bAngka.match(/(\d{2})[\s\-\/.]?(\d{2})[\s\-\/.]?(19\d{2}|20\d{2})/);
+        if (mTgl) {
+          const dVal = parseInt(mTgl[1], 10);
+          const mVal = parseInt(mTgl[2], 10);
+          if (dVal >= 1 && dVal <= 31 && mVal >= 1 && mVal <= 12) {
+            tglLahirTeks = `${mTgl[1]}-${mTgl[2]}-${mTgl[3]}`;
+          }
+        }
+      }
+
+      if (/(Alamat|Alarnat|Alamal|Almat|4lamat|JL\.|JLN|DESA|KEL\.|RT\s*0)/i.test(b)) {
+        modeAlamatAktif = true;
+        let isi = bersihSetelahTitikDua(b, /.*(Alamat|Alarnat)/i);
+        if (isi.length >= 2) alamatBaris.push(isi);
+        continue;
+      }
+
+      if (modeAlamatAktif) {
+        if (/(Agama|Status|Pekerjaan|Kewarganegaraan|Berlaku|ISLAM|KRISTEN|KATOLIK|HINDU|BUDDHA)/i.test(b)) {
+          modeAlamatAktif = false;
+        } else {
+          let isiSub = b.includes(':') ? b.split(':').slice(1).join(':').trim() : b;
+          isiSub = isiSub.replace(/^(RT\/RW|RT|RW|Kel\/Desa|Kel|Desa|Kecamatan|Kec)\s*[:.-]?\s*/i, '');
+          if (isiSub.length >= 2 && alamatBaris.length < 4) {
+            alamatBaris.push(isiSub);
+          }
+        }
+      }
+    }
+
+    if (!namaDitemukan) {
+      const idxNik = barisTeks.findIndex(b => /N[I1l|]K/i.test(b) || (nikDitemukan && perbaikiAngkaNik(b).includes(nikDitemukan.slice(0, 8))));
+      const idxTtl = barisTeks.findIndex(b => /(Tempat|Tempar|Tgl|Gilahi|Lahir)/i.test(b));
+      if (idxNik >= 0 && idxTtl > idxNik + 1) {
+        const bAntara = barisTeks[idxNik + 1];
+        const pos = koreksiEjaanOcr(bAntara.includes(':') ? bAntara.split(':').slice(1).join(':') : bAntara, 'nama');
+        if (pos.length >= 3 && !/(TEMPAT|TEMPAR|GILAHI|LAHIR|JENIS|KELAMIN)/i.test(pos)) {
+          namaDitemukan = pos;
+        }
+      }
+    }
+
+    if (alamatBaris.length === 0) {
+      const idxKel = barisTeks.findIndex(b => /(Jenis|Kelamin|LAKI|PEREMPUAN|Gol)/i.test(b));
+      const idxAgm = barisTeks.findIndex(b => /(Agama|ISLAM|KRISTEN|KATOLIK|HINDU|BUDDHA)/i.test(b));
+      if (idxKel >= 0 && idxAgm > idxKel + 1) {
+        for (let k = idxKel + 1; k < idxAgm && alamatBaris.length < 4; k++) {
+          let isi = barisTeks[k].includes(':') ? barisTeks[k].split(':').slice(1).join(':').trim() : barisTeks[k];
+          if (isi.length >= 2) alamatBaris.push(isi);
+        }
+      }
+    }
+
+    const alamatDitemukan = koreksiEjaanOcr(alamatBaris.join(', '), 'alamat');
+    return { nikDitemukan, namaDitemukan, alamatDitemukan, kelaminTeks, tglLahirTeks };
+  }
+
+  async function jalankanOcr(src) {
+    if (ocrWorker) {
+      const ret = await ocrWorker.recognize(src);
+      return ret.data.text;
+    } else {
+      const ret = await Tesseract.recognize(src, 'ind');
+      return ret.data.text;
+    }
+  }
+
+  async function bacaNikKhususAngka(dataUrl) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = async function() {
+        const sx = Math.round(img.width * 0.21);
+        const sy = Math.round(img.height * 0.13);
+        const sw = Math.round(img.width * 0.58);
+        const sh = Math.round(img.height * 0.14);
+
+        async function cobaLevelKontras(level) {
+          const canvas = document.createElement('canvas');
+          canvas.width = 1600;
+          canvas.height = Math.round(sh * (1600 / sw));
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+          const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const d = imgData.data;
+          for (let i = 0; i < d.length; i += 4) {
+            const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            const k = Math.min(255, Math.max(0, (g - 128) * level + 128));
+            d[i] = d[i + 1] = d[i + 2] = k;
+          }
+          ctx.putImageData(imgData, 0, 0);
+          const r = await ocrWorker.recognize(canvas.toDataURL('image/png'));
+          const raw = r.data.text.replace(/\D/g, '');
+          const m = raw.match(/(?:6207|2207|8207)\d{12}/) || raw.match(/207\d{12}/) || raw.match(/\d{16}/);
+          let nik = m ? m[0] : '';
+          if (nik.startsWith('207')) nik = '6' + nik.slice(0, 15);
+          if (nik.startsWith('2207') || nik.startsWith('8207')) nik = '6' + nik.slice(1);
+          return nik;
+        }
+
+        try {
+          if (!ocrWorker) return resolve('');
+          await ocrWorker.setParameters({
+            tessedit_char_whitelist: '0123456789',
+            tessedit_pageseg_mode: '7'
+          });
+          let hasil = await cobaLevelKontras(1.25);
+          if (!validasiNikKtp(hasil)) {
+            const hasilSedang = await cobaLevelKontras(1.50);
+            if (validasiNikKtp(hasilSedang) || hasilSedang) hasil = hasilSedang;
+          }
+          await ocrWorker.setParameters({
+            tessedit_char_whitelist: '',
+            tessedit_pageseg_mode: '3'
+          });
+          resolve(hasil);
+        } catch (e) { resolve(''); }
+      };
+      img.src = dataUrl;
+    });
+  }
+
+  async function bacaNamaKhusus(dataUrl) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = async function() {
+        const sx = Math.round(img.width * 0.24);
+        const sy = Math.round(img.height * 0.19);
+        const sw = Math.round(img.width * 0.52);
+        const sh = Math.round(img.height * 0.10);
+        const canvas = document.createElement('canvas');
+        canvas.width = 1400;
+        canvas.height = Math.round(sh * (1400 / sw));
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const d = imgData.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          const k = Math.min(255, Math.max(0, (g - 128) * 1.7 + 128));
+          d[i] = d[i + 1] = d[i + 2] = k;
+        }
+        ctx.putImageData(imgData, 0, 0);
+        try {
+          if (ocrWorker) {
+            await ocrWorker.setParameters({ tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ .-' });
+            const r = await ocrWorker.recognize(canvas.toDataURL('image/png'));
+            await ocrWorker.setParameters({ tessedit_char_whitelist: '' });
+            let bersih = r.data.text.replace(/NAMA/gi, '').replace(/[^A-Z\s.-]/g, '').replace(/\s+/g, ' ').trim();
+            resolve(bersih.length >= 3 ? bersih : '');
+          } else { resolve(''); }
+        } catch (e) { resolve(''); }
+      };
+      img.src = dataUrl;
+    });
+  }
+
+  const GEMINI_API_KEY = "";
+
+  async function bacaKtpDenganAI(dataUrl) {
+    if (!GEMINI_API_KEY || GEMINI_API_KEY === "TEMPEL_API_KEY_DISINI") return null;
+    try {
+      const base64Data = dataUrl.split(',')[1];
+      const hostApi = "https://generativelanguage." + "googleapis.com";
+      const pathApi = "/v1beta/models/gemini-2.5-flash:generateContent?key=";
+      const urlApi = hostApi + pathApi + GEMINI_API_KEY;
+      const resp = await fetch(urlApi, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              { text: "Baca KTP Indonesia ini. Balas HANYA dengan JSON murni tanpa markdown: {\"nik\":\"16 digit angka\",\"nama\":\"NAMA LENGKAP KAPITAL\",\"kelamin\":\"Laki-laki atau Perempuan\",\"desa\":\"NAMA DESA/KELURAHAN KAPITAL\"}" },
+              { inline_data: { mime_type: "image/jpeg", data: base64Data } }
+            ]
+          }]
+        })
+      });
+      const json = await resp.json();
+      const teksAi = json.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      const bersih = teksAi.replace(/```json|```/g, '').trim();
+      return JSON.parse(bersih);
+    } catch (e) { return null; }
+  }
+
+  async function bacaKtpOtomatis(imageSrc, statusElementId, autoCobaRotasi = true) {
+    const statusEl = document.getElementById(statusElementId);
+    if (typeof Tesseract === 'undefined') {
+      statusEl.innerText = "⚠️ Foto tampil, tapi library OCR gagal dimuat.";
+      return;
+    }
+
+    statusEl.innerText = "⚡ Membaca NIK, Umur & Alamat KTP...";
+    try {
+      const dataAi = await bacaKtpDenganAI(imageSrc);
+      if (dataAi && dataAi.nik && /^\d{16}$/.test(dataAi.nik)) {
+        document.getElementById('nik').value = dataAi.nik;
+        if (dataAi.nama) document.getElementById('nama').value = dataAi.nama.toUpperCase();
+        if (dataAi.kelamin) document.getElementById('kelamin').value = dataAi.kelamin;
+        hitungUmurDariNik(dataAi.nik);
+        buatNomorRmOtomatis();
+        const desaAi = (dataAi.desa || '').toUpperCase().trim();
+        const selEl = document.getElementById('alamat');
+        if ([...selEl.options].some(o => o.value === desaAi)) {
+          selEl.value = desaAi;
+          aturKotakAlamat();
+        } else if (desaAi) {
+          selEl.value = 'LAINNYA';
+          aturKotakAlamat();
+          document.getElementById('alamatManual').value = desaAi;
+        }
+        statusEl.innerText = "✨ KTP berhasil dibaca cerdas oleh AI! Cek kembali sebelum simpan.";
+        statusEl.style.color = "#15803d";
+        return;
+      }
+
+      const imgTajam = await buatGambarOcrCepat(imageSrc);
+      let teks = await jalankanOcr(imgTajam);
+      let hasil = ekstrakDataDariTeks(teks);
+      let gambarAktif = imageSrc;
+
+      if (autoCobaRotasi && !hasil.nikDitemukan && !hasil.namaDitemukan) {
+        statusEl.innerText = "🔄 Meluruskan posisi foto KTP...";
+        const rot90 = await putarCanvas90(imageSrc, 90);
+        const tajam90 = await buatGambarOcrCepat(rot90);
+        const teks90 = await jalankanOcr(tajam90);
+        const hasil90 = ekstrakDataDariTeks(teks90);
+        if (hasil90.nikDitemukan || hasil90.namaDitemukan) {
+          hasil = hasil90;
+          teks = teks90;
+          gambarAktif = rot90;
+          lastRawImage = rot90;
+          document.getElementById('previewKtp').src = rot90;
+        }
+      }
+
+      const nikUtama = hasil.nikDitemukan;
+      const nikKhusus = await bacaNikKhususAngka(gambarAktif);
+
+      if (nikKhusus && validasiNikKtp(nikKhusus)) {
+        if (nikUtama && nikUtama.length === 16 && nikUtama.slice(12) !== '0000') {
+          hasil.nikDitemukan = nikKhusus.slice(0, 12) + nikUtama.slice(12);
+        } else {
+          hasil.nikDitemukan = nikKhusus;
+        }
+      }
+
+      if (!hasil.namaDitemukan) {
+        const namaKhusus = await bacaNamaKhusus(gambarAktif);
+        if (namaKhusus) hasil.namaDitemukan = namaKhusus;
+      }
+
+      document.getElementById('ocrRawBox').innerText = teks.trim() || "(Tidak ada teks terbaca)";
+
+      const kodeProvinsiValid = new Set([
+        '11','12','13','14','15','16','17','18','19','21',
+        '31','32','33','34','35','36','51','52','53',
+        '61','62','63','64','65','71','72','73','74','75','76',
+        '81','82','91','92','93','94','95','96'
+      ]);
+
+      const daftarDesaLokal = ['BANGUN HARJA','SUKOREJO','RANTAU PULUT','AYAWAN','BATU AGUNG','BUKIT BULUH','BUMI JAYA','DURIAN TUNGGAL','GANTUNG PENGAYUH','MUGI PANYUHU','PANGKE','RINGIN AGUNG','SUKA JAYA','SUKA MAJU','SUKA MAKMUR','SUKA MANDANG','TANGGA BATU','TANJUNG RANGAS','TELUK BAYUR','TEWAI HARA'];
+      const teksUpper = teks.toUpperCase().replace(/BANGUN\s*HAR[JI]A/g, 'BANGUN HARJA').replace(/SUK[OA]REJ[OA]/g, 'SUKOREJO');
+
+      let nikAtas = (hasil.nikDitemukan || '').replace(/\D/g, '');
+      if (/^(63107|2207|8207|6807)/.test(nikAtas)) {
+        nikAtas = '6207' + nikAtas.slice(nikAtas.startsWith('63107') ? 5 : 4);
+      }
+
+      const petaKecamatanSeruyan = {
+        'TANJUNG RANGAS': '620701', 'KUALA PEMBUANG': '620701',
+        'RANTAU PULUT': '620702', 'SUKOREJO': '620702', 'AYAWAN': '620702',
+        'BATU AGUNG': '620702', 'BUKIT BULUH': '620702', 'BUMI JAYA': '620702',
+        'DURIAN TUNGGAL': '620702', 'GANTUNG PENGAYUH': '620702', 'MUGI PANYUHU': '620702',
+        'PANGKE': '620702', 'RINGIN AGUNG': '620702', 'SUKA JAYA': '620702',
+        'SUKA MAJU': '620702', 'SUKA MAKMUR': '620702', 'SUKA MANDANG': '620702',
+        'TANGGA BATU': '620702', 'TELUK BAYUR': '620702', 'TEWAI HARA': '620702',
+        'BANGUN HARJA': '620706', 'PEMATANG PANJANG': '620706'
+      };
+
+      const desaTerdeteksi = Object.keys(petaKecamatanSeruyan).find(d => teksUpper.includes(d));
+      let kodeWilayah = nikAtas.length >= 6 ? nikAtas.slice(0, 6) : '';
+      const isProvinsiSah = kodeWilayah.length === 6 && kodeProvinsiValid.has(kodeWilayah.slice(0, 2));
+
+      const mWilayahAsli = (nikAtas + ' ' + perbaikiAngkaNik(teks)).match(/6207(0[1-9]|10)/);
+      if (mWilayahAsli) {
+        kodeWilayah = mWilayahAsli[0];
+      } else if (desaTerdeteksi) {
+        kodeWilayah = petaKecamatanSeruyan[desaTerdeteksi];
+      } else if (/^6207[0689]/.test(kodeWilayah) || !isProvinsiSah) {
+        const kecCode = (kodeWilayah.length >= 6 && /^(0[1-9]|10)$/.test(kodeWilayah.slice(4, 6)))
+          ? kodeWilayah.slice(4, 6)
+          : '02';
+        kodeWilayah = '6207' + kecCode;
+      }
+
+      let kodeTglBawah = '';
+      if (hasil.tglLahirTeks) {
+        const [ddStr, mmStr, yyyyStr] = hasil.tglLahirTeks.split('-');
+        let dd = parseInt(ddStr, 10);
+        const isPerempuan = hasil.kelaminTeks === 'Perempuan' || (nikAtas.length >= 8 && parseInt(nikAtas.slice(6, 8), 10) > 40);
+        if (isPerempuan && dd <= 31) dd += 40;
+        kodeTglBawah = String(dd).padStart(2, '0') + mmStr + yyyyStr.slice(-2);
+      }
+
+      let bagianTengah = kodeTglBawah.length === 6 ? kodeTglBawah : '';
+      if (!bagianTengah && nikAtas.length >= 12) {
+        const candTengah = nikAtas.slice(6, 12);
+        let tglNik = parseInt(candTengah.slice(0, 2), 10);
+        if (tglNik > 40) tglNik -= 40;
+        const blnNik = parseInt(candTengah.slice(2, 4), 10);
+        if (tglNik >= 1 && tglNik <= 31 && blnNik >= 1 && blnNik <= 12) {
+          bagianTengah = candTengah;
+        }
+      }
+
+      let noUrut = nikAtas.length >= 16 ? nikAtas.slice(12, 16) : '0001';
+      if (!/^\d{4}$/.test(noUrut) || noUrut === '0000' || parseInt(noUrut, 10) > 100) {
+        noUrut = '0001';
+      }
+
+      if (kodeWilayah.length === 6 && bagianTengah.length === 6) {
+        hasil.nikDitemukan = kodeWilayah + bagianTengah + noUrut;
+        document.getElementById('nik').value = hasil.nikDitemukan;
+      } else if (kodeWilayah.length === 6) {
+        document.getElementById('nik').value = kodeWilayah;
+      }
+
+      if (hasil.namaDitemukan) document.getElementById('nama').value = hasil.namaDitemukan;
+      if (hasil.kelaminTeks) document.getElementById('kelamin').value = hasil.kelaminTeks;
+      const desaCocok = daftarDesaLokal.find(d => teksUpper.includes(d));
+      if (desaCocok) {
+        document.getElementById('alamat').value = desaCocok;
+        aturKotakAlamat();
+      } else if (hasil.alamatDitemukan && hasil.alamatDitemukan.length >= 4) {
+        document.getElementById('alamat').value = 'LAINNYA';
+        aturKotakAlamat();
+        document.getElementById('alamatManual').value = hasil.alamatDitemukan;
+      }
+
+      buatNomorRmOtomatis();
+
+      if (hasil.nikDitemukan || hasil.namaDitemukan) {
+        statusEl.innerText = "✅ Data KTP berhasil terisi otomatis! Cek kembali sebelum simpan.";
+      } else {
+        statusEl.innerText = "⚠️ Foto belum terbaca jelas. Gunakan Kamera Kotak Hijau di HP.";
+      }
+    } catch (err) {
+      console.error("OCR Error:", err);
+      statusEl.innerText = "⚠️ Gagal membaca teks KTP otomatis. Silakan ketik manual.";
+    }
+  }
+  function tampilPreviewKtp(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    siapkanGambarKtp(file, 1150, 0.85).then(gambarTajam => {
+      tampilkanDanBacaGambar(gambarTajam);
+    });
+  }
+
+  function buatNomorRmOtomatis() {
+    if (document.getElementById('editIndex').value !== '-1') return;
+    const nama = document.getElementById('nama').value.trim().toUpperCase();
+    const nik = document.getElementById('nik').value.trim();
+    const tahunSaatIni = new Date().getFullYear();
+    let tahunLahir = '0000';
+
+    const infoNik = hitungUmurDariNik(nik);
+    if (infoNik) {
+      tahunLahir = String(infoNik.tahunLahir);
+      document.getElementById('kelamin').value = infoNik.kelamin;
+      document.getElementById('umur').value = infoNik.umur;
+    } else if (nik.length >= 12) {
+      const yy = parseInt(nik.substring(10, 12), 10);
+      if (!isNaN(yy)) {
+        tahunLahir = (yy <= (tahunSaatIni % 100) ? '20' : '19') + nik.substring(10, 12);
+      }
+    }
+
+    if (nama || nik) {
+      const hurufPertama = nama.replace(/[^A-Z]/g, '').charAt(0) || 'P';
+      const angkaTerakhirTahunLahir = tahunLahir.slice(-1);
+      document.getElementById('noRm').value = hurufPertama + angkaTerakhirTahunLahir + ' ' + tahunLahir + ' ' + tahunSaatIni;
+    }
+  }
+
+  async function simpanKeStorageDanFile() {
+    localStorage.setItem('register_igd_data', JSON.stringify(dataPasien));
+    if (fileHandle) {
+      try {
+        const writable = await fileHandle.createWritable();
+        await writable.write(JSON.stringify(dataPasien, null, 2));
+        await writable.close();
+      } catch (err) {
+        console.error("Gagal menulis ke file JSON:", err);
+      }
+    }
+  }
+
+  function aturKotakAlamat() {
+    const sel = document.getElementById('alamat');
+    const inp = document.getElementById('alamatManual');
+    inp.style.display = sel.value === 'LAINNYA' ? 'block' : 'none';
+    if (sel.value !== 'LAINNYA') inp.value = '';
+  }
+
+  const daftarNamaPetugas = ['Pak Tonjo','Iin','Maulana','Tri Akbar','Riko','Yoga','Junai','Hengki','Roly','Fiona','Putri','Faruki','Joko','Siska','Mariana'];
+
+  function isiOpsiPetugas() {
+    document.querySelectorAll('.sel-ptgs').forEach((sel, idx) => {
+      sel.innerHTML = `<option value="">-- Jaga ${idx + 1} --</option>` + daftarNamaPetugas.map(n => `<option value="${n}">${n}</option>`).join('');
+    });
+    const tim = JSON.parse(localStorage.getItem('register_igd_tim_jaga') || '{}');
+    if (tim.p1) document.getElementById('petugas1').value = tim.p1;
+    if (tim.p2) document.getElementById('petugas2').value = tim.p2;
+    if (tim.p3) document.getElementById('petugas3').value = tim.p3;
+  }
+
+  function aturKotakBpjs() {
+    const jenis = document.getElementById('jenisPasien').value;
+    const inp = document.getElementById('noBpjs');
+    inp.style.display = jenis === 'BPJS' ? 'block' : 'none';
+    if (jenis !== 'BPJS') inp.value = '';
+  }
+
+  function aturKotakRujuk() {
+    const sts = document.getElementById('statusPasien').value;
+    const inp = document.getElementById('tujuanRujuk');
+    inp.style.display = sts === 'Rujuk' ? 'block' : 'none';
+    if (sts !== 'Rujuk') inp.value = '';
+  }
+
+  function setWaktuMasukOtomatis() {
+    const el = document.getElementById('waktuMasuk');
+    if (!el) return;
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    el.value = now.toISOString().slice(0, 16);
+  }
+
+  if (!targetPeerId) {
+    isiOpsiPetugas();
+    aturKotakBpjs();
+    setWaktuMasukOtomatis();
+  }
+  async function simpanPasien(event) {
+    event.preventDefault();
+    const editIdx = parseInt(document.getElementById('editIndex').value);
+    const valWaktu = document.getElementById('waktuMasuk').value;
+    const tglObj = valWaktu ? new Date(valWaktu) : new Date();
+    const kodeBulan = `${tglObj.getFullYear()}-${String(tglObj.getMonth() + 1).padStart(2, '0')}`;
+    const waktuStr = tglObj.toLocaleDateString('id-ID') + ' ' + tglObj.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+    const p1 = document.getElementById('petugas1').value;
+    const p2 = document.getElementById('petugas2').value;
+    const p3 = document.getElementById('petugas3').value;
+    localStorage.setItem('register_igd_tim_jaga', JSON.stringify({ p1, p2, p3 }));
+
+    const jenis = document.getElementById('jenisPasien').value;
+    const sts = document.getElementById('statusPasien').value;
+
+    const pasienBaru = {
+      waktu: waktuStr,
+      kodeBulan: kodeBulan,
+      nik: document.getElementById('nik').value.trim(),
+      noRm: document.getElementById('noRm').value.trim().toUpperCase(),
+      dokter: document.getElementById('dokter').value,
+      petugas1: p1, petugas2: p2, petugas3: p3,
+      petugas: [p1, p2, p3].filter(Boolean).join(', '),
+      nama: document.getElementById('nama').value.trim().toUpperCase(),
+      kelamin: document.getElementById('kelamin').value,
+      umur: document.getElementById('umur').value,
+      alamat: document.getElementById('alamat').value === 'LAINNYA' ? (document.getElementById('alamatManual').value.trim().toUpperCase() || 'LAINNYA') : document.getElementById('alamat').value,
+      jenisPasien: jenis,
+      noBpjs: jenis === 'BPJS' ? document.getElementById('noBpjs').value.trim() : '-',
+      statusPasien: sts,
+      tujuanRujuk: sts === 'Rujuk' ? document.getElementById('tujuanRujuk').value.trim() : '',
+         keluhan: document.getElementById('keluhan').value.trim(),
+   ttvTd: document.getElementById('ttvTd').value.trim(),
+   ttvN: document.getElementById('ttvN').value.trim(),
+   ttvRr: document.getElementById('ttvRr').value.trim(),
+   ttvT: document.getElementById('ttvT').value.trim(),
+   ttvSpo2: document.getElementById('ttvSpo2').value.trim(),
+   ttvGcs: document.getElementById('ttvGcs').value.trim(),
+      diagnosa: document.getElementById('diagnosa').value.trim(),
+      tindakan: document.getElementById('tindakan').value.trim()
+    };
+
+    if (editIdx >= 0) {
+      dataPasien[editIdx] = pasienBaru;
+      batalEdit();
+    } else {
+      dataPasien.unshift(pasienBaru);
+      document.getElementById('formIgd').reset();
+      setWaktuMasukOtomatis();
+      isiOpsiPetugas();
+      aturKotakAlamat(); aturKotakBpjs(); aturKotakRujuk();
+      document.getElementById('previewKtp').style.display = 'none';
+      document.getElementById('rotateToolbar').style.display = 'none';
+      document.getElementById('ocrRawBox').style.display = 'none';
+      document.getElementById('scanStatus').innerText = "Klik tombol di atas untuk foto/scan KTP";
+    }
+
+    await simpanKeStorageDanFile();
+    perbaruiOpsiBulan();
+    renderTabel();
+  }
+
+  function editPasien(indexAsli) {
+    const p = dataPasien[indexAsli];
+    document.getElementById('editIndex').value = indexAsli;
+    if (p.waktu && p.kodeBulan) {
+      const mJam = p.waktu.match(/(\d{1,2})[.:](\d{2})/);
+      const mTgl = p.waktu.match(/^(\d{1,2})\//);
+      if (mJam && mTgl) {
+        document.getElementById('waktuMasuk').value = p.kodeBulan + "-" + mTgl[1].padStart(2, '0') + "T" + mJam[1].padStart(2, '0') + ":" + mJam[2];
+      }
+    }
+    
+    document.getElementById('nik').value = p.nik;
+    document.getElementById('noRm').value = p.noRm;
+    document.getElementById('dokter').value = p.dokter;
+    document.getElementById('petugas1').value = p.petugas1 || '';
+    document.getElementById('petugas2').value = p.petugas2 || '';
+    document.getElementById('petugas3').value = p.petugas3 || '';
+    document.getElementById('nama').value = p.nama;
+    document.getElementById('kelamin').value = p.kelamin;
+    document.getElementById('umur').value = p.umur;
+
+    const selAlamat = document.getElementById('alamat');
+    if ([...selAlamat.options].some(o => o.value === p.alamat)) {
+      selAlamat.value = p.alamat;
+      aturKotakAlamat();
+    } else {
+      selAlamat.value = 'LAINNYA';
+      aturKotakAlamat();
+      document.getElementById('alamatManual').value = p.alamat;
+    }
+
+    document.getElementById('jenisPasien').value = p.jenisPasien || 'BPJS';
+    aturKotakBpjs();
+    document.getElementById('noBpjs').value = (p.noBpjs && p.noBpjs !== '-') ? p.noBpjs : '';
+    document.getElementById('statusPasien').value = p.statusPasien || 'Observasi';
+    aturKotakRujuk();
+    document.getElementById('tujuanRujuk').value = p.tujuanRujuk || '';
+     document.getElementById('keluhan').value = p.keluhan || '';
+ document.getElementById('ttvTd').value = p.ttvTd || '';
+ document.getElementById('ttvN').value = p.ttvN || '';
+ document.getElementById('ttvRr').value = p.ttvRr || '';
+ document.getElementById('ttvT').value = p.ttvT || '';
+ document.getElementById('ttvSpo2').value = p.ttvSpo2 || '';
+ document.getElementById('ttvGcs').value = p.ttvGcs || '';
+    document.getElementById('diagnosa').value = p.diagnosa;
+    document.getElementById('tindakan').value = p.tindakan || '';
+
+    document.getElementById('btnSimpan').innerText = "💾 Update Data Pasien";
+    document.getElementById('btnBatal').style.display = "block";
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function batalEdit() {
+    document.getElementById('editIndex').value = "-1";
+    document.getElementById('formIgd').reset();
+    setWaktuMasukOtomatis();
+    isiOpsiPetugas();
+    aturKotakAlamat();
+    aturKotakBpjs();
+    aturKotakRujuk();
+    document.getElementById('btnSimpan').innerText = "💾 Simpan Register IGD";
+    document.getElementById('btnBatal').style.display = "none";
+    document.getElementById('previewKtp').style.display = 'none';
+    document.getElementById('rotateToolbar').style.display = 'none';
+    document.getElementById('ocrRawBox').style.display = 'none';
+  }
+
+  async function hapusPasien(indexAsli) {
+    if (!confirm(`Hapus data pasien ${dataPasien[indexAsli].nama}?`)) return;
+    dataPasien.splice(indexAsli, 1);
+    await simpanKeStorageDanFile();
+    perbaruiOpsiBulan();
+    renderTabel();
+  }
+
+  function perbaruiOpsiBulan() {
+    const select = document.getElementById('filterBulan');
+    const nilaiSebelumnya = select.value;
+    const daftarBulan = [...new Set(dataPasien.map(p => p.kodeBulan))].sort().reverse();
+    select.innerHTML = '<option value="SEMUA">📅 Semua Bulan</option>';
+    daftarBulan.forEach(kb => {
+      const [thn, bln] = kb.split('-');
+      select.innerHTML += `<option value="${kb}">${namaBulan[parseInt(bln) - 1]} ${thn}</option>`;
+    });
+    if ([...select.options].some(o => o.value === nilaiSebelumnya)) select.value = nilaiSebelumnya;
+  }
+
+  function resetHalamanDanRender() { halamanAktif = 1; renderTabel(); }
+  function gantiHalaman(arah) { halamanAktif += arah; renderTabel(); }
+  function renderTabel() {
+    const keyword = document.getElementById('cariPasien').value.toLowerCase();
+    const filterBln = document.getElementById('filterBulan').value;
+    const filterSts = document.getElementById('filterStatus').value;
+    const now = new Date();
+    const bulanIniKode = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+
+    document.getElementById('countTotal').innerText = dataPasien.length;
+    document.getElementById('countBulan').innerText = dataPasien.filter(p => p.kodeBulan === bulanIniKode).length;
+
+    const hasilFilter = dataPasien
+      .map((item, idx) => ({ ...item, indexAsli: idx }))
+      .filter(p => {
+        const sts = p.statusPasien || 'Observasi';
+        const cocokBulan = filterBln === 'SEMUA' || p.kodeBulan === filterBln;
+        const cocokStatus = filterSts === 'SEMUA' || sts === filterSts;
+        const cocokCari = [p.nama, p.nik, p.noBpjs, p.noRm, p.petugas, p.diagnosa, p.tindakan].some(v => (v || '').toLowerCase().includes(keyword));
+        return cocokBulan && cocokStatus && cocokCari;
+      });
+
+    const totalHalaman = Math.max(1, Math.ceil(hasilFilter.length / barisPerHalaman));
+    if (halamanAktif > totalHalaman) halamanAktif = totalHalaman;
+    if (halamanAktif < 1) halamanAktif = 1;
+
+    const mulai = (halamanAktif - 1) * barisPerHalaman;
+    const dataTampil = hasilFilter.slice(mulai, mulai + barisPerHalaman);
+    document.getElementById('infoHalaman').innerText = 'Halaman ' + halamanAktif + ' dari ' + totalHalaman;
+
+    const tbody = document.getElementById('tabelPasien');
+    if (dataTampil.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;">Tidak ada data pasien ditemukan.</td></tr>';
+      return;
+    }
+
+    const esc = (t) => String(t || '').replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+    tbody.innerHTML = dataTampil.map((p, i) => {
+      const sts = p.statusPasien || 'Observasi';
+      const mapSts = {
+        'Observasi': ['row-obs', 'badge-obs', '🟡 Observasi'],
+        'Rawat Inap': ['row-ranap', 'badge-ranap', '🔵 Rawat Inap'],
+        'Rujuk': ['row-rujuk', 'badge-rujuk', '🔴 Rujuk'],
+        'Pulang': ['row-pulang', 'badge-pulang', '🟢 Pulang']
+      };
+      const [rCls, bCls, bTxt] = mapSts[sts] || mapSts['Observasi'];
+      const bJns = (p.jenisPasien === 'BPJS')
+        ? '<span class="badge badge-bpjs">BPJS</span><br><small>' + esc(p.noBpjs || '-') + '</small>'
+        : '<span class="badge badge-umum">Umum</span>';
+      const rjk = (sts === 'Rujuk' && p.tujuanRujuk) ? '<br><small style="color:#b71c1c;">&rarr; ' + esc(p.tujuanRujuk) + '</small>' : '';
+
+      return '<tr class="' + rCls + '">' +
+        '<td>' + (mulai + i + 1) + '</td>' +
+        '<td><small>' + esc(p.waktu) + '</small><br><strong>' + esc(p.dokter) + '</strong><br><small style="color:#1b5e20;"><strong>Jaga:</strong> ' + esc(p.petugas || '-') + '</small></td>' +
+        '<td><strong>' + esc(p.noRm) + '</strong><br>' + esc(p.nama) + '<br><small>NIK: ' + esc(p.nik) + '</small></td>' +
+        '<td>' + esc(p.kelamin) + '<br>' + esc(p.umur) + ' Thn</td>' +
+        '<td>' + bJns + '</td>' +
+        '<td>' + esc(p.alamat) + '</td>' +
+        '<td><strong>Dx:</strong> ' + esc(p.diagnosa) + '<br><small><strong>Tx:</strong> ' + esc(p.tindakan || '-') + '</small></td>' +
+        '<td><span class="badge ' + bCls + '">' + bTxt + '</span>' + rjk + '</td>' +
+        '<td>' +
+          '<button type="button" class="btn-green btn-sm" onclick="bukaModalBerkas(' + p.indexAsli + ')" style="margin-bottom:3px;">🖨️ Berkas</button> ' +
+          '<button type="button" class="btn-orange btn-sm" onclick="editPasien(' + p.indexAsli + ')">✏️</button> ' +
+          '<button type="button" class="btn-red btn-sm" onclick="hapusPasien(' + p.indexAsli + ')">🗑️</button>' +
+        '</td></tr>';
+    }).join('');
+  }
+
+  async function mulaiBulanBaru() {
+    if (!confirm("Pastikan data bulan ini sudah di-Backup JSON atau Unduh Excel.\n\nKosongkan semua data di layar sekarang untuk memulai file bulan baru?")) return;
+    dataPasien = [];
+    fileHandle = null;
+    localStorage.setItem('register_igd_data', JSON.stringify([]));
+    const status = document.getElementById('dbStatus');
+    status.innerText = "⚠️ Mode Browser Lokal (Siap klik 'Buat File JSON Baru' untuk bulan baru)";
+    status.classList.remove('connected');
+    batalEdit();
+    perbaruiOpsiBulan();
+    renderTabel();
+    alert("Layar berhasil dikosongkan! Silakan klik '📄 Buat File JSON Baru' (misal: Register_januari.json).");
+  }
+
+  async function buatFileJsonBaru() {
+    if (!window.showSaveFilePicker) return alert("Browser Anda tidak mendukung simpan langsung ke file. Gunakan tombol Backup JSON.");
+    try {
+      fileHandle = await window.showSaveFilePicker({ suggestedName: 'database_igd.json', types: [{ description: 'JSON File', accept: { 'application/json': ['.json'] } }] });
+      await simpanKeStorageDanFile();
+      const status = document.getElementById('dbStatus');
+      status.innerText = '✅ Terhubung ke file: ' + fileHandle.name;
+      status.classList.add('connected');
+    } catch (e) {}
+  }
+
+  async function bukaFileJson() {
+    if (!window.showOpenFilePicker) return alert("Browser Anda tidak mendukung buka file langsung. Gunakan tombol Restore JSON.");
+    try {
+      [fileHandle] = await window.showOpenFilePicker({ types: [{ description: 'JSON File', accept: { 'application/json': ['.json'] } }] });
+      dataPasien = JSON.parse(await (await fileHandle.getFile()).text());
+      localStorage.setItem('register_igd_data', JSON.stringify(dataPasien));
+      const status = document.getElementById('dbStatus');
+      status.innerText = '✅ Terhubung ke file: ' + fileHandle.name;
+      status.classList.add('connected');
+      perbaruiOpsiBulan(); renderTabel();
+    } catch (e) { alert("Gagal membaca file JSON."); }
+  }
+
+  function unduhBackupJson() {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(dataPasien, null, 2)], { type: 'application/json' }));
+    a.download = 'backup_igd_' + new Date().toISOString().slice(0,10) + '.json'; a.click();
+  }
+
+  function restoreJsonManual(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async function(e) {
+      try {
+        dataPasien = JSON.parse(e.target.result);
+        await simpanKeStorageDanFile();
+        perbaruiOpsiBulan(); renderTabel();
+        alert("Data berhasil dipulihkan!");
+      } catch (err) { alert("Format file JSON tidak valid."); }
+    };
+    reader.readAsText(file);
+  }
+  function unduhExcelCsv() {
+    const filterBln = document.getElementById('filterBulan').value;
+    const dataExport = filterBln === 'SEMUA'
+      ? dataPasien
+      : dataPasien.filter(p => p.kodeBulan === filterBln);
+
+    if (dataExport.length === 0) return alert("Tidak ada data pada bulan yang dipilih.");
+
+    let labelPeriode = "SEMUA PERIODE";
+    let namaFileBln = "Semua_Bulan";
+    if (filterBln !== 'SEMUA') {
+      const [thn, bln] = filterBln.split('-');
+      labelPeriode = "PERIODE: " + namaBulan[parseInt(bln) - 1].toUpperCase() + " " + thn;
+      namaFileBln = namaBulan[parseInt(bln) - 1] + "_" + thn;
+    }
+
+    if (typeof XLSX === 'undefined') {
+      return alert("Library Excel belum termuat. Pastikan perangkat terhubung internet saat membuka halaman.");
+    }
+
+    const jmlBpjs = dataExport.filter(p => p.jenisPasien === 'BPJS').length;
+    const jmlUmum = dataExport.filter(p => p.jenisPasien !== 'BPJS').length;
+    const jmlRujuk = dataExport.filter(p => p.statusPasien === 'Rujuk').length;
+    const jmlRanap = dataExport.filter(p => p.statusPasien === 'Rawat Inap').length;
+
+    const borderAll = {
+      top: { style: "thin", color: { rgb: "000000" } },
+      bottom: { style: "thin", color: { rgb: "000000" } },
+      left: { style: "thin", color: { rgb: "000000" } },
+      right: { style: "thin", color: { rgb: "000000" } }
+    };
+
+    const styleJudul = { font: { bold: true, sz: 14, color: { rgb: "1B5E20" } } };
+    const styleSubJudul = { font: { bold: true, sz: 11, color: { rgb: "333333" } } };
+    const styleHeader = {
+      fill: { fgColor: { rgb: "1B5E20" } },
+      font: { bold: true, sz: 11, color: { rgb: "FFFFFF" } },
+      alignment: { horizontal: "center", vertical: "center", wrapText: true },
+      border: borderAll
+    };
+    const styleHeaderPetugas = {
+      fill: { fgColor: { rgb: "2E7D32" } },
+      font: { bold: true, sz: 11, color: { rgb: "FFFFFF" } },
+      alignment: { horizontal: "center", vertical: "center", wrapText: true },
+      border: borderAll
+    };
+
+    const warnaStatus = {
+      'Observasi': 'FFFDE7',
+      'Rawat Inap': 'E3F2FD',
+      'Rujuk': 'FFEBEE',
+      'Pulang': 'F1F8E9'
+    };
+
+    const rows = [
+      [{ v: "LAPORAN REGISTER PASIEN IGD", s: styleJudul }],
+      [{ v: labelPeriode + " | Total Kunjungan: " + dataExport.length + " Pasien", s: styleSubJudul }],
+      [],
+      [
+        { v: "No", s: styleHeader },
+        { v: "Waktu Masuk", s: styleHeader },
+        { v: "Dokter Jaga", s: styleHeader },
+        { v: "Tim Petugas Jaga (3 Orang)", s: styleHeaderPetugas },
+        { v: "No. RM", s: styleHeader },
+        { v: "NIK", s: styleHeader },
+        { v: "Nama Pasien", s: styleHeader },
+        { v: "Kelamin", s: styleHeader },
+        { v: "Umur", s: styleHeader },
+        { v: "Jaminan", s: styleHeader },
+        { v: "No. Kartu BPJS", s: styleHeader },
+        { v: "Alamat / Desa", s: styleHeader },
+        { v: "Diagnosa IGD", s: styleHeader },
+        { v: "Tindakan / Terapi", s: styleHeader },
+        { v: "Status Akhir", s: styleHeader }
+      ]
+    ];
+
+    dataExport.forEach((p, idx) => {
+      const sts = p.statusPasien || 'Observasi';
+      const stsTxt = (sts === 'Rujuk' && p.tujuanRujuk) ? sts + " (" + p.tujuanRujuk + ")" : sts;
+      const bgHex = warnaStatus[sts] || 'FFFFFF';
+
+      const cellLeft = { fill: { fgColor: { rgb: bgHex } }, alignment: { vertical: "top", wrapText: true }, border: borderAll };
+      const cellCenter = { fill: { fgColor: { rgb: bgHex } }, alignment: { horizontal: "center", vertical: "top", wrapText: true }, border: borderAll };
+      const cellPetugas = { fill: { fgColor: { rgb: "C8E6C9" } }, font: { bold: true, color: { rgb: "1B5E20" } }, alignment: { vertical: "top", wrapText: true }, border: borderAll };
+      const cellStatus = { fill: { fgColor: { rgb: bgHex } }, font: { bold: true }, alignment: { horizontal: "center", vertical: "top", wrapText: true }, border: borderAll };
+
+      rows.push([
+        { v: idx + 1, t: "n", s: cellCenter },
+        { v: String(p.waktu || ''), t: "s", s: cellLeft },
+        { v: String(p.dokter || ''), t: "s", s: cellLeft },
+        { v: String(p.petugas || '-'), t: "s", s: cellPetugas },
+        { v: String(p.noRm || ''), t: "s", s: cellCenter },
+        { v: String(p.nik || ''), t: "s", s: cellLeft },
+        { v: String(p.nama || ''), t: "s", s: cellLeft },
+        { v: String(p.kelamin || ''), t: "s", s: cellCenter },
+        { v: Number(p.umur) || p.umur, s: cellCenter },
+        { v: String(p.jenisPasien || 'Umum'), t: "s", s: cellCenter },
+        { v: String(p.noBpjs || '-'), t: "s", s: cellLeft },
+        { v: String(p.alamat || ''), t: "s", s: cellLeft },
+        { v: String(p.diagnosa || ''), t: "s", s: cellLeft },
+        { v: String(p.tindakan || '-'), t: "s", s: cellLeft },
+        { v: stsTxt, t: "s", s: cellStatus }
+      ]);
+    });
+
+    const styleRekap = {
+      fill: { fgColor: { rgb: "E8F5E9" } },
+      font: { bold: true, color: { rgb: "1B5E20" } },
+      alignment: { vertical: "center" },
+      border: borderAll
+    };
+    const barisRekap = [{ v: "REKAPITULASI: Total Pasien = " + dataExport.length + " | BPJS = " + jmlBpjs + " | Umum = " + jmlUmum + " | Rawat Inap = " + jmlRanap + " | Rujuk = " + jmlRujuk, s: styleRekap }];
+    for (let c = 1; c < 15; c++) barisRekap.push({ v: "", s: styleRekap });
+
+    rows.push([]);
+    rows.push(barisRekap);
+
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+    ws['!merges'] = [{ s: { r: rows.length - 1, c: 0 }, e: { r: rows.length - 1, c: 14 } }];
+    ws['!rows'] = [{ hpt: 24 }, { hpt: 18 }, { hpt: 10 }, { hpt: 28 }];
+    ws['!cols'] = [
+      { wch: 5 }, { wch: 18 }, { wch: 20 }, { wch: 28 },
+      { wch: 15 }, { wch: 19 }, { wch: 24 }, { wch: 12 }, { wch: 7 },
+      { wch: 10 }, { wch: 16 }, { wch: 20 },
+      { wch: 26 }, { wch: 28 }, { wch: 22 }
+    ];
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Register IGD");
+    XLSX.writeFile(wb, "Register_IGD_" + namaFileBln + ".xlsx");
+  }
+  // === MODUL CETAK 13 BERKAS RM UPTD PUSKESMAS RANTAU PULUT II ===
+  (function buatModalBerkasRm() {
+    const listBerkas = [
+      [1, '1. Form Triase Dewasa (1 Hal)', true],
+      [2, '2. Form Triase Anak - SAGA (1 Hal)', false],
+      [3, '3. Pengkajian Keperawatan UGD/Ranap (2 Hal)', true],
+      [4, '4. Pengkajian Dokter CM-UGD (1 Hal)', true],
+      [5, '5. Persetujuan Umum / General Consent (1 Hal)', true],
+      [6, '6. Surat Permintaan Rawat Inap (1 Hal)', false],
+      [7, '7. Surat Bukti Pelayanan Rawat Inap/Persalinan (1 Hal)', false],
+      [8, '8. Catatan Perkembangan Pasien Terintegrasi / CPPT (1 Hal)', false],
+      [9, '9. Lembar Pemberian Obat / CM-LPB Landscape (1 Hal)', false],
+      [10, '10. Asuhan Keperawatan Landscape (1 Hal)', false],
+      [11, '11. Catatan Perkembangan Pasien Landscape (1 Hal)', false],
+      [12, '12. Checklist Kepulangan Pasien (1 Hal)', false],
+      [13, '13. Resume Medis (1 Hal)', false]
+    ];
+    const itemsHtml = listBerkas.map(b =>
+      '<label class="berkas-item"><input type="checkbox" value="' + b[0] + '"' + (b[2] ? ' checked' : '') + '> <b>' + b[1] + '</b></label>'
+    ).join('');
+
+    const wrap = document.createElement('div');
+    wrap.innerHTML =
+      '<div class="modal-overlay" id="modalPilihBerkas"><div class="modal-box">' +
+      '<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #ddd; padding-bottom:10px; margin-bottom:12px;">' +
+      '<h3 style="margin:0; color:#1b5e20;">🖨️ Cetak Berkas Rekam Medis IGD</h3>' +
+      '<button type="button" class="btn-gray btn-sm" onclick="tutupModalBerkas()">✖</button></div>' +
+      '<div id="infoPasienModal" style="background:#e8f5e9; padding:8px 12px; border-radius:6px; font-size:13px; margin-bottom:12px;"></div>' +
+      '<div class="btn-group" style="margin-bottom:10px;">' +
+      '<button type="button" class="btn-blue btn-sm" onclick="pilihPaketBerkas(\'IGD\')">⚡ Paket UGD / Pulang</button>' +
+      '<button type="button" class="btn-green btn-sm" onclick="pilihPaketBerkas(\'RANAP\')">🏥 Paket Rawat Inap (Semua)</button>' +
+      '<button type="button" class="btn-gray btn-sm" onclick="pilihPaketBerkas(\'NONE\')">Kosongkan</button></div>' +
+      '<div id="daftarCheckboxBerkas">' + itemsHtml + '</div>' +
+      '<div class="btn-group" style="margin-top:15px;">' +
+      '<button type="button" class="btn-green btn-full" onclick="prosesCetakBerkas()">🖨️ Cetak / Simpan PDF Sekarang</button></div>' +
+      '</div></div><div id="areaCetakRm"></div>';
+    document.body.appendChild(wrap);
+  })();
+
+  let indexPasienCetak = -1;
+
+  function buatKotakRmHtml(noRm) {
+    const bersih = (noRm || '').replace(/\s+/g, '').padEnd(10, ' ').slice(0, 10);
+    return bersih.split('').map(c => '<span class="rm-box-digit">' + (c === ' ' ? '&nbsp;' : c) + '</span>').join('');
+  }
+
+  function ambilTglLahirDariNik(nik) {
+    if (!/^\d{16}$/.test(nik)) return '.... - .... - ........';
+    let tgl = parseInt(nik.substring(6, 8), 10);
+    if (tgl > 40) tgl -= 40;
+    const bln = nik.substring(8, 10);
+    const yy = parseInt(nik.substring(10, 12), 10);
+    const thn = (yy <= (new Date().getFullYear() % 100) ? '20' : '19') + nik.substring(10, 12);
+    return String(tgl).padStart(2, '0') + ' - ' + bln + ' - ' + thn;
+  }
+
+  function headerStandarRm(judulForm, kodePojok, p) {
+    const tglLahir = ambilTglLahirDariNik(p.nik);
+    const isBpjs = p.jenisPasien === 'BPJS';
+    const idGabung = isBpjs && p.noBpjs && p.noBpjs !== '-' ? (p.noBpjs + ' / ' + p.nik) : p.nik;
+    const lpHtml = p.kelamin === 'Laki-laki' ? '<b>L</b> / <span class="coret">P</span>' : '<span class="coret">L</span> / <b>P</b>';
+    const stsHtml = isBpjs
+      ? '<span class="coret">UMUM</span> / <b>BPJS</b> / <span class="coret">GRATIS</span> / <span class="coret">LAIN-LAIN</span>'
+      : '<b>UMUM</b> / <span class="coret">BPJS</span> / <span class="coret">GRATIS</span> / <span class="coret">LAIN-LAIN</span>';
+
+    return '<div style="text-align:right; font-size:8.5pt; font-weight:bold; margin-bottom:2px;">' + (kodePojok || '&nbsp;') + '</div>' +
+      '<table class="rm-tbl">' +
+      '<tr><td style="width:52%; vertical-align:middle;"><div class="rm-kop-title">PEMERINTAH KABUPATEN SERUYAN<br>UPTD PUSKESMAS RANTAU PULU II</div>' +
+      '<div class="rm-kop-sub">Jln. Trans Sukamandang B-III Ds. Batu Agung,<br>Kalimantan Tengah Kode Pos 74281 No HP: 082253221309,<br>Email: rantaupulut2@gmail.com</div></td>' +
+      '<td style="width:48%;"><div style="font-size:8.5pt; margin-bottom:3px;">No. RM</div><div style="margin-bottom:4px;">' + buatKotakRmHtml(p.noRm) + '</div></td></tr>' +
+      '<tr><td style="vertical-align:middle;"><div class="rm-form-judul">' + judulForm + '</div></td>' +
+      '<td><table style="width:100%; border-collapse:collapse; font-size:8.5pt;">' +
+      '<tr><td style="border:none; padding:1px; width:82px;">No. BPJS/KTP</td><td style="border:none; padding:1px;">: <b>' + idGabung + '</b></td></tr>' +
+      '<tr><td style="border:none; padding:1px;">Nama</td><td style="border:none; padding:1px;">: <b>' + p.nama + '</b></td></tr>' +
+      '<tr><td style="border:none; padding:1px;">Tanggal Lahir</td><td style="border:none; padding:1px;">: ' + tglLahir + ' &nbsp;&nbsp; (' + lpHtml + ')</td></tr>' +
+      '<tr><td style="border:none; padding:1px;">Alamat</td><td style="border:none; padding:1px;">: ' + p.alamat + '</td></tr>' +
+      '<tr><td style="border:none; padding:1px;">Status Pasien</td><td style="border:none; padding:1px;">: ' + stsHtml + '</td></tr>' +
+      '</table></td></tr></table>';
+  }
+
+  function kopSuratPolos() {
+    return '<div style="text-align:center; border-bottom:3px double #000; padding-bottom:6px; margin-bottom:10px;">' +
+      '<div style="font-size:11pt; font-weight:bold;">PEMERINTAH KABUPATEN SERUYAN<br>DINAS KESEHATAN<br>UPTD PUSKESMAS RANTAU PULUT II</div>' +
+      '<div style="font-size:8.5pt;">Jalan : Trans Suka Mandang B-III Ds. Batu Agung Kode Pos 74281<br>Kecamatan Seruyan Tengah<br>No HP : 082253221309, e-mail : rantaupulut2@gmail.com</div></div>';
+  }
+
+  function tplTriaseDewasa(p) {
+    const [tglPart, jamPart] = (p.waktu || ' - ').split(' ');
+    return '<div class="rm-page">' + headerStandarRm('FORM TRIASE', '', p) +
+      '<table class="rm-tbl" style="margin-top:-1px; font-size:8.5pt;">' +
+      '<tr><td colspan="4" class="rm-sec-bar">TRIASE PASIEN GAWAT DARURAT DEWASA</td></tr>' +
+      '<tr><td style="width:26%;">Pasien datang dan kontak awal dengan Petugas<br>Tanggal : <b>' + (tglPart || '..........') + '</b><br>Jam : <b>' + (jamPart || '..........') + '</b></td>' +
+      '<td style="width:36%;">Keluhan utama :<br><br><b>' + (p.diagnosa || '') + '</b></td>' +
+      '<td style="width:19%;"><b>TRIAGE</b><br>TD : ......../........<br>N : ........ x/mnt</td>' +
+      '<td style="width:19%;">GCS : E... M... V...<br>RR : ........ x/mnt<br>T : ...... &deg;C | SpO2 : ....%</td></tr>' +
+      '<tr><td colspan="4" class="rm-sec-bar">SURVEY PRIMER</td></tr>' +
+      '<tr><td><b>RESPON AWAL</b><br>&#9744; Tidak ada respon<br>&#9744; Merespon nyeri<br>&#9744; Kejang</td><td><b>RESPON AWAL</b><br>&#9744; Merespon suara</td><td><b>RESPON AWAL</b><br>&#9744; Sadar/ bicara kata per kata<br>&#9744; K/U Lemah</td><td><b>RESPON AWAL</b><br>&#9744; Sadar / bicara normal<br>&#9744; K/U Baik</td></tr>' +
+      '<tr><td><b>JALAN NAFAS</b><br>&#9744; Obstruksi/ sumbatan total</td><td><b>JALAN NAFAS</b><br>&#9744; Ada sumbatan partial<br>&#9744; Pangkal lidah jatuh<br>&#9744; Benda asing / sekresi darah</td><td><b>JALAN NAFAS</b><br>&#9744; Bebas</td><td><b>JALAN NAFAS</b><br>&#9744; Bebas</td></tr>' +
+      '<tr><td><b>PERNAFASAN</b><br>&#9744; Henti Nafas<br>&#9744; Sesak Nafas Berat<br>&#9744; RR &lt; 10x/Mnt<br>&#9744; RR &gt; 32x/Mnt<br>&#9744; Sianosis</td><td><b>PERNAFASAN</b><br>&#9744; Sesak Nafas<br>&#9744; Frek. Nafas &gt;32x/Mnt</td><td><b>PERNAFASAN</b><br>&#9744; Sesak Nafas<br>&#9744; Frek. Nafas (&gt;24x/Mnt)<br>&#9744; Normal<br>&#9744; Wheezing / Stridor / Ronchi</td><td><b>PERNAFASAN</b><br>&#9744; Normal</td></tr>' +
+      '<tr><td><b>SIRKULASI</b><br>&#9744; Henti Jantung<br>&#9744; Nadi Lemah<br>&#9744; Akral Dingin<br>&#9744; Pengisian Kapiler &gt;2detik<br>&#9744; Tekanan darah systole &lt; 80 mmHg</td><td><b>SIRKULASI</b><br>&#9744; Nadi irregular<br>&#9744; SpO2 &lt; 80 %</td><td><b>SIRKULASI</b><br>&#9744; Nadi Kuat / Tachicardi<br>&#9744; Hipertensi berat<br>&#9744; Kehilangan darah ringan-sedang<br>&#9744; SpO2 90 &ndash; 95%<br>&#9744; Dehidrasi sedang<br>&#9744; HR &lt; 50 atau &gt; 150</td><td><b>SIRKULASI</b><br>&#9744; Nadi Kuat</td></tr>' +
+      '<tr><td></td><td><b>PERHATIAN !!!</b><br>&#9744; Resiko tinggi memburuk<br>&#9744; Nyeri Berat<br>&#9744; Gangguan Psykis berat<br>&#9744; Ibu hamil keluar lendir darah</td><td><b>PREDIKSI TINDAKAN DI IGD</b><br>&#9744; Ada &ge; 2<br>&#9744; Problem Kompleks<br>&#9744; Klinis Stabil</td><td><b>PREDIKSI TINDAKAN DI IGD</b><br>&#9744; Tidak ada</td></tr>' +
+      '<tr><td><b>&#9744; KATEGORI 1: RESUSITASI</b></td><td><b>&#9744; KATEGORI 2: EMERGENSI</b></td><td><b>&#9744; KATEGORI 3: URGENSI</b></td><td><b>&#9744; KATEGORI 4: NON URGENSI</b></td></tr>' +
+      '<tr><td colspan="4" class="rm-dark-bar">&#9744; KATEGORI 5 : PASIEN DATANG SUDAH MENINGGAL</td></tr>' +
+      '<tr><td colspan="2" style="height:60px;">Keputusan jam : <b>' + (jamPart || '........') + '</b><br>&#9744; Kamar Tindakan UGD<br>&#9744; Ruang bersalin</td>' +
+      '<td colspan="2" style="text-align:center;"><b>PETUGAS TRIASE</b><br><br><br>( <b>' + (p.petugas1 || '..........................................') + '</b> )<br><small>Tanda tangan &amp; nama lengkap</small></td></tr>' +
+      '</table></div>';
+  }
+  // TEMPLATE 2: FORM TRIASE ANAK (SAGA)
+  function tplTriaseAnak(p) {
+    const [tglPart, jamPart] = (p.waktu || ' - ').split(' ');
+    return '<div class="rm-page">' + headerStandarRm('FORM TRIASE', '', p) +
+      '<table class="rm-tbl" style="margin-top:-1px; font-size:8.5pt;">' +
+      '<tr><td colspan="3" class="rm-sec-bar">TRIASE PASIEN GAWAT DARURAT ANAK</td></tr>' +
+      '<tr><td style="width:28%;">Pasien datang dan kontak awal dengan Petugas<br>Tanggal : <b>' + (tglPart || '..........') + '</b><br>Jam : <b>' + (jamPart || '..........') + '</b></td>' +
+      '<td style="width:42%;">Keluhan utama :<br><br><b>' + (p.diagnosa || '') + '</b></td>' +
+      '<td style="width:30%;">GCS : E... M... V...<br>TD : ....../...... | RR : ......<br>N : ...... | T : ...... | SpO2 : ....%</td></tr>' +
+      '<tr><td colspan="3" class="rm-sec-bar">SURVEY PRIMER</td></tr>' +
+      '<tr><td colspan="3" style="padding:8px;"><table style="width:100%; border:none;"><tr>' +
+      '<td style="border:none; width:34%;"><b>Tampilan</b><br>&#9744; kejang<br>&#9744; tidak dapat berinteraksi<br>&#9744; gelisah, rewel<br>&#9744; pandangan kosong<br>&#9744; menangis melengking</td>' +
+      '<td style="border:none; width:32%; text-align:center;"><div class="saga-wrap"><div class="saga-tri"><span>SAGA</span></div></div></td>' +
+      '<td style="border:none; width:34%;"><b>Usaha Napas</b><br>&#9744; tarikan dinding dada<br>&#9744; stridor<br>&#9744; napas cuping hidung<br>&#9744; menolak berbaring<br>&#9744; menangis melengking</td>' +
+      '</tr><tr><td style="border:none;"></td><td style="border:none; padding-left:20px;"><b>Sirkulasi</b><br>&#9744; pucat<br>&#9744; tampak biru (sianosis)<br>&#9744; kutis marmorata</td><td style="border:none;"></td></tr></table></td></tr>' +
+      '<tr><td style="width:33.3%; text-align:center;"><b>&#9744; KATEGORI 1 : EMERGENCY</b><br><small>Terdapat tanda di semua komponen</small></td>' +
+      '<td style="width:33.3%; text-align:center;"><b>&#9744; KATEGORI 2 : URGENCY</b><br><small>Terdapat tanda di 1 atau 2 komponen</small></td>' +
+      '<td style="width:33.3%; text-align:center;"><b>&#9744; KATEGORI 3 : STABIL</b><br><small>Tidak terdapat tanda di semua komponen</small></td></tr>' +
+      '<tr><td colspan="3" class="rm-dark-bar">&#9744; KATEGORI 4 : PASIEN DATANG SUDAH MENINGGAL</td></tr>' +
+      '<tr><td style="height:60px;">Keputusan jam : <b>' + (jamPart || '........') + '</b><br>&#9744; Kamar Tindakan UGD<br>&#9744; Ruang bersalin/nifas</td>' +
+      '<td colspan="2" style="text-align:center;"><b>PETUGAS TRIASE</b><br><br><br>( <b>' + (p.petugas1 || '..........................................') + '</b> )<br><small>Tanda tangan &amp; nama lengkap</small></td></tr>' +
+      '</table></div>';
+  }
+
+  // TEMPLATE 3: PENGKAJIAN KEPERAWATAN (2 HALAMAN)
+  function tplKeperawatan(p) {
+    const [tglPart, jamPart] = (p.waktu || ' - ').split(' ');
+    const kopKep = headerStandarRm('PENGKAJIAN KEPERAWATAN<br>(NURSE ASSESMENT) (ugd/ranap)', 'CM - PK', p);
+
+    const hal1 = '<div class="rm-page">' + kopKep +
+      '<table class="rm-tbl" style="margin-top:-1px; font-size:8.5pt;">' +
+      '<tr><td style="width:22px;"><b>1</b></td><td style="width:155px;"><b>Keluhan Utama :</b></td><td colspan="4"><b>' + (p.diagnosa || '') + '</b></td></tr>' +
+      '<tr><td><b>2</b></td><td><b>Riwayat Penyakit Sekarang</b></td><td colspan="4" style="height:28px;"></td></tr>' +
+      '<tr><td><b>3</b></td><td><b>Riwayat Penyakit Dahulu</b></td><td colspan="4">&#9744; JANTUNG &nbsp; &#9744; TBC &nbsp; &#9744; Malaria &nbsp; &#9744; DM &nbsp; &#9744; Kanker &nbsp; &#9744; Rawat Di RS: ..........<br>&#9744; HIPERTENSI &nbsp; &#9744; GINJAL &nbsp; &#9744; SIDA &nbsp; &#9744; ASMA &nbsp; &#9744; Hepatitis &nbsp; &#9744; Lainnya: ..........</td></tr>' +
+      '<tr><td><b>4</b></td><td><b>Riwayat Kebiasaan</b></td><td colspan="4">&#9744; Merokok &nbsp;&nbsp; &#9744; Alkohol &nbsp;&nbsp; &#9744; Olahraga &nbsp;&nbsp; &#9744; Obat tidur &nbsp;&nbsp; &#9744; Lainnya: ....................</td></tr>' +
+      '<tr><td><b>5</b></td><td><b>Riwayat Alergi</b></td><td colspan="4">&#9744; OBAT &nbsp;&nbsp; &#9744; Debu &nbsp;&nbsp; &#9744; Makanan &nbsp;&nbsp; &#9744; Cuaca &nbsp;&nbsp; &#9744; Lainnya: ....................</td></tr>' +
+      '<tr><td rowspan="5"><b>6</b></td><td rowspan="5"><b>Riwayat Psikososial dan Pengetahuan</b></td><td colspan="2">Pengetahuan tentang penyakit saat ini</td><td>&#9744; Tahu</td><td>&#9744; Tidak Tahu</td></tr>' +
+      '<tr><td colspan="2">Perawatan / Tindakan yang dilakukan</td><td>&#9744; Mengerti</td><td>&#9744; Tidak Mengerti</td></tr>' +
+      '<tr><td colspan="2">Adanya keyakinan atau pantangan</td><td>&#9744; Tidak Ada</td><td>&#9744; Ada, Jelaskan: ............</td></tr>' +
+      '<tr><td colspan="2">Kendala komunikasi</td><td>&#9744; Tidak Ada</td><td>&#9744; Ada, Jelaskan: ............</td></tr>' +
+      '<tr><td colspan="2">Yang merawat di rumah</td><td>&#9744; Tidak Ada</td><td>&#9744; Ada, Siapa: ................</td></tr>' +
+      '<tr><td rowspan="2"><b>7</b></td><td rowspan="2"><b>Antropometri</b></td><td>Tinggi Badan</td><td>: .......... cm</td><td>Lingkar Perut</td><td>: .......... cm</td></tr>' +
+      '<tr><td>Berat Badan</td><td>: .......... kg</td><td></td><td></td></tr>' +
+      '<tr><td rowspan="2"><b>8</b></td><td rowspan="2"><b>Tanda Tanda Vital</b></td><td>Tekanan Darah</td><td>: ....../...... mmHg</td><td>Frekuensi Nafas</td><td>: .......... x/m</td></tr>' +
+      '<tr><td>Denyut Jantung</td><td>: .......... x/menit</td><td>Suhu Tubuh</td><td>: .......... &deg;C</td></tr>' +
+      '<tr><td rowspan="3"><b>9</b></td><td rowspan="3"><b>Pengkajian Nyeri</b></td><td>Adakah sensasi nyeri</td><td>&#9744; Tidak</td><td colspan="2">&#9744; Iya, Lokasi: ..............................</td></tr>' +
+      '<tr><td rowspan="2">Skala Nyeri (0 - 10)</td><td>0: Tidak Nyeri<br>1-3: Nyeri Ringan</td><td colspan="2">Pencetus : ........................................</td></tr>' +
+      '<tr><td>4-6: Nyeri Sedang<br>7-10: Nyeri Berat</td><td colspan="2">Sifat: &#9744; Hilang timbul &nbsp; &#9744; Terus menerus<br>Kualitas: &#9744; Tertekan &#9744; Melilit &#9744; Terbakar &#9744; Diiris &#9744; Tertusuk</td></tr>' +
+      '<tr><td rowspan="7"><b>10</b></td><td rowspan="7"><b>Asesmen Risiko Jatuh</b><br><br><small>Risiko tinggi: &ge;45<br>Risiko sedang: 25-44<br>Risiko rendah: 0-24</small></td><td><b>Faktor resiko</b></td><td><b>Skala</b></td><td style="width:40px; text-align:center;"><b>Poin</b></td><td style="width:45px; text-align:center;"><b>Skor</b></td></tr>' +
+      '<tr><td>1. Riwayat jatuh :</td><td>&#9744; Ya (25) / &#9744; Tidak (0)</td><td style="text-align:center;">25 / 0</td><td></td></tr>' +
+      '<tr><td>2. Diagnosis sekunder :</td><td>&#9744; Ya (15) / &#9744; Tidak (0)</td><td style="text-align:center;">15 / 0</td><td></td></tr>' +
+      '<tr><td>3. Alat bantu pergerakan :</td><td>&#9744; Perabot (30) &#9744; Tongkat (15) &#9744; Tidak ada (0)</td><td style="text-align:center;">30/15/0</td><td></td></tr>' +
+      '<tr><td>4. Terapi intravena :</td><td>&#9744; Ya (20) / &#9744; Tidak (0)</td><td style="text-align:center;">20 / 0</td><td></td></tr>' +
+      '<tr><td>5. Gaya berjalan :</td><td>&#9744; Terganggu (20) &#9744; Lemah (15) &#9744; Normal (0)</td><td style="text-align:center;">20/15/0</td><td></td></tr>' +
+      '<tr><td>6. Status mental :</td><td>&#9744; Sadar (0) / &#9744; Keterlambatan daya ingat (15)</td><td style="text-align:center;">0 / 15</td><td><b>Total:</b></td></tr>' +
+      '</table></div>';
+
+    const hal2 = '<div class="rm-page">' + kopKep +
+      '<table class="rm-tbl" style="margin-top:-1px; font-size:8.5pt;">' +
+      '<tr><td style="width:22px;"><b>11</b></td><td colspan="4"><b>Diagnosis Keperawatan</b></td></tr>' +
+      '<tr><td></td>' +
+      '<td style="width:25%;">&#9744; Defisit Pengetahuan<br>&#9744; Gangguan Komunikasi Verbal<br>&#9744; Defisit Perawatan Diri<br>&#9744; Gangguan Interaksi Sosial<br>&#9744; Pola Nafas Tidak Efektif<br>&#9744; Lainnya: ....................</td>' +
+      '<td style="width:25%;">&#9744; Nyeri kronis<br>&#9744; Risiko Ketidakstabilan Kadar Glukosa Darah<br>&#9744; Intoleransi aktivitas<br>&#9744; Gangguan Eliminasi Urine<br>&#9744; Risiko Ketidakseimbangan Elektrolit</td>' +
+      '<td style="width:25%;">&#9744; Gangguan rasa nyaman<br>&#9744; Konstipasi<br>&#9744; Nyeri akut<br>&#9744; Risiko Infeksi<br>&#9744; Diare</td>' +
+      '<td style="width:25%;">&#9744; Bersihan Jalan Nafas Tidak Efektif<br>&#9744; Gangguan Pertukaran Gas<br>&#9744; Obesitas<br>&#9744; Defisit Nutrisi<br>&#9744; Gangguan Mobilitas Fisik</td></tr>' +
+      '<tr><td><b>12</b></td><td colspan="4"><b>Rencana Tindakan dan Edukasi Keperawatan</b></td></tr>' +
+      '<tr><td colspan="5" style="height:360px; padding:10px; vertical-align:top;">' +
+      '<div style="white-space:pre-line;">' + (p.tindakan || '') + '</div>' +
+      '<div style="margin-top:230px; text-align:right; padding-right:20px;">' +
+      '<b>Tanda Tangan &amp; Nama Lengkap Perawat</b><br>' +
+      'Tanggal : <b>' + (tglPart || '....................') + '</b> / Jam : <b>' + (jamPart || '............') + '</b><br><br><br><br>' +
+      '( <b>' + (p.petugas1 || '..........................................') + '</b> )' +
+      '</div></td></tr>' +
+      '</table></div>';
+
+    return hal1 + hal2;
+  }
+  // TEMPLATE 4: PENGKAJIAN DOKTER (CM-UGD)
+  function tplDokterUgd(p) {
+    const [tglPart, jamPart] = (p.waktu || ' - ').split(' ');
+    const sts = p.statusPasien || '';
+    const kopDok = headerStandarRm('PENGKAJIAN DOKTER<br>(DOCTOR ASSESMENT)', 'CM - UGD', p);
+
+    return '<div class="rm-page">' + kopDok +
+      '<table class="rm-tbl" style="margin-top:-1px; font-size:9pt;">' +
+      '<tr><td colspan="2" style="height:85px;"><b>A. Anamnesa :</b><br><br></td></tr>' +
+      '<tr><td colspan="2" style="height:135px;"><b>B. Pemeriksaan Fisik :</b><br>TD : ......../........ mmHg &nbsp;&nbsp; N : ........ x/mnt &nbsp;&nbsp; RR : ........ x/mnt &nbsp;&nbsp; T : ........ &deg;C &nbsp;&nbsp; SpO2 : ........ %</td></tr>' +
+      '<tr><td style="width:28%;"><b>C. Pemeriksaan Penunjang</b></td><td>: </td></tr>' +
+      '<tr><td><b>D. Diagnosa Kerja</b></td><td>: <b>' + (p.diagnosa || '') + '</b></td></tr>' +
+      '<tr><td><b>E. Diagnosa Banding</b></td><td>: </td></tr>' +
+      '<tr><td style="height:110px;"><b>F. Tindakan-Pengobatan</b></td><td>: <span style="white-space:pre-line;">' + (p.tindakan || '') + '</span></td></tr>' +
+      '<tr><td colspan="2"><b>G. Tindak lanjut :</b><br>' +
+      (sts === 'Pulang' ? '&#9745;' : '&#9744;') + ' 1. Dipulangkan<br>' +
+      '&#9744; 2. Tidak perlu kontrol / control berobat jalan<br>' +
+      (sts === 'Rawat Inap' ? '&#9745;' : '&#9744;') + ' 3. Dirawat di ruang : ........................................<br>' +
+      (sts === 'Rujuk' ? '&#9745;' : '&#9744;') + ' 4. Dikirim ke/rujuk : <b>' + (p.tujuanRujuk || '....................') + '</b> alasan : ....................</td></tr>' +
+      '<tr><td style="width:55%;"><b>H. Edukasi Pasien</b><br>1. Hasil pemeriksaan<br>2. Tindakan medis, pengobatan dan risiko<br>3. Komplikasi yang mungkin terjadi</td>' +
+      '<td style="text-align:center;"><b>Penerima Informasi</b><br><br><br><br>( .......................................... )<br><small>Tanda Tangan &amp; Nama Terang</small></td></tr>' +
+      '<tr><td style="text-align:center; height:70px;"><b>Tanda Tangan &amp; Nama Lengkap Dokter</b><br><br><br>( <b>' + (p.dokter || '..........................................') + '</b> )</td>' +
+      '<td style="vertical-align:bottom;">Tanggal : <b>' + (tglPart || '....................') + '</b> / Jam : <b>' + (jamPart || '............') + '</b></td></tr>' +
+      '</table>' +
+      '<div style="font-size:7.5pt; margin-top:2px;">Rev/01/2023/UPTD PuskesmasRantauPulut II</div>' +
+      '</div>';
+  }
+
+  // TEMPLATE 5: PERSETUJUAN UMUM (GENERAL CONSENT)
+  function tplGeneralConsent(p) {
+    const [tglPart, jamPart] = (p.waktu || ' - ').split(' ');
+    const tglLahir = ambilTglLahirDariNik(p.nik);
+    const lpHtml = p.kelamin === 'Laki-laki' ? '<b>L</b> / <span class="coret">P</span>' : '<span class="coret">L</span> / <b>P</b>';
+
+    return '<div class="rm-page" style="font-size:9.5pt; line-height:1.35;">' +
+      kopSuratPolos() +
+      '<div style="text-align:center; font-weight:bold; font-size:11pt; text-decoration:underline; margin-bottom:10px;">PERSETUJUAN UMUM (GENERAL CONSENT)</div>' +
+      '<div>Saya yang bertanda tangan dibawah ini :</div>' +
+      '<table style="width:100%; border-collapse:collapse; margin-bottom:6px;">' +
+      '<tr><td style="width:145px;">Nama</td><td>: .................................................... ( L / P )* Tanggal Lahir : ....../....../......</td></tr>' +
+      '<tr><td>Alamat</td><td>: ........................................................................ No. Telp : ..........................</td></tr>' +
+      '<tr><td>Hubungan dengan pasien</td><td>: &#9744; Diri sendiri &nbsp;&nbsp; &#9744; Suami / Istri &nbsp;&nbsp; &#9744; Anak &nbsp;&nbsp; &#9744; Orang Tua Kandung &nbsp;&nbsp; &#9744; Keluarga</td></tr>' +
+      '</table>' +
+      '<div style="margin-bottom:4px;">Dengan menyatakan sesungguhnya bahwa :</div>' +
+      '<ol style="margin:0 0 8px 18px; padding:0; text-align:justify;">' +
+      '<li>Saya sudah memahami, menerima dan menyetujui informasi tentang Hak dan Kewajiban Pasien dan juga peraturan yang berlaku di Puskesmas Rantau Pulut II seperti yang telah dijelaskan petugas.</li>' +
+      '<li>Saya menyetujui dan memberikan PERSETUJUAN untuk dilakukan pemeriksaan, tindakan dan atau perawatan di Puskesmas Rantau Pulut II, Terhadap:<br>' +
+      'Nama : <b>' + p.nama + '</b> &nbsp; (' + lpHtml + ')* Tanggal Lahir : <b>' + tglLahir + '</b> &nbsp; No RM : <b>' + p.noRm + '</b><br>' +
+      'Alamat : <b>' + p.alamat + '</b> &nbsp;&nbsp; No. Telp : ..............................</li>' +
+      '<li>Dan Saya pun menyetujui dan memberi kuasa kepada Puskesmas Rantau Pulut II, Dokter, Perawat, dan Petugas Kesehatan lainnya untuk memberi asuhan medis dan keperawatan, tindakan invasif, prosedur diagnostic, pengambilan darah dan penyuntikan obat (kecuali yang memerlukan persetujuan khusus).</li>' +
+      '<li>Dan Saya <b>Bersedia / Tidak Bersedia*</b> diberikan obat diluar daftar obat yang tersedia, apabila dalam masa perawatan ada obat yang harus diberikan oleh dokter dan harus membayar penuh untuk obat tersebut (khusus untuk Peserta BPJS).</li>' +
+      '<li>Dan Saya juga bersedia untuk menyediakan makanan untuk pasien jika pasien dirawat inap dikarenakan keterbatasan Puskesmas Rantau Pulut II.</li>' +
+      '<li>Saya juga memberi kuasa kepada setiap dan seluruh Petugas Kesehatan yang merawat Pasien untuk melakukan konsul atau diskusi kepada Tenaga Kesehatan lain yang dirasa perlu dalam melakukan perawatan pasien.</li>' +
+      '<li>Saya menyetujui dan memberi kuasa kepada Puskesmas untuk menjaga privasi dan kerahasiaan penyakit Pasien selama dalam masa perawatannya dan juga menjamin Kerahasiaan Informasi Medis Pasien baik untuk kepentingan perawatan dan pengobatan, pendidikan maupun penelitian kecuali pasien atau orang yang diberi kuasa (Orang Tua Kandung/ Istri/ Kakak/ Adik Kandung) mengijinkan atau mengungkapkan sendiri.</li>' +
+      '<li>Saya menyetujui kepada Puskesmas Rantau Pulut II untuk memberikan informasi medis-administratif yang berkaitan dengan kepentingan saya dengan pihak ketiga (Asuransi dll).</li>' +
+      '<li>Saya memahami dan akan mematuhi peraturan untuk tidak membawa barang-barang berharga yang tidak diperlukan seperti perhiasan, elektronik dll, dan jika saya membawanya dan terjadi kehilangan atau kerusakan maka saya tidak akan menuntut puskesmas dan membebaskan puskesmas dari tanggung jawabnya.</li>' +
+      '<li>Saya juga menyatakan bahwa Saya sudah menerima penjelasan tentang adanya tatacara mengajukan keluhan terkait pelayanan yang diterima Pasien dan Saya menyetujui untuk mengajukan keluhan sesuai prosedur.</li>' +
+      '<li>Saya menyetujui untuk melunasi seluruh biaya perawatan dan obat-obatan tepat waktu sesuai peraturan yang berlaku di Puskesmas Rantau Pulut II dan saya bersedia menerima segala sanksi dan konsekuensi yang terjadi apabila tidak memenuhi peraturan yang berlaku di Puskesmas Rantau Pulut II yang sudah Saya setujui dan tanda tangani.</li>' +
+      '</ol>' +
+      '<div style="text-align:justify; margin-bottom:10px;">Demikian persetujuan ini Saya buat dengan sesungguhnya tanpa paksaan dari pihak manapun, karena Saya paham dan mengerti bahwa ini diperlukan dalam proses pemeriksaan, Pengobatan dan atau perawatan di Puskesmas Rantau Pulut II.</div>' +
+      '<div style="font-size:8.5pt; font-style:italic;">*) Isi lainnya / lingkari yang diperlukan</div>' +
+      '<div style="text-align:right; margin:8px 20px 10px 0;">Batu Agung, Tanggal <b>' + (tglPart || '....................') + '</b> Jam <b>' + (jamPart || '........') + '</b> WIB</div>' +
+      '<table style="width:100%; text-align:center; border-collapse:collapse;">' +
+      '<tr><td style="width:33%;">Mengetahui,<br>Petugas</td><td style="width:33%;"><br>Saksi Pasien</td><td style="width:34%;"><br>Pasien atau Wali</td></tr>' +
+      '<tr><td style="height:60px;"></td><td></td><td></td></tr>' +
+      '<tr><td>( <b>' + (p.petugas1 || '............................') + '</b> )<br><small>Nama &amp; Tandatangan</small></td>' +
+      '<td>( ............................ )<br><small>Nama &amp; Tandatangan</small></td>' +
+      '<td>( ............................ )<br><small>Nama &amp; Tandatangan</small></td></tr>' +
+      '</table></div>';
+  }
+  // TEMPLATE 6: SURAT PERMINTAAN RAWAT INAP
+  function tplPermintaanRanap(p) {
+    const [tglPart] = (p.waktu || ' - ').split(' ');
+    const tglLahir = ambilTglLahirDariNik(p.nik);
+    const lpHtml = p.kelamin === 'Laki-laki' ? '<b>L</b> / <span class="coret">P</span>' : '<span class="coret">L</span> / <b>P</b>';
+
+    return '<div class="rm-page" style="font-size:10.5pt; line-height:1.5; padding:10px 15px;">' +
+      kopSuratPolos() +
+      '<div style="text-align:center; font-weight:bold; font-size:12pt; text-decoration:underline; margin:18px 0 24px 0;">SURAT PERMINTAAN RAWAT INAP</div>' +
+      '<div style="margin-bottom:24px;">Kepada Yth,<br>Petugas Unit Rawat Inap<br>Di - Tempat</div>' +
+      '<div style="margin-bottom:14px;">Mohon didaftarkan sebagai pasien rawat inap terhadap :</div>' +
+      '<table style="width:100%; border-collapse:collapse; margin-left:15px; margin-bottom:28px;">' +
+      '<tr><td style="width:165px; padding:6px 0;">Nama</td><td>: <b>' + p.nama + '</b></td></tr>' +
+      '<tr><td style="padding:6px 0;">Nomor RM</td><td>: <b>' + p.noRm + '</b></td></tr>' +
+      '<tr><td style="padding:6px 0;">Tanggal lahir</td><td>: <b>' + tglLahir + '</b> &nbsp;&nbsp;&nbsp; (' + lpHtml + ')</td></tr>' +
+      '<tr><td style="padding:6px 0;">Pekerjaan</td><td>: ............................................................</td></tr>' +
+      '<tr><td style="padding:6px 0;">Alamat</td><td>: <b>' + p.alamat + '</b></td></tr>' +
+      '<tr><td style="padding:6px 0;">Diagnosa Sementara</td><td>: <b>' + (p.diagnosa || '') + '</b></td></tr>' +
+      '</table>' +
+      '<div style="margin-bottom:24px;">Atas perhatiannya saya ucapkan terima kasih.</div>' +
+      '<div style="width:260px; margin-left:auto; text-align:center;">' +
+      'Batu Agung, <b>' + (tglPart || '....................') + '</b><br><br><br><br><br>' +
+      '( <b>' + (p.dokter || '....................................') + '</b> )<br>' +
+      'Tanda tangan petugas</div>' +
+      '</div>';
+  }
+
+  // TEMPLATE 7: SURAT BUKTI PELAYANAN RAWAT INAP / PERSALINAN
+  function tplBuktiPelayananRanap(p) {
+    const [tglPart, jamPart] = (p.waktu || ' - ').split(' ');
+    const isBpjs = p.jenisPasien === 'BPJS';
+    const jknHtml = isBpjs ? '<b>JKN</b> / <span class="coret">NON JKN</span>*' : '<span class="coret">JKN</span> / <b>NON JKN</b>*';
+
+    return '<div class="rm-page" style="font-size:10pt; line-height:1.45; padding:10px 15px;">' +
+      kopSuratPolos() +
+      '<div style="text-align:center; font-weight:bold; font-size:11.5pt; text-decoration:underline; margin:14px 0 18px 0;">SURAT BUKTI PELAYANAN RAWAT INAP/PERSALINAN</div>' +
+      '<div style="margin-bottom:8px;">Saya yang bertanda tangan dibawah ini sebagai pasien dan atau keluarga pasien :</div>' +
+      '<table style="width:100%; border-collapse:collapse; margin-bottom:14px;">' +
+      '<tr><td style="width:175px; padding:3px 0;">Nama</td><td>: ........................................................................</td></tr>' +
+      '<tr><td style="padding:3px 0;">Alamat</td><td>: ........................................................................</td></tr>' +
+      '<tr><td style="padding:3px 0;">Nama Pasien</td><td>: <b>' + p.nama + '</b></td></tr>' +
+      '<tr><td style="padding:3px 0;">Jenis Kelamin</td><td>: <b>' + p.kelamin + '</b></td></tr>' +
+      '<tr><td style="padding:3px 0;">Umur</td><td>: <b>' + p.umur + ' Tahun</b></td></tr>' +
+      '<tr><td style="padding:3px 0;">Alamat</td><td>: <b>' + p.alamat + '</b></td></tr>' +
+      '<tr><td style="padding:3px 0;">No. Handphone</td><td>: ........................................................................</td></tr>' +
+      '<tr><td style="padding:3px 0;">No. Kartu JKN</td><td>: <b>' + (isBpjs ? p.noBpjs : '-') + '</b></td></tr>' +
+      '<tr><td style="padding:3px 0;">Status Peserta</td><td>: ' + jknHtml + '</td></tr>' +
+      '<tr><td style="padding:3px 0;">Telah menerima layanan</td><td>: Rawat Inap / Persalinan</td></tr>' +
+      '<tr><td style="padding:3px 0;">Rawat Inap selama</td><td>: .................... ( ........ ) HARI</td></tr>' +
+      '<tr><td style="padding:3px 0;">Dari Tanggal</td><td>: <b>' + (tglPart || '....................') + '</b> &nbsp; Sampai : ....................</td></tr>' +
+      '<tr><td style="padding:3px 0;">Jam masuk</td><td>: <b>' + (jamPart || '........') + '</b> WIB &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Keluar : ........ WIB</td></tr>' +
+      '<tr><td style="padding:3px 0;">Diagnosa</td><td>: <b>' + (p.diagnosa || '') + '</b></td></tr>' +
+      '<tr><td style="padding:3px 0;">Tindakan</td><td>: <b>' + (p.tindakan || '') + '</b></td></tr>' +
+      '<tr><td style="padding:3px 0;">Terapi</td><td>: ........................................................................</td></tr>' +
+      '</table>' +
+      '<div style="text-align:justify; margin-bottom:22px;">Demikian surat bukti pelayanan ini kami tanda tangani dengan sebenar-benarnya dan agar dapat dipergunakan sebagaimana mestinya.</div>' +
+      '<table style="width:100%; text-align:center; border-collapse:collapse; margin-bottom:18px;">' +
+      '<tr><td style="width:50%;">Koordinator Rawat Inap</td><td style="width:50%;">Pasien/Keluarga Pasien</td></tr>' +
+      '<tr><td style="height:60px;"></td><td></td></tr>' +
+      '<tr><td>( ........................................ )</td><td>( ........................................ )</td></tr>' +
+      '</table>' +
+      '<div style="text-align:center;">Mengetahui<br>Kepala Puskesmas<br><br><br><br>( ........................................ )</div>' +
+      '</div>';
+  }
+
+  // TEMPLATE 8: CATATAN PERKEMBANGAN PASIEN TERINTEGRASI (CPPT-PKM)
+  function tplCppt(p) {
+    const kopCppt = headerStandarRm('CATATAN PERKEMBANGAN PASIEN TERINTEGRASI<br>(CPPT)', 'CPPT - PKM', p);
+    let barisKosong = '';
+    for (let i = 0; i < 24; i++) {
+      barisKosong += '<tr><td style="height:24px;"></td><td></td><td></td><td></td><td></td></tr>';
+    }
+
+    return '<div class="rm-page">' + kopCppt +
+      '<table class="rm-tbl" style="margin-top:-1px; font-size:8.5pt;">' +
+      '<tr>' +
+      '<th style="width:13%; text-align:center;" rowspan="2">Tanggal/<br>Jam</th>' +
+      '<th style="width:12%; text-align:center;" rowspan="2">Profesi</th>' +
+      '<th style="width:45%; text-align:center;">Hasil pemeriksaan, analisis, rencana penatalaksanaan pasien<br><small><i>Bubuhkan stempel nama dan paraf pada setiap akhir catatan</i></small></th>' +
+      '<th style="width:18%; text-align:center;" rowspan="2">Instruksi</th>' +
+      '<th style="width:12%; text-align:center;" rowspan="2">Verifikasi<br>DPJP</th>' +
+      '</tr>' +
+      '<tr><th style="text-align:center;">Hasil Pemeriksaan<br>(SOAP/SBAR)</th></tr>' +
+      '<tr>' +
+      '<td style="text-align:center;"><b>' + (p.waktu || '') + '</b></td>' +
+      '<td style="text-align:center;">Dokter /<br>Perawat IGD</td>' +
+      '<td style="height:55px;"><b>A/Dx:</b> ' + (p.diagnosa || '') + '<br><b>P/Tx:</b> ' + (p.tindakan || '') + '</td>' +
+      '<td></td>' +
+      '<td style="text-align:center;"><small>' + (p.dokter || '') + '</small></td>' +
+      '</tr>' +
+      barisKosong +
+      '</table>' +
+      '<div style="font-size:7.5pt; margin-top:2px;">Rev. 02-2024/PKM RP II</div>' +
+      '</div>';
+  }
+  // TEMPLATE 9: LEMBAR PEMBERIAN OBAT (CM-LPB LANDSCAPE)
+  function tplLembarObat(p) {
+    const tglLahir = ambilTglLahirDariNik(p.nik);
+    const isBpjs = p.jenisPasien === 'BPJS';
+    const idGabung = isBpjs && p.noBpjs && p.noBpjs !== '-' ? (p.noBpjs + ' / ' + p.nik) : p.nik;
+    const lpHtml = p.kelamin === 'Laki-laki' ? '<b>L</b> / <span class="coret">P</span>' : '<span class="coret">L</span> / <b>P</b>';
+    const stsHtml = isBpjs
+      ? '<span class="coret">UMUM</span> / <b>BPJS</b> / <span class="coret">GRATIS</span> / <span class="coret">LAIN-LAIN</span>'
+      : '<b>UMUM</b> / <span class="coret">BPJS</span> / <span class="coret">GRATIS</span> / <span class="coret">LAIN-LAIN</span>';
+
+    let kolomTglHeader = '';
+    let kolomTglSel = '';
+    for (let k = 0; k < 8; k++) {
+      kolomTglHeader += '<th style="width:52px; font-size:7pt;">Tanggal/<br>Jam</th><th style="width:24px; font-size:7pt;">ttd</th>';
+      kolomTglSel += '<td></td><td></td>';
+    }
+
+    let barisInjeksi = '';
+    for (let r = 1; r <= 7; r++) {
+      barisInjeksi += '<tr><td style="text-align:center; height:21px;">' + r + '</td><td></td><td></td><td></td>' + kolomTglSel + '</tr>';
+    }
+
+    let barisOral = '';
+    for (let r = 1; r <= 6; r++) {
+      barisOral += '<tr><td style="text-align:center; height:21px;">' + r + '</td><td></td><td></td><td></td>' + kolomTglSel + '</tr>';
+    }
+
+    return '<div class="rm-page rm-landscape">' +
+      '<div style="text-align:right; font-size:8.5pt; font-weight:bold;">CM - LPB</div>' +
+      '<table class="rm-tbl" style="font-size:8.5pt;">' +
+      '<tr>' +
+      '<td style="width:36%; text-align:center; vertical-align:middle;">' +
+      '<b>PEMERINTAH KABUPATEN SERUYAN<br>UPTD PUSKESMAS RANTAU PULUT II</b><br>' +
+      '<span style="font-size:7.5pt;">Jln. Trans Sukamandang B-III Ds. Batu Agung,<br>Kalimantan Tengah Kode Pos 74281 No HP: 082253221309,<br>Email: rantaupulut2@gmail.com</span><br>' +
+      '<div style="font-size:10.5pt; font-weight:bold; margin-top:4px;">LEMBAR PEMBERIAN OBAT</div>' +
+      '</td>' +
+      '<td style="width:38%;">' +
+      '<div style="margin-bottom:4px;">No. Rm : ' + buatKotakRmHtml(p.noRm) + '</div>' +
+      'No. BPJS/KTP : <b>' + idGabung + '</b><br>' +
+      'Nama : <b>' + p.nama + '</b><br>' +
+      'Tanggal Lahir : ' + tglLahir + ' &nbsp; (' + lpHtml + ')<br>' +
+      'Alamat : ' + p.alamat + '<br>' +
+      'STATUS PASIEN : ' + stsHtml +
+      '</td>' +
+      '<td style="width:26%;">' +
+      '<b>Diagnosis :</b> ' + (p.diagnosa || '') + '<br>' +
+      '<b>Alergi Obat :</b> ....................<br>' +
+      '<b>Obat yg dipegang pasien :</b><br>1. ............................<br>2. ............................<br>3. ............................<br>4. ............................' +
+      '</td>' +
+      '</tr>' +
+      '</table>' +
+      '<table class="rm-tbl" style="margin-top:-1px; font-size:8pt;">' +
+      '<tr><th style="width:22px;">No</th><th style="width:130px;">Nama Obat</th><th style="width:65px;">DOSIS</th><th style="width:65px;">Cara<br>Pemberian</th>' + kolomTglHeader + '</tr>' +
+      barisInjeksi +
+      '<tr><th style="width:22px;">No</th><th style="width:130px;">Nama Obat</th><th style="width:65px;">DOSIS</th><th style="width:65px;">Cara pakai</th>' + kolomTglHeader + '</tr>' +
+      barisOral +
+      '</table></div>';
+  }
+
+  // TEMPLATE 10: ASUHAN KEPERAWATAN (LANDSCAPE)
+  function tplAsuhanKeperawatan(p) {
+    const [tglPart] = (p.waktu || ' - ').split(' ');
+    const lpHtml = p.kelamin === 'Laki-laki' ? '<b>L</b> / <span class="coret">P</span>' : '<span class="coret">L</span> / <b>P</b>';
+    let barisAskep = '';
+    for (let i = 0; i < 6; i++) {
+      barisAskep += '<tr><td style="height:68px;"></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
+    }
+
+    return '<div class="rm-page rm-landscape">' +
+      '<div style="text-align:center; font-weight:bold; font-size:12pt; margin-bottom:6px;">ASUHAN KEPERAWATAN</div>' +
+      '<table class="rm-tbl" style="font-size:8.5pt; margin-bottom:-1px;">' +
+      '<tr>' +
+      '<td style="width:36%; font-weight:bold; vertical-align:middle;">UPTD PUSKESMAS RANTAU PULUT II</td>' +
+      '<td style="width:32%;">TANGGAL : <b>' + (tglPart || '....................') + '</b><br>SEX : ' + lpHtml + '</td>' +
+      '<td style="width:32%;">NO RM : <b>' + p.noRm + '</b><br>RUANG : ....................................</td>' +
+      '</tr>' +
+      '<tr><td colspan="3">NAMA : <b>' + p.nama + '</b> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; UMUR : <b>' + p.umur + ' Tahun</b></td></tr>' +
+      '</table>' +
+      '<table class="rm-tbl" style="font-size:8.5pt;">' +
+      '<tr>' +
+      '<th style="width:11%; text-align:center;">TANGGAL<br>(JAM)</th>' +
+      '<th style="width:17%; text-align:center;">DIAGNOSA<br>(DS / DO)</th>' +
+      '<th style="width:15%; text-align:center;">TUJUAN</th>' +
+      '<th style="width:18%; text-align:center;">RENCANA<br>KEPERAWATAN</th>' +
+      '<th style="width:15%; text-align:center;">IMPLEMENTASI</th>' +
+      '<th style="width:14%; text-align:center;">EVALUASI</th>' +
+      '<th style="width:10%; text-align:center;">NAMA<br>TTD<br>PERAWAT</th>' +
+      '</tr>' +
+      barisAskep +
+      '</table></div>';
+  }
+
+  // TEMPLATE 11: CATATAN PERKEMBANGAN PASIEN (LANDSCAPE)
+  function tplCatatanPerkembangan(p) {
+    let barisSoap = '';
+    for (let i = 0; i < 6; i++) {
+      barisSoap += '<tr><td style="height:72px;"></td><td></td><td></td><td></td></tr>';
+    }
+
+    return '<div class="rm-page rm-landscape">' +
+      '<div style="text-align:center; font-weight:bold; font-size:12pt; margin-bottom:4px;">CATATAN PERKEMBANGAN PASIEN</div>' +
+      '<div style="font-size:8.5pt; margin-bottom:4px;">Nama : <b>' + p.nama + '</b> &nbsp;|&nbsp; No. RM : <b>' + p.noRm + '</b> &nbsp;|&nbsp; Umur : <b>' + p.umur + ' Thn</b></div>' +
+      '<table class="rm-tbl" style="font-size:8.5pt;">' +
+      '<tr>' +
+      '<th style="width:15%; text-align:center;">HARI, TANGGAL<br>(JAM)</th>' +
+      '<th style="width:45%; text-align:center;">S (SUBJEKTIF), O (OBJEKTIF),<br>A (ASSESSMENT)</th>' +
+      '<th style="width:28%; text-align:center;">P (PLANING) / INSTRUKSI</th>' +
+      '<th style="width:12%; text-align:center;">NAMA<br>(TTD)</th>' +
+      '</tr>' +
+      '<tr>' +
+      '<td style="text-align:center;"><b>' + (p.waktu || '') + '</b></td>' +
+      '<td style="height:75px;">S :<br>O :<br>A : <b>' + (p.diagnosa || '') + '</b></td>' +
+      '<td style="white-space:pre-line;">P : ' + (p.tindakan || '') + '</td>' +
+      '<td style="text-align:center;"><small>' + (p.petugas1 || '') + '</small></td>' +
+      '</tr>' +
+      barisSoap +
+      '</table></div>';
+  }
+  // TEMPLATE 12: CHECKLIST KEPULANGAN PASIEN
+  function tplChecklistKepulangan(p) {
+    const kopChk = headerStandarRm('CHECKLIST KEPULANGAN (Diisi pada saat persiapan kepulangan pasien)', '', p);
+    const barisItem = (teks) => '<tr><td style="padding-left:18px;">' + teks + '</td><td style="text-align:center;">&#9744;</td><td style="text-align:center;">&#9744;</td></tr>';
+    const barisSub = (no, judul) => '<tr><td><b>' + no + '. ' + judul + '</b></td><td style="text-align:center;">&#9744;</td><td style="text-align:center;">&#9744;</td></tr>';
+
+    return '<div class="rm-page">' + kopChk +
+      '<table class="rm-tbl" style="margin-top:-1px; font-size:8.5pt;">' +
+      '<tr><td style="width:36%;">Dokter : <b>' + (p.dokter || '') + '</b></td><td style="width:32%;">Ruang rawat : ............................</td><td style="width:32%;">Tanggal/Jam : ............................</td></tr>' +
+      '</table>' +
+      '<table class="rm-tbl" style="margin-top:-1px; font-size:8.3pt;">' +
+      '<tr><th style="text-align:left;">Berilah tanda centang (&check;) pada kotak yang sesuai</th><th style="width:45px; text-align:center;">YA</th><th style="width:55px; text-align:center;">TIDAK</th></tr>' +
+      barisSub('1', 'Umum') +
+      barisItem('Pasien dapat pulang sendiri') +
+      barisItem('Keluarga diberitahu') +
+      barisItem('Pihak asuransi diberitahu') +
+      barisItem('Polisi diberitahu') +
+      barisItem('Pasien / saudara dipersilahkan ke kasir untuk pembayaran rawat inap') +
+      barisItem('Gelang identitas pasien dilepas') +
+      barisSub('2', 'Nasehat untuk melanjutkan pengobatan') +
+      barisItem('Pasien / keluarga pasien diberitahu tentang pembelian / penggunaan Alat-alat yang digunakan untuk perawatan dirumah, misalnya : pispot, produk perawatan luka dan produk pemberian makanan enteral') +
+      barisItem('Dibantu untuk mengajari cara perawatan pasien di rumah') +
+      barisItem('Konseling ASI') +
+      barisItem('Pasien dijelaskan untuk kontrol ke ............................................................') +
+      barisSub('3', 'Resep') +
+      barisItem('Nasehat yang diberikan untuk menyimpan obat disampaikan ?') +
+      barisItem('Apakah obat-obatan yang diberikan cukup sampai kontrol ? Perujukan') +
+      barisSub('4', 'Pelayanan Luka') +
+      barisItem('Drain/ tube dilepas sebelum pulang') +
+      barisItem('Jahitan di lepas') +
+      barisItem('Ganti balut luka') +
+      barisSub('5', 'Melepas Infus/tube/kateter') +
+      barisItem('Infus dilepas') +
+      barisItem('NGT Dilepas/ganti pada tanggal ........................................') +
+      barisItem('Kateter urine dilepas / diganti pada tanggal ........................................') +
+      barisSub('6', 'Barang pribadi') +
+      barisItem('Barang milik pribadi / form pengembalian barang milik pribadi dikembalikan kepada pasien/keluarga') +
+      barisItem('Dokumen/hasil foto rontgen dari rumah sakit lain dikembalikan pada pasien/keluarga') +
+      barisSub('7', 'Dokumen') +
+      barisItem('Resume pasien pulang diberikan dan / rujukan') +
+      barisItem('Surat-surat medis penting diberikan ke pasien:') +
+      barisItem('Buku KIA/Surat keterangan lahir, Nomer ........................................') +
+      barisItem('Hasil laboratorium/Radiologi/Lainnya........................................') +
+      barisItem('Surat Keterangan Sakit/Surat Kontrol/Lainnya........................................') +
+      barisItem('Dokumen lainnya ........................................') +
+      barisItem('Perintah Khusus ........................................') +
+      '</table>' +
+      '<div style="font-size:8.5pt; margin-top:8px;">' +
+      'Nasehat diberikan kepada, ............................................................ Hubungan ........................................<br><br><br>' +
+      '<div style="text-align:center;">( ........................................ )<br><small>Nama &amp; Tanda Tangan</small></div><br>' +
+      'Nasehat diberikan oleh, <b>' + (p.petugas1 || '........................................') + '</b> Tanggal dan Jam ........................................ WIB<br><br><br>' +
+      '<div style="text-align:center;">( <b>' + (p.petugas1 || '........................................') + '</b> )<br><small>Nama &amp; Tanda Tangan</small></div>' +
+      '</div></div>';
+  }
+
+  // TEMPLATE 13: RESUME MEDIS
+  function tplResumeMedis(p) {
+    const kopRes = headerStandarRm('RESUME MEDIS', '', p);
+    const sts = p.statusPasien || '';
+    const chkPulang = sts === 'Pulang' ? '&#9745;' : '&#9744;';
+    const chkRujuk = sts === 'Rujuk' ? '&#9745;' : '&#9744;';
+
+    let tblObatKanan = '<table class="rm-tbl" style="font-size:8pt; margin-top:4px;"><tr><th style="width:22px;">No</th><th>Nama Obat</th><th style="width:45px;">Dosis</th><th style="width:65px;">Keterangan</th></tr>';
+    for (let i = 1; i <= 7; i++) tblObatKanan += '<tr><td style="text-align:center; height:17px;">' + i + '</td><td></td><td></td><td></td></tr>';
+    tblObatKanan += '</table>';
+
+    let tblObatPulang = '<table class="rm-tbl" style="font-size:8pt; margin-top:4px;"><tr><th style="width:22px;">No</th><th>Nama Obat</th><th style="width:45px;">Dosis</th><th style="width:65px;">Keterangan</th></tr>';
+    for (let i = 1; i <= 5; i++) tblObatPulang += '<tr><td style="text-align:center; height:17px;">' + i + '</td><td></td><td></td><td></td></tr>';
+    tblObatPulang += '</table>';
+
+    return '<div class="rm-page">' + kopRes +
+      '<table class="rm-tbl" style="margin-top:-1px; font-size:8.5pt;">' +
+      '<tr><td style="width:50%;">Tanggal Masuk/jam : <b>' + (p.waktu || '') + '</b></td><td style="width:50%;">Ruang Rawat Terakhir : ........................................</td></tr>' +
+      '<tr><td>Tanggal Keluar/jam : ........................................</td><td>Dokter yang Merawat : <b>' + (p.dokter || '') + '</b></td></tr>' +
+      '<tr><td style="height:95px;"><b>Ringkasan riwayat penyakit :</b><br><br></td><td><b>Tindakan selama perawatan :</b><br>1.<br>2.<br>3.<br><b>Terapi selama perawatan :</b><br>Alergi obat : ........................................</td></tr>' +
+      '<tr><td style="height:145px;"><b>Pemeriksaan Fisik :</b></td><td>' + tblObatKanan + '</td></tr>' +
+      '<tr><td rowspan="2"><b>Pemeriksaan Penunjang</b><br>Radiologi :<br><br>Laboratorium :<br><br><b>Diagnosa Utama :</b> <b>' + (p.diagnosa || '') + '</b><br><br><b>Diagnosa Tambahan :</b></td>' +
+      '<td><b>Kondisi pasien saat pulang :</b><br>Kondisi Umum : ..............................<br>Kesadaran : .................... &nbsp; TD : ......./....... mmHg &nbsp; RR : ....... x/m<br>N : ....... x/m &nbsp;&nbsp; T : ....... &deg;C<br><br><b>Kondisi Khusus :</b><br><br>&#9744; Sembuh &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &#9744; Perbaikan<br>&#9744; Meninggal &gt; 48 jam &nbsp;&nbsp; &#9744; Meninggal &lt; 48 jam</td></tr>' +
+      '<tr><td><b>Cara Pulang :</b><br>' + chkPulang + ' Izin Dokter &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ' + chkRujuk + ' Dirujuk<br>&#9744; Permintaan sendiri &nbsp;&nbsp; &#9744; Melarikan Diri<br><br>Pengobatan dilanjutkan di : &#9744; rawat jalan Puskesmas &nbsp; &#9744; RS: ............<br>kontrol tanggal : ........................................<br>Surat sakit : ........................................</td></tr>' +
+      '<tr><td><b>Cara Pulang :</b><br>' + chkPulang + ' Izin Dokter &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ' + chkRujuk + ' Dirujuk<br>&#9744; Permintaan sendiri &nbsp;&nbsp; &#9744; Melarikan Diri<br><br><b>Terapi Pulang :</b>' + tblObatPulang + '</td>' +
+      '<td style="text-align:center; vertical-align:top; padding-top:8px;">Batu Agung, ........................................<br><br>' +
+      '<table style="width:100%; border:none; text-align:center;"><tr>' +
+      '<td style="border:none; width:50%;">Pasien / keluarga pasien<br><br><br><br>( ............................ )<br><small>Tanda Tangan &amp; Nama Lengkap</small></td>' +
+      '<td style="border:none; width:50%;">Dokter penanggung jawab<br><br><br><br>( <b>' + (p.dokter || '............................') + '</b> )<br><small>Tanda Tangan &amp; Nama Lengkap</small></td>' +
+      '</tr></table></td></tr>' +
+      '<tr><td colspan="2" style="height:45px;"><b>Instruksi dan edukasi lanjutan :</b></td></tr>' +
+      '</table></div>';
+  }
+  // === FUNGSI PENGENDALI MODAL & CETAK 13 BERKAS ===
+  function bukaModalBerkas(idx) {
+    indexPasienCetak = idx;
+    const p = dataPasien[idx];
+    if (!p) return;
+
+    document.getElementById('infoPasienModal').innerHTML =
+      '<b>Pasien:</b> ' + p.nama + ' (' + p.umur + ' Thn / ' + p.kelamin + ')<br>' +
+      '<b>No. RM:</b> ' + p.noRm + ' | <b>Status:</b> ' + (p.statusPasien || 'Observasi');
+
+    const cekList = document.querySelectorAll('#daftarCheckboxBerkas input[type="checkbox"]');
+    const isAnak = parseInt(p.umur, 10) < 14;
+    const isRanap = p.statusPasien === 'Rawat Inap';
+
+    cekList.forEach(cb => {
+      const v = cb.value;
+      if (isRanap) {
+        cb.checked = (v === '2') ? isAnak : (v === '1' ? !isAnak : true);
+      } else {
+        if (v === '1') cb.checked = !isAnak;
+        else if (v === '2') cb.checked = isAnak;
+        else cb.checked = ['3', '4', '5'].includes(v);
+      }
+    });
+
+    document.getElementById('modalPilihBerkas').style.display = 'flex';
+  }
+
+  function tutupModalBerkas() {
+    document.getElementById('modalPilihBerkas').style.display = 'none';
+  }
+
+  function pilihPaketBerkas(mode) {
+    const cekList = document.querySelectorAll('#daftarCheckboxBerkas input[type="checkbox"]');
+    cekList.forEach(cb => {
+      if (mode === 'NONE') cb.checked = false;
+      else if (mode === 'RANAP') cb.checked = true;
+      else if (mode === 'IGD') cb.checked = ['1', '3', '4', '5'].includes(cb.value);
+    });
+  }
+
+  function prosesCetakBerkas() {
+    const p = dataPasien[indexPasienCetak];
+    if (!p) return;
+
+    const terpilih = [...document.querySelectorAll('#daftarCheckboxBerkas input:checked')].map(el => el.value);
+    if (terpilih.length === 0) return alert('Pilih minimal 1 berkas untuk dicetak.');
+
+    let htmlGabungan = '';
+    if (terpilih.includes('1')) htmlGabungan += tplTriaseDewasa(p);
+    if (terpilih.includes('2')) htmlGabungan += tplTriaseAnak(p);
+    if (terpilih.includes('3')) htmlGabungan += tplKeperawatan(p);
+    if (terpilih.includes('4')) htmlGabungan += tplDokterUgd(p);
+    if (terpilih.includes('5')) htmlGabungan += tplGeneralConsent(p);
+    if (terpilih.includes('6')) htmlGabungan += tplPermintaanRanap(p);
+    if (terpilih.includes('7')) htmlGabungan += tplBuktiPelayananRanap(p);
+    if (terpilih.includes('8')) htmlGabungan += tplCppt(p);
+    if (terpilih.includes('9')) htmlGabungan += tplLembarObat(p);
+    if (terpilih.includes('10')) htmlGabungan += tplAsuhanKeperawatan(p);
+    if (terpilih.includes('11')) htmlGabungan += tplCatatanPerkembangan(p);
+    if (terpilih.includes('12')) htmlGabungan += tplChecklistKepulangan(p);
+    if (terpilih.includes('13')) htmlGabungan += tplResumeMedis(p);
+
+    document.getElementById('areaCetakRm').innerHTML = htmlGabungan;
+    tutupModalBerkas();
+    setTimeout(() => { window.print(); }, 250);
+  }
+    // === INTEGRASI OTOMATIS KELUHAN & TTV KE SEMUA BERKAS CETAK ===
+  (function sambungTtvKeBerkas() {
+    const cetakAsli = window.prosesCetakBerkas;
+    window.prosesCetakBerkas = function() {
+      const p = dataPasien[indexPasienCetak];
+      if (p) {
+        p._keluhanTampil = p.keluhan || p.diagnosa || '';
+        p._td = p.ttvTd || '......../........';
+        p._n = p.ttvN || '........';
+        p._rr = p.ttvRr || '........';
+        p._t = p.ttvT || '........';
+        p._spo2 = p.ttvSpo2 || '......';
+        p._gcs = p.ttvGcs || 'E... M... V...';
+      }
+      cetakAsli();
+      const area = document.getElementById('areaCetakRm');
+      if (p && area) {
+        area.innerHTML = area.innerHTML
+          .replace(/TD : \.\.+\/\.\.+/g, 'TD : <b>' + p._td + '</b>')
+          .replace(/N : \.\.+/g, 'N : <b>' + p._n + '</b>')
+          .replace(/RR : \.\.+/g, 'RR : <b>' + p._rr + '</b>')
+          .replace(/T : \.\.+/g, 'T : <b>' + p._t + '</b>')
+          .replace(/SpO2 : \.\.+%/g, 'SpO2 : <b>' + p._spo2 + '%</b>')
+          .replace(/GCS : E\.\.\. M\.\.\. V\.\.\./g, 'GCS : <b>' + p._gcs + '</b>')
+          .replace(/Tekanan Darah<\/td><td>: \.\.+\/\.\.+/g, 'Tekanan Darah</td><td>: <b>' + p._td + '</b>')
+          .replace(/Denyut Jantung<\/td><td>: \.\.+/g, 'Denyut Jantung</td><td>: <b>' + p._n + '</b>')
+          .replace(/Frekuensi Nafas<\/td><td>: \.\.+/g, 'Frekuensi Nafas</td><td>: <b>' + p._rr + '</b>')
+          .replace(/Suhu Tubuh<\/td><td>: \.\.+/g, 'Suhu Tubuh</td><td>: <b>' + p._t + '</b>');
+      }
+    };
+  })();
+
+</script>
+</body>
+</html>
