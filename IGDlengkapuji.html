@@ -1877,7 +1877,19 @@ document.querySelectorAll('input[name="cbPetugas"]').forEach(cb => {
     const bersih = (noRm || '').replace(/\s+/g, '').padEnd(10, ' ').slice(0, 10);
     return bersih.split('').map(c => '<span class="rm-box-digit">' + (c === ' ' ? '&nbsp;' : c) + '</span>').join('');
   }
-
+  function formatWaktuDenganHari(waktuStr) {
+    if (!waktuStr) return '';
+    const daftarHari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    const m = waktuStr.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if (m) {
+      const tglObj = new Date(parseInt(m[3], 10), parseInt(m[2], 10) - 1, parseInt(m[1], 10));
+      if (!isNaN(tglObj.getTime())) {
+        return daftarHari[tglObj.getDay()] + ', ' + waktuStr;
+      }
+    }
+    return waktuStr;
+  }
+  
   function ambilTglLahirDariNik(nik) {
     if (!/^\d{16}$/.test(nik)) return '.... - .... - ........';
     let tgl = parseInt(nik.substring(6, 8), 10);
@@ -1967,7 +1979,10 @@ function kopSuratPolos() {
 }
 
   function tplTriaseDewasa(p) {
-    const [tglPart, jamPart] = (p.waktu || ' - ').split(' ');
+const waktuMasukHari = formatWaktuDenganHari(p.waktu || ' - ');
+const idxSpasi = waktuMasukHari.lastIndexOf(' ');
+const tglPart = idxSpasi > -1 ? waktuMasukHari.slice(0, idxSpasi) : waktuMasukHari;
+const jamPart = idxSpasi > -1 ? waktuMasukHari.slice(idxSpasi + 1) : '';
     return '<div class="rm-page">' + headerStandarRm('FORM TRIASE', '', p) +
       '<table class="rm-tbl" style="margin-top:-1px; font-size:8.5pt;">' +
       '<tr><td colspan="4" class="rm-sec-bar">TRIASE PASIEN GAWAT DARURAT DEWASA</td></tr>' +
@@ -1989,7 +2004,10 @@ function kopSuratPolos() {
   }
   // TEMPLATE 2: FORM TRIASE ANAK (SAGA)
   function tplTriaseAnak(p) {
-    const [tglPart, jamPart] = (p.waktu || ' - ').split(' ');
+const waktuMasukHari = formatWaktuDenganHari(p.waktu || ' - ');
+const idxSpasi = waktuMasukHari.lastIndexOf(' ');
+const tglPart = idxSpasi > -1 ? waktuMasukHari.slice(0, idxSpasi) : waktuMasukHari;
+const jamPart = idxSpasi > -1 ? waktuMasukHari.slice(idxSpasi + 1) : '';
     return '<div class="rm-page">' + headerStandarRm('FORM TRIASE', '', p) +
       '<table class="rm-tbl" style="margin-top:-1px; font-size:8.5pt;">' +
       '<tr><td colspan="3" class="rm-sec-bar">TRIASE PASIEN GAWAT DARURAT ANAK</td></tr>' +
@@ -2013,7 +2031,10 @@ function kopSuratPolos() {
 
   // TEMPLATE 3: PENGKAJIAN KEPERAWATAN (2 HALAMAN)
   function tplKeperawatan(p) {
-    const [tglPart, jamPart] = (p.waktu || ' - ').split(' ');
+    const waktuMasukHari = formatWaktuDenganHari(p.waktu || ' - ');
+const idxSpasi = waktuMasukHari.lastIndexOf(' ');
+const tglPart = idxSpasi > -1 ? waktuMasukHari.slice(0, idxSpasi) : waktuMasukHari;
+const jamPart = idxSpasi > -1 ? waktuMasukHari.slice(idxSpasi + 1) : '';
     const kopKep = headerStandarRm('PENGKAJIAN KEPERAWATAN<br>(NURSE ASSESMENT) (ugd/ranap)', 'CM - PK', p);
 
     const hal1 = '<div class="rm-page">' + kopKep +
@@ -2066,7 +2087,10 @@ function kopSuratPolos() {
   }
   // TEMPLATE 4: PENGKAJIAN DOKTER (CM-UGD)
   function tplDokterUgd(p) {
-    const [tglPart, jamPart] = (p.waktu || ' - ').split(' ');
+const waktuMasukHari = formatWaktuDenganHari(p.waktu || ' - ');
+const idxSpasi = waktuMasukHari.lastIndexOf(' ');
+const tglPart = idxSpasi > -1 ? waktuMasukHari.slice(0, idxSpasi) : waktuMasukHari;
+const jamPart = idxSpasi > -1 ? waktuMasukHari.slice(idxSpasi + 1) : '';
     const sts = p.statusPasien || '';
     const kopDok = headerStandarRm('PENGKAJIAN DOKTER<br>(DOCTOR ASSESMENT)', 'CM - UGD', p);
 
@@ -2094,7 +2118,10 @@ function kopSuratPolos() {
 
   // TEMPLATE 5: PERSETUJUAN UMUM (GENERAL CONSENT)
   function tplGeneralConsent(p) {
-    const [tglPart, jamPart] = (p.waktu || ' - ').split(' ');
+const waktuMasukHari = formatWaktuDenganHari(p.waktu || ' - ');
+const idxSpasi = waktuMasukHari.lastIndexOf(' ');
+const tglPart = idxSpasi > -1 ? waktuMasukHari.slice(0, idxSpasi) : waktuMasukHari;
+const jamPart = idxSpasi > -1 ? waktuMasukHari.slice(idxSpasi + 1) : '';
     const tglLahir = ambilTglLahirDariNik(p.nik);
     const lpHtml = p.kelamin === 'Laki-laki' ? '<b>L</b> / <span class="coret">P</span>' : '<span class="coret">L</span> / <b>P</b>';
 
@@ -2136,7 +2163,10 @@ function kopSuratPolos() {
   }
   // TEMPLATE 6: SURAT PERMINTAAN RAWAT INAP
   function tplPermintaanRanap(p) {
-    const [tglPart] = (p.waktu || ' - ').split(' ');
+    const waktuMasukHari = formatWaktuDenganHari(p.waktu || ' - ');
+const idxSpasi = waktuMasukHari.lastIndexOf(' ');
+const tglPart = idxSpasi > -1 ? waktuMasukHari.slice(0, idxSpasi) : waktuMasukHari;
+const jamPart = idxSpasi > -1 ? waktuMasukHari.slice(idxSpasi + 1) : '';
     const tglLahir = ambilTglLahirDariNik(p.nik);
     const lpHtml = p.kelamin === 'Laki-laki' ? '<b>L</b> / <span class="coret">P</span>' : '<span class="coret">L</span> / <b>P</b>';
 
@@ -2163,7 +2193,10 @@ function kopSuratPolos() {
 
   // TEMPLATE 7: SURAT BUKTI PELAYANAN RAWAT INAP / PERSALINAN
   function tplBuktiPelayananRanap(p) {
-    const [tglPart, jamPart] = (p.waktu || ' - ').split(' ');
+const waktuMasukHari = formatWaktuDenganHari(p.waktu || ' - ');
+const idxSpasi = waktuMasukHari.lastIndexOf(' ');
+const tglPart = idxSpasi > -1 ? waktuMasukHari.slice(0, idxSpasi) : waktuMasukHari;
+const jamPart = idxSpasi > -1 ? waktuMasukHari.slice(idxSpasi + 1) : '';
     const isBpjs = p.jenisPasien === 'BPJS';
     const jknHtml = isBpjs ? '<b>JKN</b> / <span class="coret">NON JKN</span>*' : '<span class="coret">JKN</span> / <b>NON JKN</b>*';
 
@@ -2218,7 +2251,7 @@ function kopSuratPolos() {
       '</tr>' +
       '<tr><th style="text-align:center;">Hasil Pemeriksaan<br>(SOAP/SBAR)</th></tr>' +
       '<tr>' +
-      '<td style="text-align:center;"><b>' + (p.waktu || '') + '</b></td>' +
+'<td style="text-align:center;"><b>' + formatWaktuDenganHari(p.waktu || '') + '</b></td>' +
       '<td style="text-align:center;">Dokter /<br>Perawat IGD</td>' +
       '<td style="height:55px;"><b>A/Dx:</b> ' + (p.diagnosa || '') + '<br><b>P/Tx:</b> ' + (p.tindakan || '') + '</td>' +
       '<td></td>' +
@@ -2294,7 +2327,10 @@ function kopSuratPolos() {
 
   // TEMPLATE 10: ASUHAN KEPERAWATAN (LANDSCAPE)
   function tplAsuhanKeperawatan(p) {
-    const [tglPart] = (p.waktu || ' - ').split(' ');
+const waktuMasukHari = formatWaktuDenganHari(p.waktu || ' - ');
+const idxSpasi = waktuMasukHari.lastIndexOf(' ');
+const tglPart = idxSpasi > -1 ? waktuMasukHari.slice(0, idxSpasi) : waktuMasukHari;
+const jamPart = idxSpasi > -1 ? waktuMasukHari.slice(idxSpasi + 1) : '';
     const lpHtml = p.kelamin === 'Laki-laki' ? '<b>L</b> / <span class="coret">P</span>' : '<span class="coret">L</span> / <b>P</b>';
     let barisAskep = '';
     for (let i = 0; i < 6; i++) {
@@ -2329,34 +2365,49 @@ function kopSuratPolos() {
       '</table></div>';
   }
 
-  // TEMPLATE 11: CATATAN PERKEMBANGAN PASIEN (LANDSCAPE)
+  // TEMPLATE 11: CATATAN PERKEMBANGAN PASIEN (LANDSCAPE - 3 LEMBAR BISA DIKETIK)
   function tplCatatanPerkembangan(p) {
-    let barisSoap = '';
-    for (let i = 0; i < 6; i++) {
-      barisSoap += '<tr><td style="height:72px;"></td><td></td><td></td><td></td></tr>';
+    const daftarHari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    let waktuLengkap = p.waktu || '';
+    const mWaktu = waktuLengkap.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if (mWaktu) {
+      const tglCek = new Date(parseInt(mWaktu[3], 10), parseInt(mWaktu[2], 10) - 1, parseInt(mWaktu[1], 10));
+      if (!isNaN(tglCek.getTime())) {
+        waktuLengkap = daftarHari[tglCek.getDay()] + ', ' + waktuLengkap;
+      }
     }
 
-    return '<div class="rm-page rm-landscape">' +
-'<div style="display:flex; align-items:center; justify-content:center; gap:10px; border-bottom:2px solid #000; padding-bottom:4px; margin-bottom:6px;">' +
-'<img src="' + LOGO_SERUYAN_URL + '" style="width:38px; height:auto;">' +
-'<div style="text-align:center;"><div style="font-size:9.5pt; font-weight:bold;">UPTD PUSKESMAS RANTAU PULUT II</div>' +
-'<div style="font-weight:bold; font-size:11.5pt;">CATATAN PERKEMBANGAN PASIEN</div></div></div>' +
-      '<div style="font-size:8.5pt; margin-bottom:4px;">Nama : <b>' + p.nama + '</b> &nbsp;|&nbsp; No. RM : <b>' + p.noRm + '</b> &nbsp;|&nbsp; Umur : <b>' + p.umur + ' Thn</b></div>' +
-      '<table class="rm-tbl" style="font-size:8.5pt;">' +
-      '<tr>' +
-      '<th style="width:15%; text-align:center;">HARI, TANGGAL<br>(JAM)</th>' +
-      '<th style="width:45%; text-align:center;">S (SUBJEKTIF), O (OBJEKTIF),<br>A (ASSESSMENT)</th>' +
-      '<th style="width:28%; text-align:center;">P (PLANING) / INSTRUKSI</th>' +
-      '<th style="width:12%; text-align:center;">NAMA<br>(TTD)</th>' +
-      '</tr>' +
-      '<tr>' +
-      '<td style="text-align:center;"><b>' + (p.waktu || '') + '</b></td>' +
-      '<td style="height:75px;">S :<br>O :<br>A : <b>' + (p.diagnosa || '') + '</b></td>' +
-      '<td style="white-space:pre-line;">P : ' + (p.tindakan || '') + '</td>' +
-      '<td style="text-align:center;"><small>' + (p.petugas1 || '') + '</small></td>' +
-      '</tr>' +
-      barisSoap +
-      '</table></div>';
+    let semuaLembar = '';
+    for (let hal = 1; hal <= 3; hal++) {
+      const isiWaktu = (hal === 1) ? '<b>' + waktuLengkap + '</b><br>' : '<br>';
+      const isiSoa = (hal === 1) ? 'S :<br>O :<br>A : <b>' + (p.diagnosa || '') + '</b><br>' : 'S :<br>O :<br>A :<br>';
+      const isiPlan = (hal === 1) ? 'P : ' + (p.tindakan || '') + '<br>' : 'P :<br>';
+      const isiPetugas = (hal === 1) ? '<small>' + (p.petugas1 || '') + '</small><br>' : '<br>';
+
+      semuaLembar += '<div class="rm-page rm-landscape">' +
+        '<div style="display:flex; align-items:center; justify-content:center; gap:10px; border-bottom:2px solid #000; padding-bottom:4px; margin-bottom:6px;">' +
+        '<img src="' + LOGO_SERUYAN_URL + '" style="width:38px; height:auto;">' +
+        '<div style="text-align:center;"><div style="font-size:9.5pt; font-weight:bold;">UPTD PUSKESMAS RANTAU PULUT II</div>' +
+        '<div style="font-weight:bold; font-size:11.5pt;">CATATAN PERKEMBANGAN PASIEN</div></div></div>' +
+        '<div style="display:flex; justify-content:space-between; font-size:8.5pt; margin-bottom:4px;">' +
+        '<div>Nama : <b>' + p.nama + '</b> &nbsp;|&nbsp; No. RM : <b>' + p.noRm + '</b> &nbsp;|&nbsp; Umur : <b>' + p.umur + ' Thn</b></div>' +
+        '<div>Halaman ' + hal + ' dari 3</div></div>' +
+        '<table class="rm-tbl" style="font-size:8.5pt;">' +
+        '<tr>' +
+        '<th style="width:15%; text-align:center;">HARI, TANGGAL<br>(JAM)</th>' +
+        '<th style="width:45%; text-align:center;">S (SUBJEKTIF), O (OBJEKTIF),<br>A (ASSESSMENT)</th>' +
+        '<th style="width:28%; text-align:center;">P (PLANING) / INSTRUKSI</th>' +
+        '<th style="width:12%; text-align:center;">NAMA<br>(TTD)</th>' +
+        '</tr>' +
+        '<tr>' +
+        '<td contenteditable="true" style="text-align:center; height:510px; vertical-align:top;">' + isiWaktu + '</td>' +
+        '<td contenteditable="true" style="vertical-align:top;">' + isiSoa + '</td>' +
+        '<td contenteditable="true" style="white-space:pre-line; vertical-align:top;">' + isiPlan + '</td>' +
+        '<td contenteditable="true" style="text-align:center; vertical-align:top;">' + isiPetugas + '</td>' +
+        '</tr>' +
+        '</table></div>';
+    }
+    return semuaLembar;
   }
   // TEMPLATE 12: CHECKLIST KEPULANGAN PASIEN
   function tplChecklistKepulangan(p) {
@@ -2430,7 +2481,7 @@ function kopSuratPolos() {
 
     return '<div class="rm-page">' + kopRes +
       '<table class="rm-tbl" style="margin-top:-1px; font-size:8.5pt;">' +
-      '<tr><td style="width:50%;">Tanggal Masuk/jam : <b>' + (p.waktu || '') + '</b></td><td style="width:50%;">Ruang Rawat Terakhir : ........................................</td></tr>' +
+'<tr><td style="width:50%;">Tanggal Masuk/jam : <b>' + formatWaktuDenganHari(p.waktu || '') + '</b></td><td style="width:50%;">Ruang Rawat Terakhir : ........................................</td></tr>' +
       '<tr><td>Tanggal Keluar/jam : ........................................</td><td>Dokter yang Merawat : <b>' + (p.dokter || '') + '</b></td></tr>' +
       '<tr><td style="height:95px;"><b>Ringkasan riwayat penyakit :</b><br><br></td><td><b>Tindakan selama perawatan :</b><br>1.<br>2.<br>3.<br><b>Terapi selama perawatan :</b><br>Alergi obat : ........................................</td></tr>' +
       '<tr><td style="height:145px;"><b>Pemeriksaan Fisik :</b></td><td>' + tblObatKanan + '</td></tr>' +
