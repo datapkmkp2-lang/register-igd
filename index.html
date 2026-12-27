@@ -2106,7 +2106,7 @@ const jamPart = idxSpasi > -1 ? waktuMasukHari.slice(idxSpasi + 1) : '';
       '</table></div>';
     return hal1 + hal2;
   }
-  // TEMPLATE 4: PENGKAJIAN DOKTER (CM-UGD + ANATOMI TUBUH & REGIO MEDIS)
+  // TEMPLATE 4: PENGKAJIAN DOKTER (CM-UGD + ANATOMI TUBUH & REGIO MEDIS DIPERBESAR)
   function tplDokterUgd(p) {
     const waktuMasukHari = formatWaktuDenganHari(p.waktu || ' - ');
     const idxSpasi = waktuMasukHari.lastIndexOf(' ');
@@ -2117,16 +2117,16 @@ const jamPart = idxSpasi > -1 ? waktuMasukHari.slice(idxSpasi + 1) : '';
 
     return '<div class="rm-page">' + kopDok +
       '<table class="rm-tbl" style="margin-top:-1px; font-size:9pt;">' +
-      '<tr><td colspan="2" style="height:75px;"><b>A. Anamnesa :</b><br><br></td></tr>' +
-      '<tr><td colspan="2" style="padding:5px 6px;">' +
-      '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">' +
+      '<tr><td colspan="2" style="height:68px;"><b>A. Anamnesa :</b><br><br></td></tr>' +
+      '<tr><td colspan="2" style="padding:8px 8px; height:305px; vertical-align:top;">' +
+      '<div style="display:flex; justify-content:space-between; align-items:stretch; gap:12px;">' +
       
-      // KOLOM KIRI: TTV & STATUS LOKALIS (REGIO)
-      '<div style="flex:1; font-size:8.5pt; line-height:1.45;">' +
+      // KOLOM KIRI: TTV & STATUS LOKALIS (DIPERBESAR KE BAWAH)
+      '<div style="flex:1; font-size:9pt; line-height:1.85;">' +
       '<b>B. Pemeriksaan Fisik :</b><br>' +
       'TD : ......../........ mmHg &nbsp;&nbsp; N : ........ x/mnt &nbsp;&nbsp; RR : ........ x/mnt<br>' +
       'T : ........ &deg;C &nbsp;&nbsp; SpO2 : ........ % &nbsp;&nbsp; BB : ........ kg<br>' +
-      '<div style="margin-top:6px; border-top:1px dashed #999; padding-top:4px;">' +
+      '<div style="margin-top:8px; border-top:1px dashed #777; padding-top:6px; line-height:2.05;">' +
       '<b>Status Generalis / Lokalis :</b><br>' +
       '1. <b>Regio Capitis / Colli</b> (Kepala/Leher) : ........................................<br>' +
       '2. <b>Regio Thorax</b> (Dada) : ............................................................<br>' +
@@ -2136,9 +2136,9 @@ const jamPart = idxSpasi > -1 ? waktuMasukHari.slice(idxSpasi + 1) : '';
       '6. <b>Ekstremitas Inferior</b> (Kaki D/S) : ..............................................' +
       '</div></div>' +
 
-      // KOLOM KANAN: GAMBAR ANATOMI DENGAN GARIS PENUNJUK
-      '<div style="width:235px; text-align:center; flex-shrink:0;">' +
-      '<svg viewBox="0 0 285 215" style="width:230px; height:auto; stroke:#000; fill:none; stroke-width:1.3; stroke-linecap:round; stroke-linejoin:round;">' +
+      // KOLOM KANAN: GAMBAR ANATOMI DIPERBESAR
+      '<div style="width:310px; text-align:center; flex-shrink:0; display:flex; align-items:center; justify-content:center;">' +
+      '<svg viewBox="0 0 285 215" style="width:305px; height:285px; stroke:#000; fill:none; stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round;">' +
       // Badan Depan
       '<path d="M78,15 C78,9 88,9 88,15 C89,20 88,25 86,28 C84,30 82,30 80,28 C78,25 77,20 78,15 Z"/>' +
       '<path d="M77,18 C76,18 76,21 77,22 M89,18 C90,18 90,21 89,22"/>' +
@@ -2150,18 +2150,17 @@ const jamPart = idxSpasi > -1 ? waktuMasukHari.slice(idxSpasi + 1) : '';
       '<path d="M191,18 C190,18 190,21 191,22 M203,18 C204,18 204,21 203,22"/>' +
       '<path d="M194,28 L194,35 C186,37 177,40 174,45 C171,52 167,68 163,82 C160,88 155,93 154,96 C154,97 156,97 158,95 L161,92 L159,99 C159,100 160,100 162,98 L164,94 L163,100 C164,100 165,99 166,95 L167,92 C168,94 169,94 169,92 L168,85 C172,73 176,59 179,51 L180,72 C179,80 178,88 179,96 C180,115 182,132 184,146 C184,162 185,178 185,192 C183,195 182,198 184,199 C186,200 189,199 190,196 L191,188 C192,172 194,155 195,142 L197,108 L199,142 C200,155 202,172 203,188 L204,196 C205,199 208,200 210,199 C212,198 211,195 209,192 C209,178 210,162 210,146 C212,132 214,115 215,96 C216,88 215,80 214,72 L215,51 C218,59 222,73 226,85 L225,92 C225,94 226,94 227,92 L228,95 C229,99 230,100 231,100 L230,94 L232,98 C234,100 235,100 235,99 L233,92 L236,95 C238,97 240,97 240,96 C239,93 234,88 231,82 C227,68 223,52 220,45 C217,40 208,37 200,35 L200,28"/>' +
       '<path d="M197,38 L197,88 M183,95 Q190,102 197,96 Q204,102 211,95 M197,91 L197,97 M187,144 L191,144 M203,144 L207,144"/>' +
-      // Garis Penunjuk & Label Medis (Kiri)
-      '<g stroke="#444" stroke-width="0.8" stroke-dasharray="2,1">' +
+      // Garis Penunjuk & Label Medis
+      '<g stroke="#444" stroke-width="0.9" stroke-dasharray="2,1">' +
       '<line x1="42" y1="16" x2="77" y2="16"/>' +
       '<line x1="42" y1="33" x2="79" y2="33"/>' +
       '<line x1="42" y1="56" x2="72" y2="56"/>' +
       '<line x1="42" y1="84" x2="76" y2="84"/>' +
       '<line x1="42" y1="155" x2="72" y2="155"/>' +
-      // Garis Penunjuk (Kanan - Punggung & Lengan)
       '<line x1="201" y1="62" x2="242" y2="62"/>' +
       '<line x1="224" y1="82" x2="242" y2="82"/>' +
       '</g>' +
-      '<g font-size="7.5" stroke="none" fill="#000" font-family="sans-serif">' +
+      '<g font-size="8" stroke="none" fill="#000" font-family="sans-serif" font-weight="bold">' +
       '<text x="40" y="18" text-anchor="end">Capitis</text>' +
       '<text x="40" y="35" text-anchor="end">Colli</text>' +
       '<text x="40" y="58" text-anchor="end">Thorax</text>' +
@@ -2169,14 +2168,14 @@ const jamPart = idxSpasi > -1 ? waktuMasukHari.slice(idxSpasi + 1) : '';
       '<text x="40" y="157" text-anchor="end">Ekst. Inf</text>' +
       '<text x="244" y="64" text-anchor="start">Dorsalis</text>' +
       '<text x="244" y="84" text-anchor="start">Ekst. Sup</text>' +
-      '<text x="83" y="211" font-size="9" text-anchor="middle" font-weight="bold">Depan</text>' +
-      '<text x="197" y="211" font-size="9" text-anchor="middle" font-weight="bold">Belakang</text>' +
+      '<text x="83" y="211" font-size="9.5" text-anchor="middle">Depan</text>' +
+      '<text x="197" y="211" font-size="9.5" text-anchor="middle">Belakang</text>' +
       '</g>' +
       '</svg></div></div></td></tr>' +
       '<tr><td style="width:28%;"><b>C. Pemeriksaan Penunjang</b></td><td>: </td></tr>' +
       '<tr><td><b>D. Diagnosa Kerja</b></td><td>: <b>' + (p.diagnosa || '') + '</b></td></tr>' +
       '<tr><td><b>E. Diagnosa Banding</b></td><td>: </td></tr>' +
-      '<tr><td style="height:85px;"><b>F. Tindakan-Pengobatan</b></td><td>: <span style="white-space:pre-line;">' + (p.tindakan || '') + '</span></td></tr>' +
+      '<tr><td style="height:75px;"><b>F. Tindakan-Pengobatan</b></td><td>: <span style="white-space:pre-line;">' + (p.tindakan || '') + '</span></td></tr>' +
       '<tr><td colspan="2"><b>G. Tindak lanjut :</b><br>' +
       (sts === 'Pulang' ? '&#9745;' : '&#9744;') + ' 1. Dipulangkan &nbsp;&nbsp;&nbsp;&nbsp; ' +
       '&#9744; 2. Tidak perlu kontrol / kontrol berobat jalan<br>' +
@@ -2184,58 +2183,13 @@ const jamPart = idxSpasi > -1 ? waktuMasukHari.slice(idxSpasi + 1) : '';
       (sts === 'Rujuk' ? '&#9745;' : '&#9744;') + ' 4. Dikirim ke/rujuk : <b>' + (p.tujuanRujuk || '....................') + '</b> alasan : ....................</td></tr>' +
       '<tr><td style="width:55%;"><b>H. Edukasi Pasien</b><br>1. Hasil pemeriksaan<br>2. Tindakan medis, pengobatan dan risiko<br>3. Komplikasi yang mungkin terjadi</td>' +
       '<td style="text-align:center;"><b>Penerima Informasi</b><br><br><br>( .......................................... )<br><small>Tanda Tangan &amp; Nama Terang</small></td></tr>' +
-      '<tr><td style="text-align:center; height:64px;"><b>Tanda Tangan &amp; Nama Lengkap Dokter</b><br><br><br>( <b>' + (p.dokter || '..........................................') + '</b> )</td>' +
+      '<tr><td style="text-align:center; height:60px;"><b>Tanda Tangan &amp; Nama Lengkap Dokter</b><br><br><br>( <b>' + (p.dokter || '..........................................') + '</b> )</td>' +
       '<td style="vertical-align:bottom;">Tanggal : <b>' + (tglPart || '....................') + '</b> / Jam : <b>' + (jamPart || '............') + '</b></td></tr>' +
       '</table>' +
       '<div style="font-size:7.5pt; margin-top:2px;">Rev/01/2023/UPTD PuskesmasRantauPulut II</div>' +
       '</div>';
   }
 
-  // TEMPLATE 5: PERSETUJUAN UMUM (GENERAL CONSENT)
-  function tplGeneralConsent(p) {
-const waktuMasukHari = formatWaktuDenganHari(p.waktu || ' - ');
-const idxSpasi = waktuMasukHari.lastIndexOf(' ');
-const tglPart = idxSpasi > -1 ? waktuMasukHari.slice(0, idxSpasi) : waktuMasukHari;
-const jamPart = idxSpasi > -1 ? waktuMasukHari.slice(idxSpasi + 1) : '';
-    const tglLahir = ambilTglLahirDariNik(p.nik);
-    const lpHtml = p.kelamin === 'Laki-laki' ? '<b>L</b> / <span class="coret">P</span>' : '<span class="coret">L</span> / <b>P</b>';
-
-    return '<div class="rm-page" style="font-size:9.5pt; line-height:1.35;">' +
-      kopSuratPolos() +
-      '<div style="text-align:center; font-weight:bold; font-size:11pt; text-decoration:underline; margin-bottom:10px;">PERSETUJUAN UMUM (GENERAL CONSENT)</div>' +
-      '<div>Saya yang bertanda tangan dibawah ini :</div>' +
-      '<table style="width:100%; border-collapse:collapse; margin-bottom:6px;">' +
-      '<tr><td style="width:145px;">Nama</td><td>: .................................................... ( L / P )* Tanggal Lahir : ....../....../......</td></tr>' +
-      '<tr><td>Alamat</td><td>: ........................................................................ No. Telp : ..........................</td></tr>' +
-      '<tr><td>Hubungan dengan pasien</td><td>: &#9744; Diri sendiri &nbsp;&nbsp; &#9744; Suami / Istri &nbsp;&nbsp; &#9744; Anak &nbsp;&nbsp; &#9744; Orang Tua Kandung &nbsp;&nbsp; &#9744; Keluarga</td></tr>' +
-      '</table>' +
-      '<div style="margin-bottom:4px;">Dengan menyatakan sesungguhnya bahwa :</div>' +
-      '<ol style="margin:0 0 8px 18px; padding:0; text-align:justify;">' +
-      '<li>Saya sudah memahami, menerima dan menyetujui informasi tentang Hak dan Kewajiban Pasien dan juga peraturan yang berlaku di Puskesmas Rantau Pulut II seperti yang telah dijelaskan petugas.</li>' +
-      '<li>Saya menyetujui dan memberikan PERSETUJUAN untuk dilakukan pemeriksaan, tindakan dan atau perawatan di Puskesmas Rantau Pulut II, Terhadap:<br>' +
-      'Nama : <b>' + p.nama + '</b> &nbsp; (' + lpHtml + ')* Tanggal Lahir : <b>' + tglLahir + '</b> &nbsp; No RM : <b>' + p.noRm + '</b><br>' +
-      'Alamat : <b>' + p.alamat + '</b> &nbsp;&nbsp; No. Telp : ..............................</li>' +
-      '<li>Dan Saya pun menyetujui dan memberi kuasa kepada Puskesmas Rantau Pulut II, Dokter, Perawat, dan Petugas Kesehatan lainnya untuk memberi asuhan medis dan keperawatan, tindakan invasif, prosedur diagnostic, pengambilan darah dan penyuntikan obat (kecuali yang memerlukan persetujuan khusus).</li>' +
-      '<li>Dan Saya <b>Bersedia / Tidak Bersedia*</b> diberikan obat diluar daftar obat yang tersedia, apabila dalam masa perawatan ada obat yang harus diberikan oleh dokter dan harus membayar penuh untuk obat tersebut (khusus untuk Peserta BPJS).</li>' +
-      '<li>Dan Saya juga bersedia untuk menyediakan makanan untuk pasien jika pasien dirawat inap dikarenakan keterbatasan Puskesmas Rantau Pulut II.</li>' +
-      '<li>Saya juga memberi kuasa kepada setiap dan seluruh Petugas Kesehatan yang merawat Pasien untuk melakukan konsul atau diskusi kepada Tenaga Kesehatan lain yang dirasa perlu dalam melakukan perawatan pasien.</li>' +
-      '<li>Saya menyetujui dan memberi kuasa kepada Puskesmas untuk menjaga privasi dan kerahasiaan penyakit Pasien selama dalam masa perawatannya dan juga menjamin Kerahasiaan Informasi Medis Pasien baik untuk kepentingan perawatan dan pengobatan, pendidikan maupun penelitian kecuali pasien atau orang yang diberi kuasa (Orang Tua Kandung/ Istri/ Kakak/ Adik Kandung) mengijinkan atau mengungkapkan sendiri.</li>' +
-      '<li>Saya menyetujui kepada Puskesmas Rantau Pulut II untuk memberikan informasi medis-administratif yang berkaitan dengan kepentingan saya dengan pihak ketiga (Asuransi dll).</li>' +
-      '<li>Saya memahami dan akan mematuhi peraturan untuk tidak membawa barang-barang berharga yang tidak diperlukan seperti perhiasan, elektronik dll, dan jika saya membawanya dan terjadi kehilangan atau kerusakan maka saya tidak akan menuntut puskesmas dan membebaskan puskesmas dari tanggung jawabnya.</li>' +
-      '<li>Saya juga menyatakan bahwa Saya sudah menerima penjelasan tentang adanya tatacara mengajukan keluhan terkait pelayanan yang diterima Pasien dan Saya menyetujui untuk mengajukan keluhan sesuai prosedur.</li>' +
-      '<li>Saya menyetujui untuk melunasi seluruh biaya perawatan dan obat-obatan tepat waktu sesuai peraturan yang berlaku di Puskesmas Rantau Pulut II dan saya bersedia menerima segala sanksi dan konsekuensi yang terjadi apabila tidak memenuhi peraturan yang berlaku di Puskesmas Rantau Pulut II yang sudah Saya setujui dan tanda tangani.</li>' +
-      '</ol>' +
-      '<div style="text-align:justify; margin-bottom:10px;">Demikian persetujuan ini Saya buat dengan sesungguhnya tanpa paksaan dari pihak manapun, karena Saya paham dan mengerti bahwa ini diperlukan dalam proses pemeriksaan, Pengobatan dan atau perawatan di Puskesmas Rantau Pulut II.</div>' +
-      '<div style="font-size:8.5pt; font-style:italic;">*) Isi lainnya / lingkari yang diperlukan</div>' +
-      '<div style="text-align:right; margin:8px 20px 10px 0;">Batu Agung, Tanggal <b>' + (tglPart || '....................') + '</b> Jam <b>' + (jamPart || '........') + '</b> WIB</div>' +
-      '<table style="width:100%; text-align:center; border-collapse:collapse;">' +
-      '<tr><td style="width:33%;">Mengetahui,<br>Petugas</td><td style="width:33%;"><br>Saksi Pasien</td><td style="width:34%;"><br>Pasien atau Wali</td></tr>' +
-      '<tr><td style="height:60px;"></td><td></td><td></td></tr>' +
-      '<tr><td>( <b>' + (p.petugas1 || '............................') + '</b> )<br><small>Nama &amp; Tandatangan</small></td>' +
-      '<td>( ............................ )<br><small>Nama &amp; Tandatangan</small></td>' +
-      '<td>( ............................ )<br><small>Nama &amp; Tandatangan</small></td></tr>' +
-      '</table></div>';
-  }
   // TEMPLATE 6: SURAT PERMINTAAN RAWAT INAP
   function tplPermintaanRanap(p) {
     const waktuMasukHari = formatWaktuDenganHari(p.waktu || ' - ');
