@@ -2189,6 +2189,51 @@ const jamPart = idxSpasi > -1 ? waktuMasukHari.slice(idxSpasi + 1) : '';
       '<div style="font-size:7.5pt; margin-top:2px;">Rev/01/2023/UPTD PuskesmasRantauPulut II</div>' +
       '</div>';
   }
+  // TEMPLATE 5: PERSETUJUAN UMUM (GENERAL CONSENT)
+  function tplGeneralConsent(p) {
+    const waktuMasukHari = formatWaktuDenganHari(p.waktu || ' - ');
+    const idxSpasi = waktuMasukHari.lastIndexOf(' ');
+    const tglPart = idxSpasi > -1 ? waktuMasukHari.slice(0, idxSpasi) : waktuMasukHari;
+    const jamPart = idxSpasi > -1 ? waktuMasukHari.slice(idxSpasi + 1) : '';
+    const tglLahir = ambilTglLahirDariNik(p.nik);
+    const lpHtml = p.kelamin === 'Laki-laki' ? '<b>L</b> / <span class="coret">P</span>' : '<span class="coret">L</span> / <b>P</b>';
+
+    return '<div class="rm-page" style="font-size:9.5pt; line-height:1.35;">' +
+      kopSuratPolos() +
+      '<div style="text-align:center; font-weight:bold; font-size:11pt; text-decoration:underline; margin-bottom:10px;">PERSETUJUAN UMUM (GENERAL CONSENT)</div>' +
+      '<div>Saya yang bertanda tangan dibawah ini :</div>' +
+      '<table style="width:100%; border-collapse:collapse; margin-bottom:6px;">' +
+      '<tr><td style="width:145px;">Nama</td><td>: .................................................... ( L / P )* Tanggal Lahir : ....../....../......</td></tr>' +
+      '<tr><td>Alamat</td><td>: ........................................................................ No. Telp : ..........................</td></tr>' +
+      '<tr><td>Hubungan dengan pasien</td><td>: &#9744; Diri sendiri &nbsp;&nbsp; &#9744; Suami / Istri &nbsp;&nbsp; &#9744; Anak &nbsp;&nbsp; &#9744; Orang Tua Kandung &nbsp;&nbsp; &#9744; Keluarga</td></tr>' +
+      '</table>' +
+      '<div style="margin-bottom:4px;">Dengan menyatakan sesungguhnya bahwa :</div>' +
+      '<ol style="margin:0 0 8px 18px; padding:0; text-align:justify;">' +
+      '<li>Saya sudah memahami, menerima dan menyetujui informasi tentang Hak dan Kewajiban Pasien dan juga peraturan yang berlaku di Puskesmas Rantau Pulut II seperti yang telah dijelaskan petugas.</li>' +
+      '<li>Saya menyetujui dan memberikan PERSETUJUAN untuk dilakukan pemeriksaan, tindakan dan atau perawatan di Puskesmas Rantau Pulut II, Terhadap:<br>' +
+      'Nama : <b>' + p.nama + '</b> &nbsp; (' + lpHtml + ')* Tanggal Lahir : <b>' + tglLahir + '</b> &nbsp; No RM : <b>' + p.noRm + '</b><br>' +
+      'Alamat : <b>' + p.alamat + '</b> &nbsp;&nbsp; No. Telp : ..............................</li>' +
+      '<li>Dan Saya pun menyetujui dan memberi kuasa kepada Puskesmas Rantau Pulut II, Dokter, Perawat, dan Petugas Kesehatan lainnya untuk memberi asuhan medis dan keperawatan, tindakan invasif, prosedur diagnostic, pengambilan darah dan penyuntikan obat (kecuali yang memerlukan persetujuan khusus).</li>' +
+      '<li>Dan Saya <b>Bersedia / Tidak Bersedia*</b> diberikan obat diluar daftar obat yang tersedia, apabila dalam masa perawatan ada obat yang harus diberikan oleh dokter dan harus membayar penuh untuk obat tersebut (khusus untuk Peserta BPJS).</li>' +
+      '<li>Dan Saya juga bersedia untuk menyediakan makanan untuk pasien jika pasien dirawat inap dikarenakan keterbatasan Puskesmas Rantau Pulut II.</li>' +
+      '<li>Saya juga memberi kuasa kepada setiap dan seluruh Petugas Kesehatan yang merawat Pasien untuk melakukan konsul atau diskusi kepada Tenaga Kesehatan lain yang dirasa perlu dalam melakukan perawatan pasien.</li>' +
+      '<li>Saya menyetujui dan memberi kuasa kepada Puskesmas untuk menjaga privasi dan kerahasiaan penyakit Pasien selama dalam masa perawatannya dan juga menjamin Kerahasiaan Informasi Medis Pasien baik untuk kepentingan perawatan dan pengobatan, pendidikan maupun penelitian kecuali pasien atau orang yang diberi kuasa (Orang Tua Kandung/ Istri/ Kakak/ Adik Kandung) mengijinkan atau mengungkapkan sendiri.</li>' +
+      '<li>Saya menyetujui kepada Puskesmas Rantau Pulut II untuk memberikan informasi medis-administratif yang berkaitan dengan kepentingan saya dengan pihak ketiga (Asuransi dll).</li>' +
+      '<li>Saya memahami dan akan mematuhi peraturan untuk tidak membawa barang-barang berharga yang tidak diperlukan seperti perhiasan, elektronik dll, dan jika saya membawanya dan terjadi kehilangan atau kerusakan maka saya tidak akan menuntut puskesmas dan membebaskan puskesmas dari tanggung jawabnya.</li>' +
+      '<li>Saya juga menyatakan bahwa Saya sudah menerima penjelasan tentang adanya tatacara mengajukan keluhan terkait pelayanan yang diterima Pasien dan Saya menyetujui untuk mengajukan keluhan sesuai prosedur.</li>' +
+      '<li>Saya menyetujui untuk melunasi seluruh biaya perawatan dan obat-obatan tepat waktu sesuai peraturan yang berlaku di Puskesmas Rantau Pulut II dan saya bersedia menerima segala sanksi dan konsekuensi yang terjadi apabila tidak memenuhi peraturan yang berlaku di Puskesmas Rantau Pulut II yang sudah Saya setujui dan tanda tangani.</li>' +
+      '</ol>' +
+      '<div style="text-align:justify; margin-bottom:10px;">Demikian persetujuan ini Saya buat dengan sesungguhnya tanpa paksaan dari pihak manapun, karena Saya paham dan mengerti bahwa ini diperlukan dalam proses pemeriksaan, Pengobatan dan atau perawatan di Puskesmas Rantau Pulut II.</div>' +
+      '<div style="font-size:8.5pt; font-style:italic;">*) Isi lainnya / lingkari yang diperlukan</div>' +
+      '<div style="text-align:right; margin:8px 20px 10px 0;">Batu Agung, Tanggal <b>' + (tglPart || '....................') + '</b> Jam <b>' + (jamPart || '........') + '</b> WIB</div>' +
+      '<table style="width:100%; text-align:center; border-collapse:collapse;">' +
+      '<tr><td style="width:33%;">Mengetahui,<br>Petugas</td><td style="width:33%;"><br>Saksi Pasien</td><td style="width:34%;"><br>Pasien atau Wali</td></tr>' +
+      '<tr><td style="height:60px;"></td><td></td><td></td></tr>' +
+      '<tr><td>( <b>' + (p.petugas1 || '............................') + '</b> )<br><small>Nama &amp; Tandatangan</small></td>' +
+      '<td>( ............................ )<br><small>Nama &amp; Tandatangan</small></td>' +
+      '<td>( ............................ )<br><small>Nama &amp; Tandatangan</small></td></tr>' +
+      '</table></div>';
+  }
 
   // TEMPLATE 6: SURAT PERMINTAAN RAWAT INAP
   function tplPermintaanRanap(p) {
