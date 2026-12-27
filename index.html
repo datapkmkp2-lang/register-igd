@@ -206,7 +206,7 @@
               <label>Dokter Jaga IGD *</label>
               <select id="dokter" required>
                 <option value="dr. Alamul Huda">dr. Alamul Huda</option>
-                <option value="dr. Nico Ferdinan">dr. Nico Ferdinan</option>
+                <option value="dr. Niko Ferdian">dr. Niko Ferdian</option>
               </select>
             </div>
           </div>
@@ -2053,8 +2053,30 @@ const jamPart = idxSpasi > -1 ? waktuMasukHari.slice(idxSpasi + 1) : '';
       '<tr><td>Berat Badan</td><td>: .......... kg</td><td></td><td></td></tr>' +
       '<tr><td rowspan="2"><b>8</b></td><td rowspan="2"><b>Tanda Tanda Vital</b></td><td>Tekanan Darah</td><td>: ....../...... mmHg</td><td>Frekuensi Nafas</td><td>: .......... x/m</td></tr>' +
       '<tr><td>Denyut Jantung</td><td>: .......... x/menit</td><td>Suhu Tubuh</td><td>: .......... &deg;C</td></tr>' +
-      '<tr><td rowspan="3"><b>9</b></td><td rowspan="3"><b>Pengkajian Nyeri</b></td><td>Adakah sensasi nyeri</td><td>&#9744; Tidak &nbsp;&nbsp; &#9744; Iya, Lokasi: ....................</td><td colspan="2"></td></tr>' +
-      '<tr><td style="text-align:center; font-size:8pt; line-height:1.15;"><b>Skala Nyeri</b><br><div style="display:flex; justify-content:space-around; align-items:center; margin-top:2px;"><span><span style="font-size:14pt;">&#128522;</span><br>&#9744; Ringan</span><span><span style="font-size:14pt;">&#128528;</span><br>&#9744; Sedang</span><span><span style="font-size:14pt;">&#128547;</span><br>&#9744; Berat</span></div><div style="display:flex; justify-content:space-between; border-top:1.5px solid #000; margin-top:3px; padding:1px 3px 0; font-weight:bold;"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div></td><td colspan="3">Pencetus : ........................................</td></tr>' +
+      '<tr><td rowspan="3"><b>9</b></td><td rowspan="3"><b>Pengkajian Nyeri</b></td><td>Adakah sensasi nyeri</td><td colspan="3">&#9744; Tidak &nbsp;&nbsp; &#9744; Iya, Lokasi: ........................................</td></tr>' +
+      '<tr><td colspan="4" style="padding:4px 6px;">' +
+      '<table style="width:100%; border-collapse:collapse; text-align:center; font-size:7.8pt;">' +
+      '<tr>' +
+      '<td colspan="4" style="border:1px solid #000; padding:3px 2px; background:#f9f9f9;">&#9744; <b>Nyeri Ringan (0 - 3)</b><br><span style="font-size:12pt;">&#128522; &nbsp; &#128578;</span></td>' +
+      '<td colspan="3" style="border:1px solid #000; padding:3px 2px; background:#f9f9f9;">&#9744; <b>Nyeri Sedang (4 - 6)</b><br><span style="font-size:12pt;">&#128528;</span></td>' +
+      '<td colspan="4" style="border:1px solid #000; padding:3px 2px; background:#f9f9f9;">&#9744; <b>Nyeri Berat (7 - 10)</b><br><span style="font-size:12pt;">&#128543; &nbsp; &#128547;</span></td>' +
+      '</tr>' +
+      '<tr>' +
+      '<td style="border:1px solid #000; padding:3px 0; width:9%;">&#9744;<b>0</b></td>' +
+      '<td style="border:1px solid #000; padding:3px 0; width:9%;">&#9744;<b>1</b></td>' +
+      '<td style="border:1px solid #000; padding:3px 0; width:9%;">&#9744;<b>2</b></td>' +
+      '<td style="border:1px solid #000; padding:3px 0; width:9%;">&#9744;<b>3</b></td>' +
+      '<td style="border:1px solid #000; padding:3px 0; width:9%;">&#9744;<b>4</b></td>' +
+      '<td style="border:1px solid #000; padding:3px 0; width:9%;">&#9744;<b>5</b></td>' +
+      '<td style="border:1px solid #000; padding:3px 0; width:9%;">&#9744;<b>6</b></td>' +
+      '<td style="border:1px solid #000; padding:3px 0; width:9%;">&#9744;<b>7</b></td>' +
+      '<td style="border:1px solid #000; padding:3px 0; width:9%;">&#9744;<b>8</b></td>' +
+      '<td style="border:1px solid #000; padding:3px 0; width:9%;">&#9744;<b>9</b></td>' +
+      '<td style="border:1px solid #000; padding:3px 0; width:10%;">&#9744;<b>10</b></td>' +
+      '</tr>' +
+      '</table>' +
+      '<div style="margin-top:3px; font-size:8pt;">Pencetus : ........................................................................</div>' +
+      '</td></tr>' +
       '<tr><td colspan="4">Sifat: &#9744; Hilang timbul &nbsp; &#9744; Terus menerus &nbsp;|&nbsp; Kualitas: &#9744; Tertekan &#9744; Melilit &#9744; Terbakar &#9744; Diiris &#9744; Tertusuk</td></tr>' +
       '<tr><td rowspan="7"><b>10</b></td><td rowspan="7"><b>Asesmen Risiko Jatuh</b><br><br><small>Risiko tinggi: &ge;45<br>Risiko sedang: 25-44<br>Risiko rendah: 0-24</small></td><td><b>Faktor resiko</b></td><td><b>Skala</b></td><td style="width:40px; text-align:center;"><b>Poin</b></td><td style="width:45px; text-align:center;"><b>Skor</b></td></tr>' +
       '<tr><td>1. Riwayat jatuh :</td><td>&#9744; Ya (25) / &#9744; Tidak (0)</td><td style="text-align:center;">25 / 0</td><td></td></tr>' +
@@ -2082,26 +2104,43 @@ const jamPart = idxSpasi > -1 ? waktuMasukHari.slice(idxSpasi + 1) : '';
       '( <b>' + (p.petugas1 || '..........................................') + '</b> )' +
       '</div></td></tr>' +
       '</table></div>';
-
     return hal1 + hal2;
   }
-  // TEMPLATE 4: PENGKAJIAN DOKTER (CM-UGD)
+  // TEMPLATE 4: PENGKAJIAN DOKTER (CM-UGD + ANATOMI TUBUH DEPAN & BELAKANG)
   function tplDokterUgd(p) {
-const waktuMasukHari = formatWaktuDenganHari(p.waktu || ' - ');
-const idxSpasi = waktuMasukHari.lastIndexOf(' ');
-const tglPart = idxSpasi > -1 ? waktuMasukHari.slice(0, idxSpasi) : waktuMasukHari;
-const jamPart = idxSpasi > -1 ? waktuMasukHari.slice(idxSpasi + 1) : '';
+    const waktuMasukHari = formatWaktuDenganHari(p.waktu || ' - ');
+    const idxSpasi = waktuMasukHari.lastIndexOf(' ');
+    const tglPart = idxSpasi > -1 ? waktuMasukHari.slice(0, idxSpasi) : waktuMasukHari;
+    const jamPart = idxSpasi > -1 ? waktuMasukHari.slice(idxSpasi + 1) : '';
     const sts = p.statusPasien || '';
     const kopDok = headerStandarRm('PENGKAJIAN DOKTER<br>(DOCTOR ASSESMENT)', 'CM - UGD', p);
 
     return '<div class="rm-page">' + kopDok +
       '<table class="rm-tbl" style="margin-top:-1px; font-size:9pt;">' +
-      '<tr><td colspan="2" style="height:85px;"><b>A. Anamnesa :</b><br><br></td></tr>' +
-      '<tr><td colspan="2" style="height:135px;"><b>B. Pemeriksaan Fisik :</b><br>TD : ......../........ mmHg &nbsp;&nbsp; N : ........ x/mnt &nbsp;&nbsp; RR : ........ x/mnt &nbsp;&nbsp; T : ........ &deg;C &nbsp;&nbsp; SpO2 : ........ %</td></tr>' +
+      '<tr><td colspan="2" style="height:80px;"><b>A. Anamnesa :</b><br><br></td></tr>' +
+      '<tr><td colspan="2" style="height:175px; padding:4px 6px;">' +
+      '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">' +
+      '<div style="flex:1;"><b>B. Pemeriksaan Fisik :</b><br>' +
+      'TD : ......../........ mmHg &nbsp;&nbsp; N : ........ x/mnt &nbsp;&nbsp; RR : ........ x/mnt<br>' +
+      'T : ........ &deg;C &nbsp;&nbsp; SpO2 : ........ % &nbsp;&nbsp; BB : ........ kg<br><br></div>' +
+      '<div style="width:190px; text-align:center; flex-shrink:0;">' +
+      '<svg viewBox="0 0 240 215" style="width:185px; height:auto; stroke:#000; fill:none; stroke-width:1.35; stroke-linecap:round; stroke-linejoin:round;">' +
+      '<path d="M53,15 C53,9 63,9 63,15 C64,20 63,25 61,28 C59,30 57,30 55,28 C53,25 52,20 53,15 Z"/>' +
+      '<path d="M52,18 C51,18 51,21 52,22 M64,18 C65,18 65,21 64,22"/>' +
+      '<path d="M55,17 L56,17 M60,17 L61,17 M58,18 L58,21 M56,24 Q58,25 60,24"/>' +
+      '<path d="M55,29 L55,35 C47,37 38,40 35,45 C32,52 28,68 24,82 C21,88 16,93 15,96 C15,97 17,97 19,95 L22,92 L20,99 C20,100 21,100 23,98 L25,94 L24,100 C25,100 26,99 27,95 L28,92 C29,94 30,94 30,92 L29,85 C33,73 37,59 40,51 L41,72 C40,80 39,88 40,96 C41,115 43,132 45,146 C45,162 46,178 46,192 C43,195 41,198 43,199 C46,200 50,199 51,196 L52,188 C53,172 55,155 56,142 L58,108 L60,142 C61,155 63,172 64,188 L65,196 C66,199 70,200 73,199 C75,198 73,195 70,192 C70,178 71,162 71,146 C73,132 75,115 76,96 C77,88 76,80 75,72 L76,51 C79,59 83,73 87,85 L86,92 C86,94 87,94 88,92 L89,95 C90,99 91,100 92,100 L91,94 L93,98 C95,100 96,100 96,99 L94,92 L97,95 C99,97 101,97 101,96 C100,93 95,88 92,82 C88,68 84,52 81,45 C78,40 69,37 61,35 L61,29"/>' +
+      '<path d="M44,49 Q51,53 57,51 M59,51 Q65,53 72,49 M46,66 L46,74 M70,66 L70,74 M58,78 L58,80 M48,144 Q51,146 53,144 M63,144 Q65,146 68,144"/>' +
+      '<path d="M167,15 C167,9 177,9 177,15 C178,20 177,25 175,28 C173,29 171,29 169,28 C167,25 166,20 167,15 Z"/>' +
+      '<path d="M166,18 C165,18 165,21 166,22 M178,18 C179,18 179,21 178,22"/>' +
+      '<path d="M169,28 L169,35 C161,37 152,40 149,45 C146,52 142,68 138,82 C135,88 130,93 129,96 C129,97 131,97 133,95 L136,92 L134,99 C134,100 135,100 137,98 L139,94 L138,100 C139,100 140,99 141,95 L142,92 C143,94 144,94 144,92 L143,85 C147,73 151,59 154,51 L155,72 C154,80 153,88 154,96 C155,115 157,132 159,146 C159,162 160,178 160,192 C158,195 157,198 159,199 C161,200 164,199 165,196 L166,188 C167,172 169,155 170,142 L172,108 L174,142 C175,155 177,172 178,188 L179,196 C180,199 183,200 185,199 C187,198 186,195 184,192 C184,178 185,162 185,146 C187,132 189,115 190,96 C191,88 190,80 189,72 L190,51 C193,59 197,73 201,85 L200,92 C200,94 201,94 202,92 L203,95 C204,99 205,100 206,100 L205,94 L207,98 C209,100 210,100 210,99 L208,92 L211,95 C213,97 215,97 215,96 C214,93 209,88 206,82 C202,68 198,52 195,45 C192,40 183,37 175,35 L175,28"/>' +
+      '<path d="M172,38 L172,88 M158,95 Q165,102 172,96 Q179,102 186,95 M172,91 L172,97 M162,144 L166,144 M178,144 L182,144"/>' +
+      '<text x="58" y="211" font-size="9.5" stroke="none" fill="#000" text-anchor="middle" font-family="sans-serif">Depan</text>' +
+      '<text x="172" y="211" font-size="9.5" stroke="none" fill="#000" text-anchor="middle" font-family="sans-serif">Belakang</text>' +
+      '</svg></div></div></td></tr>' +
       '<tr><td style="width:28%;"><b>C. Pemeriksaan Penunjang</b></td><td>: </td></tr>' +
       '<tr><td><b>D. Diagnosa Kerja</b></td><td>: <b>' + (p.diagnosa || '') + '</b></td></tr>' +
       '<tr><td><b>E. Diagnosa Banding</b></td><td>: </td></tr>' +
-      '<tr><td style="height:110px;"><b>F. Tindakan-Pengobatan</b></td><td>: <span style="white-space:pre-line;">' + (p.tindakan || '') + '</span></td></tr>' +
+      '<tr><td style="height:100px;"><b>F. Tindakan-Pengobatan</b></td><td>: <span style="white-space:pre-line;">' + (p.tindakan || '') + '</span></td></tr>' +
       '<tr><td colspan="2"><b>G. Tindak lanjut :</b><br>' +
       (sts === 'Pulang' ? '&#9745;' : '&#9744;') + ' 1. Dipulangkan<br>' +
       '&#9744; 2. Tidak perlu kontrol / control berobat jalan<br>' +
@@ -2109,7 +2148,7 @@ const jamPart = idxSpasi > -1 ? waktuMasukHari.slice(idxSpasi + 1) : '';
       (sts === 'Rujuk' ? '&#9745;' : '&#9744;') + ' 4. Dikirim ke/rujuk : <b>' + (p.tujuanRujuk || '....................') + '</b> alasan : ....................</td></tr>' +
       '<tr><td style="width:55%;"><b>H. Edukasi Pasien</b><br>1. Hasil pemeriksaan<br>2. Tindakan medis, pengobatan dan risiko<br>3. Komplikasi yang mungkin terjadi</td>' +
       '<td style="text-align:center;"><b>Penerima Informasi</b><br><br><br><br>( .......................................... )<br><small>Tanda Tangan &amp; Nama Terang</small></td></tr>' +
-      '<tr><td style="text-align:center; height:70px;"><b>Tanda Tangan &amp; Nama Lengkap Dokter</b><br><br><br>( <b>' + (p.dokter || '..........................................') + '</b> )</td>' +
+      '<tr><td style="text-align:center; height:68px;"><b>Tanda Tangan &amp; Nama Lengkap Dokter</b><br><br><br>( <b>' + (p.dokter || '..........................................') + '</b> )</td>' +
       '<td style="vertical-align:bottom;">Tanggal : <b>' + (tglPart || '....................') + '</b> / Jam : <b>' + (jamPart || '............') + '</b></td></tr>' +
       '</table>' +
       '<div style="font-size:7.5pt; margin-top:2px;">Rev/01/2023/UPTD PuskesmasRantauPulut II</div>' +
@@ -2325,27 +2364,22 @@ const jamPart = idxSpasi > -1 ? waktuMasukHari.slice(idxSpasi + 1) : '';
       '</table></div>';
   }
 
-  // TEMPLATE 10: ASUHAN KEPERAWATAN (LANDSCAPE)
+  // TEMPLATE 10: ASUHAN KEPERAWATAN (LANDSCAPE - BEBAS DIKETIK & DIHAPUS)
   function tplAsuhanKeperawatan(p) {
-const waktuMasukHari = formatWaktuDenganHari(p.waktu || ' - ');
-const idxSpasi = waktuMasukHari.lastIndexOf(' ');
-const tglPart = idxSpasi > -1 ? waktuMasukHari.slice(0, idxSpasi) : waktuMasukHari;
-const jamPart = idxSpasi > -1 ? waktuMasukHari.slice(idxSpasi + 1) : '';
+    const waktuMasukHari = formatWaktuDenganHari(p.waktu || ' - ');
+    const idxSpasi = waktuMasukHari.lastIndexOf(' ');
+    const tglPart = idxSpasi > -1 ? waktuMasukHari.slice(0, idxSpasi) : waktuMasukHari;
     const lpHtml = p.kelamin === 'Laki-laki' ? '<b>L</b> / <span class="coret">P</span>' : '<span class="coret">L</span> / <b>P</b>';
-    let barisAskep = '';
-    for (let i = 0; i < 6; i++) {
-      barisAskep += '<tr><td style="height:68px;"></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
-    }
 
     return '<div class="rm-page rm-landscape">' +
       '<div style="text-align:center; font-weight:bold; font-size:12pt; margin-bottom:6px;">ASUHAN KEPERAWATAN</div>' +
       '<table class="rm-tbl" style="font-size:8.5pt; margin-bottom:-1px;">' +
       '<tr>' +
-'<td style="width:36%; font-weight:bold; vertical-align:middle;">' +
-'<div style="display:flex; align-items:center; gap:8px;">' +
-'<img src="' + LOGO_SERUYAN_URL + '" style="width:34px; height:auto;">' +
-'<span>PEMERINTAH KABUPATEN SERUYAN<br>UPTD PUSKESMAS RANTAU PULUT II</span>' +
-'</div></td>' +
+      '<td style="width:36%; font-weight:bold; vertical-align:middle;">' +
+      '<div style="display:flex; align-items:center; gap:8px;">' +
+      '<img src="' + LOGO_SERUYAN_URL + '" style="width:34px; height:auto;">' +
+      '<span>PEMERINTAH KABUPATEN SERUYAN<br>UPTD PUSKESMAS RANTAU PULUT II</span>' +
+      '</div></td>' +
       '<td style="width:32%;">TANGGAL : <b>' + (tglPart || '....................') + '</b><br>SEX : ' + lpHtml + '</td>' +
       '<td style="width:32%;">NO RM : <b>' + p.noRm + '</b><br>RUANG : ....................................</td>' +
       '</tr>' +
@@ -2361,7 +2395,15 @@ const jamPart = idxSpasi > -1 ? waktuMasukHari.slice(idxSpasi + 1) : '';
       '<th style="width:14%; text-align:center;">EVALUASI</th>' +
       '<th style="width:10%; text-align:center;">NAMA<br>TTD<br>PERAWAT</th>' +
       '</tr>' +
-      barisAskep +
+      '<tr>' +
+      '<td contenteditable="true" style="height:430px; vertical-align:top; white-space:pre-line;"><br></td>' +
+      '<td contenteditable="true" style="vertical-align:top; white-space:pre-line;"><br></td>' +
+      '<td contenteditable="true" style="vertical-align:top; white-space:pre-line;"><br></td>' +
+      '<td contenteditable="true" style="vertical-align:top; white-space:pre-line;"><br></td>' +
+      '<td contenteditable="true" style="vertical-align:top; white-space:pre-line;"><br></td>' +
+      '<td contenteditable="true" style="vertical-align:top; white-space:pre-line;"><br></td>' +
+      '<td contenteditable="true" style="vertical-align:top; white-space:pre-line;"><br></td>' +
+      '</tr>' +
       '</table></div>';
   }
 
